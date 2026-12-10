@@ -36,7 +36,7 @@ export function Dialog({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="dialog-title"
@@ -44,21 +44,21 @@ export function Dialog({
     >
       <div
         className={cn(
-          "relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl",
+          "relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-none border-2 border-black bg-white shadow-[8px_8px_0px_0px_#000]",
           maxWidthClass,
         )}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex shrink-0 items-start justify-between border-b border-slate-100 px-5 py-3.5 sm:px-6 sm:py-4">
+        <div className="flex shrink-0 items-start justify-between border-b-2 border-black bg-[#FFFDF7] px-5 py-3.5 sm:px-6 sm:py-4">
           <div className="min-w-0 space-y-1 pr-6">
             <h2
               id="dialog-title"
-              className="text-base font-semibold text-slate-900"
+              className="text-base font-black uppercase tracking-tight text-black"
             >
               {title}
             </h2>
             {description ? (
-              <p className="text-xs leading-relaxed text-slate-500">
+              <p className="text-xs font-medium leading-relaxed text-neutral-600">
                 {description}
               </p>
             ) : null}
@@ -66,7 +66,7 @@ export function Dialog({
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            className="shrink-0 rounded-none border-2 border-black bg-white p-1.5 text-black shadow-[2px_2px_0px_0px_#000] transition-all hover:bg-[#FF6B6B] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
@@ -78,7 +78,7 @@ export function Dialog({
         </div>
 
         {footer ? (
-          <div className="shrink-0 border-t border-slate-100 bg-white px-5 py-3.5 sm:px-6">
+          <div className="shrink-0 border-t-2 border-black bg-[#FFFDF7] px-5 py-3.5 sm:px-6">
             {footer}
           </div>
         ) : null}

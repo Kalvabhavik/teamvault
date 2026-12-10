@@ -72,42 +72,44 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-slate-50 via-slate-50 to-indigo-50/40 px-4 py-10">
+    <div className="bg-brutal-grid flex min-h-screen flex-col items-center justify-center px-4 py-10">
       <div className="mb-6 flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+        <div className="flex h-11 w-11 items-center justify-center border-2 border-black bg-[#FFE500] text-black shadow-[3px_3px_0px_0px_#000]">
           <ShieldCheck className="h-5 w-5" />
         </div>
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-lg font-bold tracking-tight text-slate-900">
+            <h1 className="text-xl font-black uppercase tracking-tight text-black">
               Team-RAG
             </h1>
-            <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700">
+            <span className="border-2 border-black bg-[#70E1FF] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-black">
               CRAG + Graph
             </span>
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="font-mono text-[11px] font-bold uppercase text-neutral-700">
             Zero-Leakage Collaborative Q&amp;A
           </p>
         </div>
       </div>
 
-      <Card className="w-full max-w-md border-slate-200/90 shadow-xl shadow-slate-200/60">
-        <CardHeader className="space-y-1 pb-4">
-          <CardTitle className="text-xl">Sign in to your workspace</CardTitle>
-          <CardDescription>
+      <Card className="w-full max-w-md shadow-[6px_6px_0px_0px_#000]">
+        <CardHeader className="space-y-1 border-b-2 border-black bg-[#FFFDF7] pb-4">
+          <CardTitle className="text-xl font-black uppercase tracking-tight">
+            Sign in to workspace
+          </CardTitle>
+          <CardDescription className="font-medium text-neutral-700">
             Access team documents, grounded CRAG answers, and approval requests.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-5">
+        <CardContent className="space-y-5 pt-5">
           {/* One-Click Demo Account Quick-Fill */}
-          <div className="rounded-xl border border-indigo-100 bg-indigo-50/45 p-3">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-indigo-800">
-                <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+          <div className="border-2 border-black bg-[#FFF3CC] p-3 shadow-[3px_3px_0px_0px_#000]">
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-black">
+                <Sparkles className="h-3.5 w-3.5" />
                 One-Click Demo Quick-Fill
               </span>
-              <span className="font-mono text-[10px] text-slate-500">
+              <span className="border border-black bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-black">
                 password123
               </span>
             </div>
@@ -117,25 +119,25 @@ export default function LoginPage() {
                   key={account.email}
                   type="button"
                   onClick={() => handleQuickFill(account)}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-indigo-200/80 bg-white px-3 py-2 text-left transition-colors hover:border-indigo-400 hover:bg-indigo-50/50"
+                  className="flex items-center justify-between gap-2 border-2 border-black bg-white px-3 py-2 text-left shadow-[2px_2px_0px_0px_#000] transition-all hover:-translate-x-[1px] hover:-translate-y-[1px] hover:bg-[#FFE500] hover:shadow-[3px_3px_0px_0px_#000]"
                 >
                   <div className="min-w-0">
-                    <div className="truncate text-xs font-semibold text-slate-900">
+                    <div className="truncate text-xs font-black text-black">
                       {account.label}
                     </div>
-                    <div className="truncate font-mono text-[11px] text-slate-500">
+                    <div className="truncate font-mono text-[11px] font-medium text-neutral-700">
                       {account.email}
                     </div>
                   </div>
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700">
-                    <UserCheck className="h-3 w-3 text-indigo-600" />
+                  <span className="inline-flex shrink-0 items-center gap-1 border border-black bg-[#70E1FF] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-black">
+                    <UserCheck className="h-3 w-3" />
                     {account.badge}
                   </span>
                 </button>
               ))}
             </div>
             {filledHint ? (
-              <p className="mt-2 text-[11px] font-medium text-indigo-700">
+              <p className="mt-2.5 border border-black bg-[#7DF9AA] px-2 py-1 font-mono text-[11px] font-bold text-black">
                 {filledHint}
               </p>
             ) : null}
@@ -145,7 +147,7 @@ export default function LoginPage() {
             <div className="space-y-1.5">
               <label
                 htmlFor="login-email"
-                className="text-xs font-medium text-slate-700"
+                className="font-mono text-[11px] font-bold uppercase tracking-wider text-black"
               >
                 Email Address
               </label>
@@ -163,7 +165,7 @@ export default function LoginPage() {
             <div className="space-y-1.5">
               <label
                 htmlFor="login-password"
-                className="text-xs font-medium text-slate-700"
+                className="font-mono text-[11px] font-bold uppercase tracking-wider text-black"
               >
                 Password
               </label>
@@ -179,7 +181,7 @@ export default function LoginPage() {
             </div>
 
             {error ? (
-              <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+              <div className="border-2 border-black bg-[#FF6B6B] px-3 py-2 text-xs font-bold text-black">
                 {error}
               </div>
             ) : null}
@@ -190,11 +192,11 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          <p className="text-center text-xs text-slate-500">
+          <p className="text-center text-xs font-medium text-neutral-700">
             New to Team-RAG?{" "}
             <Link
               href="/register"
-              className="font-semibold text-indigo-600 hover:text-indigo-700"
+              className="font-black text-black underline decoration-2 hover:bg-[#FFE500]"
             >
               Create an account
             </Link>

@@ -3,22 +3,22 @@
 @tailwind utilities;
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #fffdf7;
+  --foreground: #0a0a0a;
   --card: #ffffff;
-  --card-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --border: #e2e8f0;
-  --primary: #4f46e5;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #1e293b;
-  --destructive: #e11d48;
-  --destructive-foreground: #ffffff;
-  --accent: #eef2ff;
-  --accent-foreground: #3730a3;
-  --radius: 0.625rem;
+  --card-foreground: #0a0a0a;
+  --muted: #f4f1ea;
+  --muted-foreground: #525252;
+  --border: #0a0a0a;
+  --primary: #ffe500;
+  --primary-foreground: #0a0a0a;
+  --secondary: #70e1ff;
+  --secondary-foreground: #0a0a0a;
+  --destructive: #ff6b6b;
+  --destructive-foreground: #0a0a0a;
+  --accent: #7df9aa;
+  --accent-foreground: #0a0a0a;
+  --radius: 0px;
 }
 
 * {
@@ -35,21 +35,29 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Subtle custom scrollbars for code blocks and sidebars */
+.bg-brutal-grid {
+  background-color: #fffdf7;
+  background-image:
+    linear-gradient(to right, rgba(10, 10, 10, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(10, 10, 10, 0.055) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Crisp brutalist scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #f4f1ea;
+  border-left: 1px solid #0a0a0a;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 9999px;
+  background: #0a0a0a;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #333333;
 }

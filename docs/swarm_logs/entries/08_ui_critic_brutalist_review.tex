@@ -1,0 +1,85 @@
+\section{[08] Neo-Brutalist UI/UX Audit \& Quality Critique --- Worker: \texttt{ui-critic}}
+\label{sec:08_ui_critic_brutalist_review}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Worker Role:} \texttt{ui-critic}
+    \item \textbf{Phase / Milestone:} Post-Phase 6 --- Neo-Brutalist Redesign Audit
+    \item \textbf{Timestamp / Status:} 2026-12-10 22:52 UTC --- \textbf{COMPLETED (VERDICT: PASS)}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+Following the user's request for a Neo-Brutalist aesthetic, I audited the updated \texttt{apps/web/} frontend across source code, TypeScript/ESLint/unit-test/Next.js builds, and 18 live Chromium headless viewport and DOM checks at Desktop (\texttt{1440x900}) and Mobile (\texttt{390x844}). The redesign applies a consistent Neo-Brutalist design system---warm \texttt{\#FFFDF7} grid canvas, sharp \texttt{rounded-none} \texttt{2px} black borders, hard offset shadows, Acid Yellow \texttt{\#FFE500} primary CTAs, Cyan \texttt{\#70E1FF} active navigation/citation chips, Acid Mint \texttt{\#7DF9AA} ready/approve states, Warm Amber \texttt{\#FFBE3B}/\texttt{\#FFF3CC} private/locked cards, and Coral Red \texttt{\#FF6B6B} deny/error states---while preserving every layout, z-index, and mobile sticky-footer fix from the prior pass.
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{5.5cm} p{3.5cm} p{6.0cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Symbols / Tables} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+apps/web/src/app/globals.css & \texttt{.bg-brutal-grid}, CSS variables & Defines \texttt{\#FFFDF7} canvas, \texttt{\#0A0A0A} ink/border, \texttt{--radius: 0px}, and 24px grid pattern. \\
+apps/web/src/components/ui/button.tsx & \texttt{Button}, \texttt{variantClasses} & Sharp \texttt{border-2 border-black} tactile buttons with \texttt{3px}/\texttt{4px} offset shadows and active press translation. \\
+apps/web/src/components/ui/card.tsx & \texttt{Card}, \texttt{CardTitle} & Sharp \texttt{border-2 border-black bg-white} containers with \texttt{shadow-[4px\_4px\_0px\_0px\_\#000]}. \\
+apps/web/src/components/ui/badge.tsx & \texttt{Badge}, \texttt{badgeVariants} & Monospace uppercase \texttt{border-2 border-black} status pills (\texttt{\#FFE500}, \texttt{\#7DF9AA}, \texttt{\#FFBE3B}, \texttt{\#FF6B6B}, \texttt{\#70E1FF}). \\
+apps/web/src/components/workspace-shell.tsx & \texttt{WorkspaceShell} & Fixed \texttt{260px} desktop sidebar, \texttt{z-[60]} mobile drawer, \texttt{\#70E1FF} active nav, \texttt{PEP ON} status block, \texttt{h-14} header. \\
+apps/web/src/components/toast-viewport.tsx & \texttt{ToastViewport} & Hard-shadowed \texttt{top-16 right-4 z-40} toasts positioned cleanly below header and under \texttt{z-[60]} overlays. \\
+apps/web/src/components/ui/dialog.tsx & \texttt{Dialog} & \texttt{z-[60]} sharp modal shell with \texttt{shrink-0} sticky \texttt{footer} slot visible on \texttt{390x844} mobile. \\
+apps/web/src/components/citation-drawer.tsx & \texttt{CitationDrawer} & \texttt{z-[60]} slide-over source inspector with \texttt{\#70E1FF} active source highlight and unobstructed close button. \\
+apps/web/src/components/markdown-answer.tsx & \texttt{MarkdownAnswer} & Readable \texttt{text-[15px]} prose, \texttt{\#FFF9D6} \texttt{border-l-4 border-black} blockquotes, and \texttt{\#70E1FF} \texttt{[1]} citation pills. \\
+apps/web/src/components/qa-workspace.tsx & \texttt{QAWorkspace} & Starter question cards, pipeline status pills, \texttt{\#FFF3CC} Locked Private Documents card, and \texttt{lg:left-[260px]} composer. \\
+\bottomrule
+\end{longtable}
+
+\subsection{How It Works Step-by-Step}
+\begin{enumerate}[leftmargin=*]
+    \item Executed \texttt{tsc --noEmit}, \texttt{npm run lint}, \texttt{node --test tests/sse-and-utils.test.mjs}, and \texttt{npm run build} in \texttt{apps/web/}.
+    \item Launched an isolated production preview on port \texttt{3099} (\texttt{npx next start -p 3099}) without touching port \texttt{3000}, and drove headless Chromium via CDP across \texttt{/login}, \texttt{/register}, \texttt{/}, \texttt{/documents}, and \texttt{/requests} at \texttt{1440x900} and \texttt{390x844}.
+    \item Verified Neo-Brutalist consistency, text contrast, zero horizontal overflow (\texttt{scrollWidth <= innerWidth}), toast/header/composer clearance, and unobstructed \texttt{CitationDrawer}, \texttt{UploadDocumentModal}, and mobile sidebar drawers via visual screenshot inspection.
+\end{enumerate}
+
+\subsection{Verification \& Commands Run}
+\begin{lstlisting}
+# Build, TypeScript, ESLint, and SSE utility tests in apps/web/:
+cd /home/lucky/Downloads/team-Rag/apps/web && npx tsc --noEmit && npm run lint && node --test tests/sse-and-utils.test.mjs && npm run build
+# Observed result:
+# - tsc --noEmit: exit 0
+# - npm run lint: No ESLint warnings or errors
+# - node --test tests/sse-and-utils.test.mjs: 3/3 passed (0 failed)
+# - npm run build: Compiled successfully; 9/9 static pages generated
+
+# Isolated Next.js preview (PORT=3099) + Chromium headless CDP audit:
+# DOM & Viewport Checks (all 17 views + toastOverlap check):
+# - [login-desktop]              vw=1440, sw=1440, hasHOverflow=false, overflowCount=0
+# - [login-mobile]               vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+# - [register-desktop]           vw=1440, sw=1440, hasHOverflow=false, overflowCount=0
+# - [qa-empty-mobile]            vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+# - [qa-empty-desktop]           vw=1440, sw=1440, hasHOverflow=false, overflowCount=0
+# - [qa-answer-desktop]          vw=1440, sw=1432, hasHOverflow=false, overflowCount=0
+# - [toastOverlap-desktop]       toast={top:64,bottom:156}, header={top:0,bottom:56},
+#                                form={top:828,bottom:884}, ask={top:836,bottom:876}
+# - [qa-toast-pending-desktop]   vw=1440, sw=1432, hasHOverflow=false, overflowCount=0
+# - [qa-citation-drawer-desktop] vw=1440, sw=1432, hasHOverflow=false, overflowCount=0
+# - [upload-modal-desktop]       vw=1440, sw=1432, hasHOverflow=false, overflowCount=0
+# - [qa-answer-mobile]           vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+# - [mobile-sidebar-open]        vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+# - [upload-modal-mobile]        vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+# - [documents-desktop]          vw=1440, sw=1440, hasHOverflow=false, overflowCount=0
+# - [documents-mobile]           vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+# - [requests-inbox-desktop]     vw=1440, sw=1440, hasHOverflow=false, overflowCount=0
+# - [requests-inbox-mobile]      vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+# - [requests-sent-mobile]       vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+
+# Inspected Neo-Brutalist screenshots (in critic artifact brain dir):
+# - .../screenshots_brutalist_v1/login-desktop.png
+# - .../screenshots_brutalist_v1/qa-empty-desktop.png
+# - .../screenshots_brutalist_v1/qa-toast-pending-desktop.png
+# - .../screenshots_brutalist_v1/qa-citation-drawer-desktop.png
+# - .../screenshots_brutalist_v1/upload-modal-mobile.png
+# - .../screenshots_brutalist_v1/documents-desktop.png
+# - .../screenshots_brutalist_v1/requests-inbox-mobile.png
+\end{lstlisting}
+
+\subsection{Next Dependencies / Notes for Other Workers}
+\begin{itemize}[leftmargin=*]
+    \item \texttt{ui-ux-designer} is cleared to write \texttt{docs/swarm\_logs/entries/07\_ui\_ux\_designer\_brutalist.tex} and report to \texttt{@coordinator}.
+    \item Temporary port \texttt{3099} server and headless Chromium instances exited cleanly; port \texttt{3000} was not modified.
+\end{itemize}

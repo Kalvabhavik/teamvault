@@ -11,13 +11,13 @@ export type BadgeVariant =
   | "info";
 
 const badgeVariants: Record<BadgeVariant, string> = {
-  default: "border-indigo-200 bg-indigo-50 text-indigo-700",
-  secondary: "border-slate-200 bg-slate-100 text-slate-700",
-  outline: "border-slate-200 bg-white text-slate-700",
-  success: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  warning: "border-amber-200 bg-amber-50 text-amber-800",
-  danger: "border-rose-200 bg-rose-50 text-rose-700",
-  info: "border-sky-200 bg-sky-50 text-sky-700",
+  default: "bg-[#FFE500] text-black",
+  secondary: "bg-[#F4F1EA] text-black",
+  outline: "bg-white text-black",
+  success: "bg-[#7DF9AA] text-black",
+  warning: "bg-[#FFBE3B] text-black",
+  danger: "bg-[#FF6B6B] text-black",
+  info: "bg-[#70E1FF] text-black",
 };
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
@@ -32,7 +32,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium leading-tight",
+        "inline-flex items-center gap-1 rounded-none border-2 border-black px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider leading-tight",
         badgeVariants[variant],
         className,
       )}

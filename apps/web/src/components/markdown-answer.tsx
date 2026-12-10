@@ -16,7 +16,6 @@ function renderInlineTokens(
   onOpenCitation: (index: number) => void,
   keyPrefix = "inline",
 ): React.ReactNode[] {
-  // Match inline code, bold (**...**), italic (*...*), or citations ([1])
   const tokenRegex = /(`[^`]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*|\[\d+\])/g;
   const nodes: React.ReactNode[] = [];
   let lastIndex = 0;
@@ -35,7 +34,7 @@ function renderInlineTokens(
       nodes.push(
         <code
           key={key}
-          className="rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[12px] text-slate-800"
+          className="border border-black bg-[#FFE500]/55 px-1.5 py-0.5 font-mono text-[12px] font-bold text-black"
         >
           {token.slice(1, -1)}
         </code>,
@@ -46,7 +45,7 @@ function renderInlineTokens(
       token.length >= 4
     ) {
       nodes.push(
-        <strong key={key} className="font-semibold text-slate-900">
+        <strong key={key} className="font-extrabold text-black">
           {renderInlineTokens(
             token.slice(2, -2),
             citations,
@@ -61,7 +60,7 @@ function renderInlineTokens(
       token.length >= 2
     ) {
       nodes.push(
-        <em key={key} className="italic text-slate-800">
+        <em key={key} className="italic text-neutral-900">
           {renderInlineTokens(
             token.slice(1, -1),
             citations,
@@ -88,10 +87,10 @@ function renderInlineTokens(
                 : `Citation [${oneBased}]`
             }
             className={cn(
-              "mx-0.5 inline-flex h-5 items-center rounded-md border px-1.5 text-[11px] font-semibold align-baseline transition-colors",
+              "mx-0.5 inline-flex h-5 items-center border-2 border-black px-1.5 font-mono text-[11px] font-bold align-baseline transition-all",
               hasCitation
-                ? "cursor-pointer border-indigo-200 bg-indigo-50 text-indigo-700 hover:border-indigo-300 hover:bg-indigo-100"
-                : "cursor-default border-slate-200 bg-slate-100 text-slate-500",
+                ? "cursor-pointer bg-[#70E1FF] text-black shadow-[2px_2px_0px_0px_#000] hover:-translate-x-[1px] hover:-translate-y-[1px] hover:bg-[#FFE500]"
+                : "cursor-default bg-[#F4F1EA] text-neutral-600",
             )}
           >
             [{oneBased}]
@@ -135,7 +134,6 @@ function parseMarkdownBlocks(raw: string): Block[] {
       continue;
     }
 
-    // Fenced code block
     if (trimmed.startsWith("```")) {
       const lang = trimmed.slice(3).trim();
       const codeLines: string[] = [];
@@ -151,14 +149,12 @@ function parseMarkdownBlocks(raw: string): Block[] {
       continue;
     }
 
-    // Horizontal rule
     if (/^(-{3,}|\*{3,})$/.test(trimmed)) {
       blocks.push({ type: "hr" });
       i += 1;
       continue;
     }
 
-    // Heading
     const headingMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
     if (headingMatch) {
       const level = Math.min(3, headingMatch[1].length) as 1 | 2 | 3;
@@ -167,7 +163,6 @@ function parseMarkdownBlocks(raw: string): Block[] {
       continue;
     }
 
-    // Blockquote
     if (trimmed.startsWith("> ")) {
       const quoteLines: string[] = [];
       while (i < lines.length && lines[i].trim().startsWith(">")) {
@@ -178,7 +173,6 @@ function parseMarkdownBlocks(raw: string): Block[] {
       continue;
     }
 
-    // Unordered list
     if (/^[-*•]\s+/.test(trimmed)) {
       const items: string[] = [];
       while (i < lines.length) {
@@ -204,7 +198,6 @@ function parseMarkdownBlocks(raw: string): Block[] {
       continue;
     }
 
-    // Ordered list
     if (/^\d+\.\s+/.test(trimmed)) {
       const items: string[] = [];
       while (i < lines.length) {
@@ -230,7 +223,6 @@ function parseMarkdownBlocks(raw: string): Block[] {
       continue;
     }
 
-    // Paragraph: gather until blank line or block starter
     const paraLines: string[] = [];
     while (i < lines.length) {
       const cur = lines[i].trim();
@@ -268,17 +260,17 @@ export function MarkdownAnswer({
   if (!text) return null;
 
   return (
-    <div className="space-y-3 text-[14px] leading-7 text-slate-700">
+    <div className="space-y-3 text-[15px] leading-relaxed text-neutral-900">
       {blocks.map((block, idx) => {
         if (block.type === "heading") {
           const Tag =
             block.level === 1 ? "h2" : block.level === 2 ? "h3" : "h4";
           const sizeClass =
             block.level === 1
-              ? "text-base font-bold text-slate-900 pt-1"
+              ? "text-lg font-black tracking-tight text-black pt-1"
               : block.level === 2
-                ? "text-[15px] font-semibold text-slate-900 pt-1"
-                : "text-sm font-semibold text-slate-900 pt-0.5";
+                ? "text-base font-black tracking-tight text-black pt-1"
+                : "text-[15px] font-extrabold text-black pt-0.5";
           return (
             <Tag key={idx} className={sizeClass}>
               {renderInlineTokens(
@@ -295,7 +287,7 @@ export function MarkdownAnswer({
           return (
             <ul
               key={idx}
-              className="list-disc space-y-1.5 pl-5 marker:text-indigo-500"
+              className="list-disc space-y-1.5 pl-5 marker:font-black marker:text-black"
             >
               {block.items.map((item, itemIdx) => (
                 <li key={itemIdx} className="pl-1">
@@ -315,7 +307,7 @@ export function MarkdownAnswer({
           return (
             <ol
               key={idx}
-              className="list-decimal space-y-1.5 pl-5 marker:font-semibold marker:text-indigo-600"
+              className="list-decimal space-y-1.5 pl-5 marker:font-mono marker:font-bold marker:text-black"
             >
               {block.items.map((item, itemIdx) => (
                 <li key={itemIdx} className="pl-1">
@@ -335,7 +327,7 @@ export function MarkdownAnswer({
           return (
             <blockquote
               key={idx}
-              className="rounded-r-lg border-l-[3px] border-indigo-400 bg-indigo-50/40 px-3.5 py-2 text-xs leading-relaxed text-slate-700"
+              className="border-l-4 border-black bg-[#FFF9D6] px-4 py-2.5 text-sm font-medium leading-relaxed text-neutral-900"
             >
               {block.lines.map((l, lIdx) => (
                 <p key={lIdx}>
@@ -355,10 +347,10 @@ export function MarkdownAnswer({
           return (
             <div
               key={idx}
-              className="overflow-hidden rounded-xl border border-slate-200 bg-slate-900 text-slate-100"
+              className="overflow-hidden border-2 border-black bg-[#0A0A0A] text-[#FFFDF7] shadow-[3px_3px_0px_0px_#000]"
             >
               {block.lang ? (
-                <div className="border-b border-slate-800 bg-slate-950/60 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                <div className="border-b-2 border-black bg-[#FFE500] px-3.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-black">
                   {block.lang}
                 </div>
               ) : null}
@@ -370,7 +362,7 @@ export function MarkdownAnswer({
         }
 
         if (block.type === "hr") {
-          return <hr key={idx} className="border-slate-200" />;
+          return <hr key={idx} className="border-t-2 border-black" />;
         }
 
         return (

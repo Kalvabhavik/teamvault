@@ -28,14 +28,14 @@ export function Switch({
       disabled={disabled}
       onClick={() => onCheckedChange(!checked)}
       className={cn(
-        "relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50",
-        checked ? "bg-indigo-600" : "bg-slate-300",
+        "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-none border-2 border-black p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50",
+        checked ? "bg-[#7DF9AA]" : "bg-neutral-200",
       )}
     >
       <span
         className={cn(
-          "pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition-transform",
-          checked ? "translate-x-4" : "translate-x-0",
+          "pointer-events-none inline-block h-4 w-4 transform rounded-none border-2 border-black bg-white transition-transform",
+          checked ? "translate-x-5" : "translate-x-0",
         )}
       />
     </button>

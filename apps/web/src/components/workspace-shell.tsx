@@ -96,10 +96,10 @@ export function WorkspaceShell({
 
   if (isHydrating || !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-        <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3.5 shadow-sm">
-          <div className="h-4 w-4 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
-          <span className="text-sm font-medium text-slate-600">
+      <div className="bg-brutal-grid flex min-h-screen items-center justify-center px-4">
+        <div className="flex items-center gap-3 border-2 border-black bg-white px-5 py-3.5 shadow-[4px_4px_0px_0px_#000]">
+          <div className="h-4 w-4 animate-spin border-2 border-black border-t-transparent" />
+          <span className="font-mono text-xs font-bold uppercase tracking-wider text-black">
             Loading Team-RAG workspace...
           </span>
         </div>
@@ -145,27 +145,27 @@ export function WorkspaceShell({
   };
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-white">
+    <div className="flex h-full flex-col bg-[#FFFDF7]">
       {/* Brand Mark (single-line) */}
-      <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-100 px-4">
+      <div className="flex h-14 shrink-0 items-center justify-between border-b-2 border-black bg-white px-4">
         <Link
           href="/"
-          className="flex min-w-0 items-center gap-2.5 whitespace-nowrap"
+          className="flex min-w-0 items-center gap-2 whitespace-nowrap"
         >
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-black bg-[#FFE500] text-black shadow-[2px_2px_0px_0px_#000]">
             <ShieldCheck className="h-4 w-4" />
           </div>
-          <span className="text-sm font-bold tracking-tight text-slate-900">
+          <span className="text-sm font-black uppercase tracking-tight text-black">
             Team-RAG
           </span>
-          <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700">
-            CRAG + Graph
+          <span className="border-2 border-black bg-[#70E1FF] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-black">
+            CRAG
           </span>
         </Link>
         <button
           type="button"
           onClick={() => setSidebarOpen(false)}
-          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 lg:hidden"
+          className="border-2 border-black bg-white p-1 text-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#FF6B6B] lg:hidden"
           aria-label="Close navigation menu"
         >
           <X className="h-4 w-4" />
@@ -173,16 +173,16 @@ export function WorkspaceShell({
       </div>
 
       {/* Team Switcher + Actions */}
-      <div className="relative border-b border-slate-100 p-3" ref={menuRef}>
-        <div className="mb-1.5 flex items-center justify-between px-1">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+      <div className="relative border-b-2 border-black p-3" ref={menuRef}>
+        <div className="mb-2 flex items-center justify-between">
+          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-600">
             Workspace Team
           </span>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setCreateTeamOpen(true)}
-              className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 hover:bg-indigo-50"
+              className="inline-flex items-center gap-0.5 border border-black bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-black transition-colors hover:bg-[#FFE500]"
               title="Create new team"
             >
               <Plus className="h-3 w-3" />
@@ -192,7 +192,7 @@ export function WorkspaceShell({
               <button
                 type="button"
                 onClick={() => setAddMemberOpen(true)}
-                className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-100"
+                className="inline-flex items-center gap-0.5 border border-black bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-black transition-colors hover:bg-[#70E1FF]"
                 title={`Invite member to ${activeTeam.name}`}
               >
                 <UserPlus className="h-3 w-3" />
@@ -205,13 +205,13 @@ export function WorkspaceShell({
         <button
           type="button"
           onClick={() => setTeamMenuOpen((v) => !v)}
-          className="flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-left text-xs transition-colors hover:border-slate-300 hover:bg-slate-100/70"
+          className="flex w-full items-center justify-between gap-2 border-2 border-black bg-white px-3 py-2 text-left text-xs shadow-[3px_3px_0px_0px_#000] transition-all hover:bg-[#FFF9D6]"
           aria-expanded={teamMenuOpen}
           aria-label="Switch active team"
         >
           <div className="flex min-w-0 items-center gap-2">
-            <Building2 className="h-4 w-4 shrink-0 text-indigo-600" />
-            <span className="truncate font-semibold text-slate-900">
+            <Building2 className="h-4 w-4 shrink-0 text-black" />
+            <span className="truncate font-bold text-black">
               {activeTeam ? activeTeam.name : "Select Team"}
             </span>
           </div>
@@ -219,23 +219,23 @@ export function WorkspaceShell({
             {activeTeam ? (
               <Badge
                 variant={activeTeam.role === "admin" ? "default" : "secondary"}
-                className="px-1.5 py-0 text-[10px]"
+                className="px-1.5 py-0 text-[9px]"
               >
                 {activeTeam.role}
               </Badge>
             ) : null}
-            <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+            <ChevronDown className="h-3.5 w-3.5 text-black" />
           </div>
         </button>
 
         {teamMenuOpen ? (
-          <div className="absolute left-3 right-3 z-40 mt-1.5 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl">
-            <div className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+          <div className="absolute left-3 right-3 z-40 mt-2 border-2 border-black bg-white p-1.5 shadow-[5px_5px_0px_0px_#000]">
+            <div className="px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500">
               Your Teams ({teams.length})
             </div>
             <div className="max-h-52 overflow-y-auto">
               {teams.length === 0 ? (
-                <div className="px-2.5 py-3 text-xs text-slate-500">
+                <div className="px-2 py-3 text-xs font-medium text-neutral-600">
                   No teams yet. Create one below.
                 </div>
               ) : (
@@ -250,44 +250,42 @@ export function WorkspaceShell({
                         setTeamMenuOpen(false);
                       }}
                       className={cn(
-                        "flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition-colors",
+                        "flex w-full items-center justify-between border-2 px-2.5 py-2 text-left text-xs transition-colors",
                         selected
-                          ? "bg-indigo-50 text-indigo-950"
-                          : "text-slate-700 hover:bg-slate-50",
+                          ? "border-black bg-[#70E1FF] font-bold text-black"
+                          : "border-transparent text-black hover:border-black hover:bg-[#FFF9D6]",
                       )}
                     >
                       <div className="min-w-0 pr-2">
-                        <div className="truncate font-medium">{team.name}</div>
-                        <div className="truncate text-[10px] text-slate-400">
+                        <div className="truncate font-bold">{team.name}</div>
+                        <div className="truncate font-mono text-[10px] text-neutral-700">
                           @{team.slug}
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
                         <Badge
                           variant={
-                            team.role === "admin" ? "default" : "secondary"
+                            team.role === "admin" ? "default" : "outline"
                           }
-                          className="px-1.5 py-0 text-[10px]"
+                          className="px-1.5 py-0 text-[9px]"
                         >
                           {team.role}
                         </Badge>
-                        {selected ? (
-                          <Check className="h-3.5 w-3.5 text-indigo-600" />
-                        ) : null}
+                        {selected ? <Check className="h-3.5 w-3.5" /> : null}
                       </div>
                     </button>
                   );
                 })
               )}
             </div>
-            <div className="my-1 border-t border-slate-100" />
+            <div className="my-1.5 border-t-2 border-black" />
             <button
               type="button"
               onClick={() => {
                 setTeamMenuOpen(false);
                 setCreateTeamOpen(true);
               }}
-              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-indigo-600 hover:bg-indigo-50"
+              className="flex w-full items-center gap-2 px-2.5 py-2 text-xs font-bold text-black hover:bg-[#FFE500]"
             >
               <Plus className="h-3.5 w-3.5" />
               Create New Team
@@ -299,9 +297,9 @@ export function WorkspaceShell({
                   setTeamMenuOpen(false);
                   setAddMemberOpen(true);
                 }}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="flex w-full items-center gap-2 px-2.5 py-2 text-xs font-bold text-black hover:bg-[#70E1FF]"
               >
-                <UserPlus className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                <UserPlus className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">
                   Add Member to {activeTeam.name}
                 </span>
@@ -312,11 +310,11 @@ export function WorkspaceShell({
       </div>
 
       {/* Prominent Upload CTA */}
-      <div className="px-3 pt-3">
+      <div className="px-3 pt-3.5">
         <Button
           onClick={triggerUpload}
           disabled={!activeTeam}
-          className="h-10 w-full justify-center gap-2 rounded-xl text-xs font-semibold shadow-sm"
+          className="h-10 w-full justify-center gap-2 text-xs"
         >
           <Plus className="h-4 w-4" />
           Upload Document
@@ -326,9 +324,9 @@ export function WorkspaceShell({
       {/* Primary Navigation */}
       <nav
         aria-label="Primary navigation"
-        className="flex-1 space-y-1 overflow-y-auto px-3 py-3"
+        className="flex-1 space-y-1.5 overflow-y-auto px-3 py-4"
       >
-        <div className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+        <div className="mb-1.5 px-1 font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500">
           Navigation
         </div>
         {navItems.map((item) => {
@@ -338,23 +336,18 @@ export function WorkspaceShell({
               key={item.href}
               href={item.href}
               className={cn(
-                "flex items-center justify-between whitespace-nowrap rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors",
+                "flex items-center justify-between whitespace-nowrap border-2 px-3 py-2.5 text-xs font-bold uppercase tracking-wide transition-all",
                 item.active
-                  ? "bg-indigo-50 text-indigo-700 shadow-sm ring-1 ring-indigo-100"
-                  : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900",
+                  ? "border-black bg-[#70E1FF] text-black shadow-[3px_3px_0px_0px_#000]"
+                  : "border-transparent text-neutral-800 hover:border-black hover:bg-white hover:shadow-[2px_2px_0px_0px_#000]",
               )}
             >
               <span className="flex items-center gap-2.5">
-                <Icon
-                  className={cn(
-                    "h-4 w-4 shrink-0",
-                    item.active ? "text-indigo-600" : "text-slate-400",
-                  )}
-                />
+                <Icon className="h-4 w-4 shrink-0" />
                 <span>{item.label}</span>
               </span>
               {item.badge && item.badge > 0 ? (
-                <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1.5 text-[10px] font-bold text-white">
+                <span className="inline-flex h-5 min-w-[20px] items-center justify-center border-2 border-black bg-[#FF6B6B] px-1.5 font-mono text-[10px] font-bold text-black">
                   {item.badge > 99 ? "99+" : item.badge}
                 </span>
               ) : null}
@@ -364,9 +357,9 @@ export function WorkspaceShell({
       </nav>
 
       {/* Bottom Live Status & User Profile */}
-      <div className="shrink-0 space-y-2.5 border-t border-slate-100 p-3">
+      <div className="shrink-0 space-y-2.5 border-t-2 border-black bg-white p-3">
         <div
-          className="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-500"
+          className="flex items-center justify-between border-2 border-black bg-[#FFFDF7] px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase text-black"
           title={
             sseConnected
               ? "Connected to real-time SSE notifications"
@@ -376,31 +369,33 @@ export function WorkspaceShell({
           <span className="flex items-center gap-2">
             <span
               className={cn(
-                "h-2 w-2 rounded-full",
-                sseConnected ? "bg-emerald-500" : "bg-amber-400",
+                "h-2.5 w-2.5 border border-black",
+                sseConnected ? "bg-[#7DF9AA]" : "bg-[#FFBE3B]",
               )}
             />
-            {sseConnected ? "Live SSE stream" : "Syncing SSE..."}
+            {sseConnected ? "Live SSE" : "Syncing SSE"}
           </span>
-          <span className="font-mono text-[10px] text-slate-400">PEP ON</span>
+          <span className="bg-black px-1.5 py-0.5 text-[9px] text-[#FFE500]">
+            PEP ON
+          </span>
         </div>
 
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/50 p-2">
+        <div className="flex items-center justify-between gap-2 border-2 border-black bg-[#FFFDF7] p-2 shadow-[2px_2px_0px_0px_#000]">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-xs font-bold text-indigo-700">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-black bg-[#FFE500] font-mono text-xs font-black text-black">
               {getInitials(user.display_name)}
             </div>
             <div className="min-w-0">
-              <div className="truncate text-xs font-semibold text-slate-900">
+              <div className="truncate text-xs font-bold text-black">
                 {user.display_name}
               </div>
-              <div className="truncate text-[10px] text-slate-500">
+              <div className="truncate font-mono text-[10px] text-neutral-600">
                 {user.email}
               </div>
             </div>
           </div>
           <Button
-            variant="ghost"
+            variant="outline"
             size="icon"
             onClick={() => {
               logout();
@@ -408,9 +403,9 @@ export function WorkspaceShell({
             }}
             title="Sign out"
             aria-label="Sign out"
-            className="h-8 w-8 shrink-0 text-slate-500 hover:bg-slate-200/70 hover:text-slate-900"
+            className="h-8 w-8 shrink-0 shadow-[2px_2px_0px_0px_#000] hover:bg-[#FF6B6B]"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-3.5 w-3.5" />
           </Button>
         </div>
       </div>
@@ -418,9 +413,9 @@ export function WorkspaceShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="bg-brutal-grid flex min-h-screen">
       {/* Desktop Fixed Sidebar (260px) */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-[260px] lg:border-r lg:border-slate-200 lg:bg-white">
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-[260px] lg:border-r-2 lg:border-black lg:bg-[#FFFDF7]">
         {sidebarContent}
       </aside>
 
@@ -428,10 +423,10 @@ export function WorkspaceShell({
       {sidebarOpen ? (
         <div className="fixed inset-0 z-[60] flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-950/40 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-black/55"
             onClick={() => setSidebarOpen(false)}
           />
-          <aside className="relative z-10 h-full w-[260px] max-w-[85vw] border-r border-slate-200 bg-white shadow-2xl">
+          <aside className="relative z-10 h-full w-[260px] max-w-[85vw] border-r-2 border-black bg-[#FFFDF7] shadow-[6px_0px_0px_0px_#000]">
             {sidebarContent}
           </aside>
         </div>
@@ -440,24 +435,24 @@ export function WorkspaceShell({
       {/* Main Content Column */}
       <div className="flex min-w-0 flex-1 flex-col lg:pl-[260px]">
         {/* Slim Contextual Top Bar */}
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-md sm:px-6">
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-3 border-b-2 border-black bg-[#FFFDF7] px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 lg:hidden"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center border-2 border-black bg-white text-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#FFE500] lg:hidden"
               aria-label="Open navigation menu"
             >
               <Menu className="h-4 w-4" />
             </button>
 
-            <h2 className="truncate text-sm font-semibold text-slate-900">
+            <h2 className="truncate text-sm font-black uppercase tracking-tight text-black">
               {pageTitle}
             </h2>
 
             {activeTeam ? (
-              <span className="hidden items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 sm:inline-flex">
-                <Building2 className="h-3 w-3 text-indigo-600" />
+              <span className="hidden items-center gap-1.5 border-2 border-black bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-black sm:inline-flex">
+                <Building2 className="h-3 w-3 shrink-0" />
                 <span className="max-w-[180px] truncate">{activeTeam.name}</span>
               </span>
             ) : null}
@@ -480,31 +475,29 @@ export function WorkspaceShell({
             )}
 
             <div
-              className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] text-slate-600 sm:inline-flex"
+              className={cn(
+                "hidden items-center gap-1.5 border-2 border-black px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-black sm:inline-flex",
+                sseConnected ? "bg-[#7DF9AA]" : "bg-[#FFBE3B]",
+              )}
               title={
                 sseConnected
                   ? "Connected to real-time SSE notifications"
                   : "Reconnecting to live notification stream"
               }
             >
-              <span
-                className={cn(
-                  "h-2 w-2 rounded-full",
-                  sseConnected ? "bg-emerald-500" : "bg-amber-400",
-                )}
-              />
+              <span className="h-2 w-2 border border-black bg-black" />
               <span>{sseConnected ? "Live" : "Syncing"}</span>
             </div>
 
             <Link
               href="/requests"
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+              className="relative inline-flex h-9 w-9 items-center justify-center border-2 border-black bg-white text-black shadow-[2px_2px_0px_0px_#000] transition-all hover:bg-[#FFE500]"
               aria-label={`Approvals Inbox (${pendingInboxCount} pending)`}
               title="Approvals Inbox"
             >
               <Bell className="h-4 w-4" />
               {pendingInboxCount > 0 ? (
-                <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white shadow-sm">
+                <span className="absolute -right-1.5 -top-1.5 inline-flex h-4 min-w-[18px] items-center justify-center border-2 border-black bg-[#FF6B6B] px-1 font-mono text-[9px] font-bold text-black">
                   {pendingInboxCount > 99 ? "99+" : pendingInboxCount}
                 </span>
               ) : null}
@@ -514,20 +507,20 @@ export function WorkspaceShell({
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
           {teams.length === 0 ? (
-            <div className="mx-auto mt-10 max-w-lg rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center shadow-sm">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+            <div className="mx-auto mt-10 max-w-lg border-2 border-black bg-white p-8 text-center shadow-[6px_6px_0px_0px_#000]">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center border-2 border-black bg-[#FFE500] text-black shadow-[3px_3px_0px_0px_#000]">
                 <Users className="h-6 w-6" />
               </div>
-              <h2 className="mt-4 text-lg font-semibold text-slate-900">
+              <h2 className="mt-5 text-lg font-black uppercase tracking-tight text-black">
                 Create your first team workspace
               </h2>
-              <p className="mt-1.5 text-sm text-slate-500">
+              <p className="mt-2 text-sm text-neutral-700">
                 Documents and Q&amp;A permissions are scoped per team. Create a
                 team to upload files, invite members, and ask grounded
                 questions.
               </p>
               <Button
-                className="mt-5"
+                className="mt-6"
                 onClick={() => setCreateTeamOpen(true)}
               >
                 <Plus className="h-4 w-4" />

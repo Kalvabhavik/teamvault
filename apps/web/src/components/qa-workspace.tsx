@@ -95,14 +95,12 @@ export function QAWorkspace() {
   const [turns, setTurns] = React.useState<QaTurn[]>([]);
   const [uploadOpen, setUploadOpen] = React.useState(false);
 
-  // Citation drawer state
   const [drawerCitations, setDrawerCitations] = React.useState<CitationItem[]>(
     [],
   );
   const [drawerIndex, setDrawerIndex] = React.useState(0);
   const [drawerOpen, setDrawerOpen] = React.useState(false);
 
-  // Per-locked-doc reason inputs & loading map
   const [reasons, setReasons] = React.useState<Record<string, string>>({});
   const [requestingMap, setRequestingMap] = React.useState<
     Record<string, boolean>
@@ -235,7 +233,6 @@ export function QAWorkspace() {
     [activeTeam, updateTurn],
   );
 
-  // Auto Re-Run on Approval via GET /api/v1/notifications/stream
   React.useEffect(() => {
     const unsubscribe = subscribeNotifications((event) => {
       if (event.type !== "access_request_decided") return;
@@ -368,24 +365,24 @@ export function QAWorkspace() {
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-32">
         {/* Welcome Empty State */}
         {activeTurns.length === 0 ? (
-          <Card className="overflow-hidden border-slate-200/90 bg-gradient-to-br from-white via-white to-indigo-50/40 shadow-sm">
+          <Card className="bg-white shadow-[6px_6px_0px_0px_#000]">
             <CardContent className="p-6 sm:p-8">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="default">
                   <ShieldCheck className="h-3 w-3" />
                   Zero-Leakage PEP
                 </Badge>
-                <Badge variant="outline">Hybrid Qdrant + Neo4j GraphRAG</Badge>
+                <Badge variant="info">Hybrid Qdrant + Neo4j GraphRAG</Badge>
                 <Badge variant="outline">CRAG Self-Correction</Badge>
               </div>
 
-              <h1 className="mt-5 text-2xl font-bold tracking-tight text-slate-900 sm:text-[26px]">
+              <h1 className="mt-5 text-2xl font-black tracking-tight text-black sm:text-3xl">
                 Ask grounded questions across{" "}
-                <span className="text-indigo-600">
+                <span className="bg-[#FFE500] px-1.5 py-0.5">
                   {activeTeam?.name ?? "your team"}
                 </span>
               </h1>
-              <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-600">
+              <p className="mt-3 max-w-2xl text-sm font-medium leading-relaxed text-neutral-700">
                 Every answer is synthesized strictly from documents you are
                 authorized to view in OpenFGA. If a relevant private document is
                 discoverable, you&apos;ll see its safe title and owner to
@@ -394,7 +391,7 @@ export function QAWorkspace() {
               </p>
 
               <div className="mt-6">
-                <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="mb-2.5 font-mono text-[11px] font-bold uppercase tracking-wider text-black">
                   Try a starter question
                 </div>
                 <div className="flex flex-col gap-2.5">
@@ -403,10 +400,10 @@ export function QAWorkspace() {
                       key={sample}
                       type="button"
                       onClick={() => void runQuery(sample)}
-                      className="group flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left text-xs font-medium text-slate-700 shadow-sm transition-all hover:border-indigo-300 hover:bg-indigo-50/30 hover:text-indigo-950"
+                      className="group flex items-center justify-between gap-3 border-2 border-black bg-white px-4 py-3 text-left text-xs font-bold text-black shadow-[3px_3px_0px_0px_#000] transition-all hover:-translate-x-[1px] hover:-translate-y-[1px] hover:bg-[#FFE500] hover:shadow-[4px_4px_0px_0px_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
                     >
                       <span className="leading-snug">{sample}</span>
-                      <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-indigo-600" />
+                      <ArrowUpRight className="h-4 w-4 shrink-0 text-black" />
                     </button>
                   ))}
                 </div>
@@ -423,10 +420,9 @@ export function QAWorkspace() {
 
           return (
             <div key={turn.id} className="space-y-4">
-              {/* Auto-rerun indicator */}
               {turn.autoRerunForTitle ? (
-                <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900">
-                  <RefreshCw className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                <div className="flex items-center gap-2.5 border-2 border-black bg-[#7DF9AA] px-4 py-2.5 text-xs font-bold text-black shadow-[3px_3px_0px_0px_#000]">
+                  <RefreshCw className="h-3.5 w-3.5 shrink-0" />
                   <span>
                     Access approved for &ldquo;{turn.autoRerunForTitle}&rdquo; —
                     automatically re-running your question with newly unlocked
@@ -437,13 +433,13 @@ export function QAWorkspace() {
 
               {/* User Prompt Bubble */}
               <div className="flex justify-end">
-                <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-indigo-600 px-4 py-3 text-sm font-medium leading-relaxed text-white shadow-sm sm:max-w-xl">
+                <div className="max-w-[85%] border-2 border-black bg-[#FFE500] px-4 py-3 text-sm font-bold leading-relaxed text-black shadow-[4px_4px_0px_0px_#000] sm:max-w-xl">
                   {turn.query}
                 </div>
               </div>
 
               {/* Pipeline Progress Pill Bar */}
-              <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-sm">
+              <div className="border-2 border-black bg-white px-3.5 py-2.5 shadow-[3px_3px_0px_0px_#000]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
                     {PIPELINE_STEPS.map((step) => {
@@ -463,12 +459,12 @@ export function QAWorkspace() {
                         <span
                           key={step.key}
                           className={cn(
-                            "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors",
+                            "inline-flex items-center gap-1 border-2 border-black px-2 py-0.5 font-mono text-[10px] font-bold uppercase transition-colors",
                             isActive
-                              ? "bg-indigo-100 text-indigo-800 ring-1 ring-indigo-300"
+                              ? "bg-[#FFE500] text-black shadow-[2px_2px_0px_0px_#000]"
                               : isDone
-                                ? "bg-emerald-50 text-emerald-700"
-                                : "bg-slate-100 text-slate-400",
+                                ? "bg-[#7DF9AA] text-black"
+                                : "bg-[#F4F1EA] text-neutral-600",
                           )}
                         >
                           {isActive ? (
@@ -483,7 +479,7 @@ export function QAWorkspace() {
                       );
                     })}
                   </div>
-                  <span className="text-[11px] font-medium text-slate-500">
+                  <span className="font-mono text-[10px] font-bold uppercase text-neutral-700">
                     {turn.isStreaming
                       ? turn.statusMessage
                       : turn.cragMeta
@@ -494,11 +490,15 @@ export function QAWorkspace() {
               </div>
 
               {/* Grounded Answer Card */}
-              <Card className="overflow-hidden border-slate-200 shadow-sm">
-                <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
+              <Card className="overflow-hidden">
+                <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b-2 border-black bg-[#FFFDF7] px-5 py-3">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-indigo-600" />
-                    <CardTitle className="text-sm">Grounded Answer</CardTitle>
+                    <span className="border-2 border-black bg-[#70E1FF] p-1">
+                      <Sparkles className="h-3.5 w-3.5 text-black" />
+                    </span>
+                    <CardTitle className="text-sm font-black uppercase tracking-tight">
+                      Grounded Answer
+                    </CardTitle>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     {cragInfo ? (
@@ -507,7 +507,7 @@ export function QAWorkspace() {
                     {turn.cragMeta?.trace_id ? (
                       <Badge
                         variant="outline"
-                        className="font-mono text-[10px] text-slate-500"
+                        className="font-mono text-[10px] text-black"
                       >
                         trace:{turn.cragMeta.trace_id}
                       </Badge>
@@ -517,15 +517,17 @@ export function QAWorkspace() {
 
                 <CardContent className="space-y-4 px-5 pb-5 pt-4">
                   {turn.cragMeta?.rewritten_query ? (
-                    <div className="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900">
-                      <span className="font-semibold">CRAG Query Rewrite:</span>{" "}
+                    <div className="border-2 border-black bg-[#FFF3CC] px-3.5 py-2 text-xs font-medium text-black">
+                      <span className="font-mono font-bold uppercase">
+                        CRAG Rewrite:
+                      </span>{" "}
                       {turn.cragMeta.rewritten_query}
                     </div>
                   ) : null}
 
                   {turn.errorMessage ? (
-                    <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs text-rose-800">
-                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                    <div className="flex items-start gap-2 border-2 border-black bg-[#FF6B6B] px-3.5 py-3 text-xs font-bold text-black">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                       <span>{turn.errorMessage}</span>
                     </div>
                   ) : null}
@@ -540,12 +542,12 @@ export function QAWorkspace() {
                         }
                       />
                     ) : turn.isStreaming ? (
-                      <span className="inline-flex items-center gap-2 text-xs text-slate-500">
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600" />
+                      <span className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase text-neutral-700">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-black" />
                         Retrieving and verifying grounded sources...
                       </span>
                     ) : (
-                      <span className="text-xs italic text-slate-400">
+                      <span className="text-xs font-medium italic text-neutral-600">
                         No answer text generated.
                       </span>
                     )}
@@ -553,7 +555,7 @@ export function QAWorkspace() {
 
                   {/* Verified Sources & Compact Metadata Bar */}
                   {turn.citations.length > 0 || turn.cragMeta ? (
-                    <div className="space-y-3 border-t border-slate-100 pt-3.5">
+                    <div className="space-y-3 border-t-2 border-black pt-3.5">
                       {turn.citations.length > 0 ? (
                         <div>
                           <div className="mb-2 flex items-center justify-between">
@@ -562,7 +564,7 @@ export function QAWorkspace() {
                               onClick={() =>
                                 openCitationDrawer(turn.citations, 0)
                               }
-                              className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-indigo-600 hover:text-indigo-700"
+                              className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-black underline decoration-2 hover:bg-[#70E1FF]"
                             >
                               <BookOpen className="h-3.5 w-3.5" />
                               Verified Sources ({turn.citations.length})
@@ -576,17 +578,17 @@ export function QAWorkspace() {
                                 onClick={() =>
                                   openCitationDrawer(turn.citations, idx)
                                 }
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 transition-colors hover:border-indigo-300 hover:bg-indigo-50/70"
+                                className="inline-flex items-center gap-1.5 border-2 border-black bg-white px-2.5 py-1.5 text-xs font-bold text-black shadow-[2px_2px_0px_0px_#000] transition-all hover:-translate-x-[1px] hover:-translate-y-[1px] hover:bg-[#70E1FF] hover:shadow-[3px_3px_0px_0px_#000]"
                               >
-                                <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-indigo-600 text-[10px] font-bold text-white">
+                                <span className="inline-flex h-4 w-4 items-center justify-center border border-black bg-[#FFE500] font-mono text-[10px] font-black text-black">
                                   {idx + 1}
                                 </span>
-                                <span className="max-w-[180px] truncate font-medium">
+                                <span className="max-w-[180px] truncate">
                                   {cit.title}
                                 </span>
                                 {cit.page_number !== undefined &&
                                 cit.page_number !== null ? (
-                                  <span className="text-[11px] text-slate-400">
+                                  <span className="font-mono text-[10px] text-neutral-700">
                                     p.{cit.page_number}
                                   </span>
                                 ) : null}
@@ -597,30 +599,18 @@ export function QAWorkspace() {
                       ) : null}
 
                       {turn.cragMeta ? (
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
-                          <span>
-                            Latency:{" "}
-                            <strong className="font-medium text-slate-700">
-                              {turn.cragMeta.latency_ms}ms
-                            </strong>
+                        <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] font-bold uppercase text-black">
+                          <span className="border border-black bg-[#F4F1EA] px-2 py-0.5">
+                            Latency: {turn.cragMeta.latency_ms}ms
                           </span>
-                          <span>
-                            Allowed docs:{" "}
-                            <strong className="font-medium text-slate-700">
-                              {turn.cragMeta.allowed_doc_count}
-                            </strong>
+                          <span className="border border-black bg-[#F4F1EA] px-2 py-0.5">
+                            Allowed docs: {turn.cragMeta.allowed_doc_count}
                           </span>
-                          <span>
-                            Retrieved:{" "}
-                            <strong className="font-medium text-slate-700">
-                              {turn.cragMeta.retrieved_chunk_count} chunks
-                            </strong>
+                          <span className="border border-black bg-[#F4F1EA] px-2 py-0.5">
+                            Retrieved: {turn.cragMeta.retrieved_chunk_count}
                           </span>
-                          <span>
-                            Reranked:{" "}
-                            <strong className="font-medium text-slate-700">
-                              top-{turn.cragMeta.reranked_chunk_count}
-                            </strong>
+                          <span className="border border-black bg-[#F4F1EA] px-2 py-0.5">
+                            Reranked: top-{turn.cragMeta.reranked_chunk_count}
                           </span>
                         </div>
                       ) : null}
@@ -631,18 +621,18 @@ export function QAWorkspace() {
 
               {/* Refined Locked Private Documents Card */}
               {turn.lockedDocuments.length > 0 ? (
-                <Card className="border-amber-200/90 bg-amber-50/45 shadow-sm">
+                <Card className="bg-[#FFF3CC] shadow-[4px_4px_0px_0px_#000]">
                   <CardHeader className="pb-3">
                     <div className="flex items-start gap-3">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-black bg-[#FFBE3B] text-black shadow-[2px_2px_0px_0px_#000]">
                         <ShieldAlert className="h-4 w-4" />
                       </div>
                       <div>
-                        <CardTitle className="text-sm text-amber-950">
+                        <CardTitle className="text-sm font-black uppercase tracking-tight text-black">
                           Locked Private Documents (
                           {turn.lockedDocuments.length})
                         </CardTitle>
-                        <p className="mt-0.5 text-xs text-amber-800/85">
+                        <p className="mt-0.5 text-xs font-medium text-neutral-900">
                           Zero-leakage PEP blocked their content from the AI.
                           Only safe title &amp; owner metadata are shown.
                         </p>
@@ -662,18 +652,18 @@ export function QAWorkspace() {
                       return (
                         <div
                           key={doc.doc_id}
-                          className="rounded-xl border border-amber-200/80 bg-white p-3.5 shadow-sm"
+                          className="border-2 border-black bg-white p-3.5 shadow-[3px_3px_0px_0px_#000]"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex min-w-0 items-center gap-2.5">
-                              <Lock className="h-4 w-4 shrink-0 text-amber-600" />
+                              <Lock className="h-4 w-4 shrink-0 text-black" />
                               <div className="min-w-0">
-                                <div className="truncate text-sm font-semibold text-slate-900">
+                                <div className="truncate text-sm font-black text-black">
                                   {doc.title}
                                 </div>
-                                <div className="text-xs text-slate-500">
+                                <div className="text-xs font-medium text-neutral-700">
                                   Owner:{" "}
-                                  <span className="font-medium text-slate-700">
+                                  <span className="font-bold text-black">
                                     {doc.owner_name}
                                   </span>
                                 </div>
@@ -712,8 +702,8 @@ export function QAWorkspace() {
                               </Button>
                             </div>
                           ) : doc.request_status === "PENDING" ? (
-                            <div className="mt-3 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-900">
-                              <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-amber-500" />
+                            <div className="mt-3 flex items-center gap-2 border-2 border-black bg-[#FFBE3B] px-3 py-2 text-xs font-bold text-black">
+                              <span className="h-2.5 w-2.5 shrink-0 animate-pulse border border-black bg-white" />
                               <span>
                                 Pending approval from{" "}
                                 <strong>{doc.owner_name}</strong>. Your query
@@ -735,10 +725,10 @@ export function QAWorkspace() {
       </div>
 
       {/* Sticky Floating Composer aligned to main column */}
-      <div className="pointer-events-none fixed bottom-0 left-0 right-0 z-20 bg-gradient-to-t from-slate-50 via-slate-50/95 to-transparent px-4 pb-4 pt-6 sm:px-6 lg:left-[260px]">
+      <div className="pointer-events-none fixed bottom-0 left-0 right-0 z-20 px-4 pb-4 pt-3 sm:px-6 lg:left-[260px]">
         <form
           onSubmit={handleSubmit}
-          className="pointer-events-auto mx-auto flex max-w-3xl items-center gap-2 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg shadow-slate-900/5"
+          className="pointer-events-auto mx-auto flex max-w-3xl items-center gap-2 border-2 border-black bg-white p-1.5 shadow-[5px_5px_0px_0px_#000]"
         >
           <Input
             value={queryInput}
@@ -749,13 +739,13 @@ export function QAWorkspace() {
                 : "Select a team first..."
             }
             disabled={!activeTeam}
-            className="h-10 flex-1 border-0 bg-transparent px-3 text-sm shadow-none focus-visible:ring-0"
+            className="h-10 flex-1 border-0 bg-transparent px-3 text-sm font-medium focus-visible:bg-transparent focus-visible:shadow-none"
           />
           <Button
             type="submit"
             size="default"
             disabled={!activeTeam || !queryInput.trim()}
-            className="h-10 shrink-0 rounded-xl px-4 text-xs font-semibold"
+            className="h-10 shrink-0 px-4"
           >
             <Send className="h-3.5 w-3.5" />
             <span>Ask</span>

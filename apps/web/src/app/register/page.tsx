@@ -58,40 +58,42 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-slate-50 via-slate-50 to-indigo-50/40 px-4 py-10">
+    <div className="bg-brutal-grid flex min-h-screen flex-col items-center justify-center px-4 py-10">
       <div className="mb-6 flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+        <div className="flex h-11 w-11 items-center justify-center border-2 border-black bg-[#FFE500] text-black shadow-[3px_3px_0px_0px_#000]">
           <ShieldCheck className="h-5 w-5" />
         </div>
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-lg font-bold tracking-tight text-slate-900">
+            <h1 className="text-xl font-black uppercase tracking-tight text-black">
               Team-RAG
             </h1>
-            <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700">
+            <span className="border-2 border-black bg-[#70E1FF] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-black">
               CRAG + Graph
             </span>
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="font-mono text-[11px] font-bold uppercase text-neutral-700">
             Permission-Aware CRAG + GraphRAG
           </p>
         </div>
       </div>
 
-      <Card className="w-full max-w-md border-slate-200/90 shadow-xl shadow-slate-200/60">
-        <CardHeader className="space-y-1 pb-4">
-          <CardTitle className="text-xl">Create your account</CardTitle>
-          <CardDescription>
+      <Card className="w-full max-w-md shadow-[6px_6px_0px_0px_#000]">
+        <CardHeader className="space-y-1 border-b-2 border-black bg-[#FFFDF7] pb-4">
+          <CardTitle className="text-xl font-black uppercase tracking-tight">
+            Create your account
+          </CardTitle>
+          <CardDescription className="font-medium text-neutral-700">
             Join a team workspace, upload public or private docs, and
             collaborate safely.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-5">
+        <CardContent className="space-y-5 pt-5">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
               <label
                 htmlFor="reg-name"
-                className="text-xs font-medium text-slate-700"
+                className="font-mono text-[11px] font-bold uppercase tracking-wider text-black"
               >
                 Display Name
               </label>
@@ -107,7 +109,7 @@ export default function RegisterPage() {
             <div className="space-y-1.5">
               <label
                 htmlFor="reg-email"
-                className="text-xs font-medium text-slate-700"
+                className="font-mono text-[11px] font-bold uppercase tracking-wider text-black"
               >
                 Email Address
               </label>
@@ -125,7 +127,7 @@ export default function RegisterPage() {
             <div className="space-y-1.5">
               <label
                 htmlFor="reg-password"
-                className="text-xs font-medium text-slate-700"
+                className="font-mono text-[11px] font-bold uppercase tracking-wider text-black"
               >
                 Password (min 8 chars)
               </label>
@@ -142,7 +144,7 @@ export default function RegisterPage() {
             </div>
 
             {error ? (
-              <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+              <div className="border-2 border-black bg-[#FF6B6B] px-3 py-2 text-xs font-bold text-black">
                 {error}
               </div>
             ) : null}
@@ -153,11 +155,11 @@ export default function RegisterPage() {
             </Button>
           </form>
 
-          <p className="text-center text-xs text-slate-500">
+          <p className="text-center text-xs font-medium text-neutral-700">
             Already have an account or testing locally?{" "}
             <Link
               href="/login"
-              className="font-semibold text-indigo-600 hover:text-indigo-700"
+              className="font-black text-black underline decoration-2 hover:bg-[#FFE500]"
             >
               Sign in with demo accounts
             </Link>
