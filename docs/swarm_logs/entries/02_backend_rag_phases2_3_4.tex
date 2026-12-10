@@ -1,0 +1,84 @@
+\section{[02] Phases 2, 3 \& 4: FastAPI Core API, Outbox/Ingestion Workers \& Zero-Leakage CRAG + GraphRAG --- Worker: \texttt{backend\_rag}}
+\label{sec:02_backend_rag_phases2_3_4}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Worker Role:} \texttt{backend-rag}
+    \item \textbf{Phase / Milestone:} Phases 2, 3 \& 4 --- Core API Gateway, Transactional Outbox \& Ingestion Workers, Policy Enforcement Point (PEP), Hybrid Qdrant + Neo4j GraphRAG, CRAG Grader, Access Requests \& SSE
+    \item \textbf{Timestamp / Status:} 2026-12-11 03:50 --- \textbf{COMPLETED (13/13 Pytest Tests \& Ruff Lint Checks Passing)}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+We built the entire Python backend for Team-RAG across two cooperating services: the \textbf{FastAPI Core API} (\texttt{services/api}) and the \textbf{Async Outbox \& Ingestion Worker} (\texttt{services/worker}). When a user uploads a PDF, DOCX, Markdown, or text file, the API first stores the raw bytes in MinIO and records both the document row and an \texttt{outbox\_events} row in a single PostgreSQL transaction (the \textbf{Transactional Outbox} pattern, preventing split-brain state across databases). The worker's \textbf{Outbox Relay} safely claims pending events with \texttt{FOR UPDATE SKIP LOCKED} and pushes them to Redis Streams, where the \textbf{Ingestion Worker} parses pages and headings, creates contextual chunks with dense + sparse BM25 vectors in Qdrant, extracts entity-relationship edges into Neo4j tagged with \texttt{doc\_id} and \texttt{team\_id}, and writes OpenFGA ownership/public tuples. During Q\&A, a deterministic \textbf{Policy Enforcement Point (PEP)} resolves allowed documents via OpenFGA \texttt{ListObjects} and live \texttt{Check} calls \emph{before} any text enters the reranker, CRAG grader, or LiteLLM synthesis, while a separate \textbf{Locked Discovery Probe} surfaces only safe PostgreSQL metadata (\texttt{doc\_id}, title, owner, request status) for restricted discoverable files so private text never leaks.
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{5.8cm} p{3.8cm} p{5.4cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Symbols / Functions} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+services/api/pyproject.toml, services/api/.python-version & \texttt{team-rag-api}, \texttt{bcrypt}, Python \texttt{3.12} & Pins Python 3.12 and replaces legacy \texttt{passlib} with \texttt{bcrypt>=4.2.0} + \texttt{email-validator} alongside FastAPI, psycopg3, OpenFGA, Qdrant, Neo4j, LiteLLM, Langfuse, and OTel. \\
+\midrule
+services/api/app/core/config.py & \texttt{Settings}, \texttt{get\_settings()} & Pydantic v2 configuration for Postgres, Redis, MinIO, Qdrant, Neo4j, OpenFGA, Langfuse, LiteLLM, rate limits, and CRAG/discovery thresholds. \\
+\midrule
+services/api/app/core/errors.py & \texttt{ErrorCode}, \texttt{AppError}, \texttt{register\_exception\_handlers()} & Enforces the canonical \texttt{\{"error": \{"code", "message", "details"\}\}} JSON envelope across all 401/403/404/409/422/429/500 responses. \\
+\midrule
+services/api/app/core/security.py & \texttt{hash\_password()}, \texttt{verify\_password()}, \texttt{create\_access\_token()}, \texttt{decode\_access\_token()} & Secure \texttt{bcrypt} password hashing and HS256 JWT issuance/validation. \\
+\midrule
+services/api/app/core/telemetry.py & \texttt{init\_telemetry()}, \texttt{LangfuseTracker}, \texttt{correlation\_id\_var}, \texttt{new\_trace\_id()} & OpenTelemetry \texttt{TracerProvider}, correlation ID context propagation, and optional Langfuse trace wrapper with clean offline degradation. \\
+\midrule
+services/api/app/core/rate\_limit.py & \texttt{SlidingWindowRateLimiter}, \texttt{redis\_sliding\_window\_check()}, \texttt{InMemoryRateLimiterBackend} & Atomic Redis ZSET sliding-window rate limiter returning \texttt{429 RATE\_LIMITED} when exhausted. \\
+\midrule
+services/api/app/schemas/*.py & \texttt{AuthResponse}, \texttt{TeamOut}, \texttt{DocumentUploadResponse}, \texttt{QAQueryRequest}, \texttt{CRAGMetaOut}, \texttt{AccessRequestOut} & Strict Pydantic v2 request/response and SSE payload schemas matching \texttt{contracts/openapi\_contract.yaml} verbatim. \\
+\midrule
+services/api/app/stores/protocols.py, postgres.py, openfga.py, qdrant\_store.py, neo4j\_store.py, minio\_store.py, redis\_store.py & \texttt{PostgresStore}, \texttt{OpenFGAStore}, \texttt{QdrantStore}, \texttt{Neo4jStore}, \texttt{MinIOStore}, \texttt{RedisStore} & Async repository and external engine clients: per-owner SHA-256 dedup, atomic doc+outbox writes, OpenFGA \texttt{current\_time} context evaluation + \texttt{non\_expired\_grant} conditions, Qdrant RRF hybrid search + payload-stripped discovery probe, Neo4j edge-filtered Cypher, and Redis Pub/Sub. \\
+\midrule
+services/api/app/services/pep.py & \texttt{PolicyEnforcementPoint}, \texttt{get\_allowed\_doc\_ids()}, \texttt{verify\_retrieved\_chunks()}, \texttt{resolve\_locked\_documents\_metadata()}, \texttt{get\_document\_or\_404()} & Enforces active team membership, OpenFGA \texttt{ListObjects} + live \texttt{Check} before reranking/LLM, \texttt{404} hiding on non-discoverable private docs, and \texttt{EXPIRED}/\texttt{REVOKED} mapping to \texttt{NONE}. \\
+\midrule
+services/api/app/services/decomposer.py, embeddings.py, reranker.py, crag.py, synthesizer.py, qa\_pipeline.py & \texttt{decompose\_query()}, \texttt{embed\_query()}, \texttt{rerank\_chunks()}, \texttt{grade\_retrieval()}, \texttt{stream\_answer\_tokens()}, \texttt{run\_qa\_sse\_pipeline()} & Full CRAG + Hybrid GraphRAG SSE orchestrator emitting \texttt{status}, \texttt{token}, \texttt{citations}, \texttt{locked\_documents}, \texttt{crag\_meta}, \texttt{done}, and \texttt{error} events with clean offline deterministic fallbacks. \\
+\midrule
+services/api/app/routers/auth.py, teams.py, documents.py, qa.py, access\_requests.py, notifications.py & 16 FastAPI operations & Implements every REST + SSE endpoint in \texttt{contracts/openapi\_contract.yaml} and \texttt{contracts/api\_contract.md}, including \texttt{?token=<jwt>} SSE auth and pre-subscribe \texttt{connected} ordering. \\
+\midrule
+services/api/app/dependencies.py, app/main.py & \texttt{ServiceContainer}, \texttt{create\_app()}, \texttt{get\_current\_user()} & Dependency injection container, FastAPI lifespan, CORS, correlation ID + OTel middleware, and global exception handlers. \\
+\midrule
+services/worker/worker/config.py, stores.py, outbox\_relay.py, main.py & \texttt{OutboxRelay}, \texttt{WorkerPostgresStore}, \texttt{WorkerRedisStore}, \texttt{run\_worker()} & Polls \texttt{outbox\_events} with \texttt{FOR UPDATE SKIP LOCKED}, publishes to Redis Streams, and coordinates concurrent relay + consumer loops. \\
+\midrule
+services/worker/worker/pipeline/parser.py, chunker.py, embeddings.py, graph\_extractor.py & \texttt{parse\_document\_bytes()}, \texttt{build\_contextual\_chunks()}, \texttt{embed\_chunks()}, \texttt{extract\_graph\_triples()} & Extracts page numbers and section headings (PyMuPDF PDF, DOCX XML, Markdown/TXT), prepends contextual headers with deterministic UUID5 IDs, builds dense+BM25 vectors, and extracts entity/relation triples. \\
+\midrule
+services/worker/worker/tasks/ingest\_document.py & \texttt{IngestionWorker}, \texttt{process\_payload()}, \texttt{process\_with\_retries()} & Idempotent worker pipeline updating \texttt{INDEXING} $\to$ \texttt{READY}, writing OpenFGA/Qdrant/Neo4j state, publishing Redis Pub/Sub \texttt{document\_status\_changed}, and routing failed jobs via exponential backoff to the DLQ (\texttt{FAILED}). \\
+\midrule
+services/api/tests/*.py, services/worker/tests/*.py & \texttt{FakePostgresStore}, \texttt{FakeOpenFGAStore}, 13 pytest tests & Self-contained unit/integration suites verifying auth, teams, SHA-256 dedup scoping, 404 hiding, access requests + TTL expiry, SSE notifications, zero-leakage Q\&A + re-run, rate limiting, outbox relay, parsers, and DLQ handling. \\
+\bottomrule
+\end{longtable}
+
+\subsection{How It Works Step-by-Step}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Auth, Teams \& Upload Write Path:} Users register/login via \texttt{/api/v1/auth/*} and manage teams via \texttt{/api/v1/teams/*} (syncing Postgres \texttt{team\_memberships} and OpenFGA \texttt{admin}/\texttt{member} tuples). On \texttt{POST /api/v1/documents/upload}, FastAPI verifies team membership, checks per-owner SHA-256 deduplication (\texttt{(team\_id, owner\_id, sha256)}), uploads raw bytes to MinIO, and atomically inserts \texttt{documents} (\texttt{PENDING}) + \texttt{outbox\_events}.
+    \item \textbf{Async Outbox Relay \& Ingestion Pipeline:} \texttt{OutboxRelay} claims pending outbox rows via \texttt{FOR UPDATE SKIP LOCKED} and pushes them to Redis Streams. \texttt{IngestionWorker} sets status to \texttt{INDEXING}, ensures OpenFGA \texttt{owner}/\texttt{team}/\texttt{public\_viewer} tuples, parses page numbers and headings, builds contextual chunks, upserts dense+BM25 points to Qdrant, merges \texttt{(:Entity)-[:RELATES\_TO \{doc\_id, team\_id, visibility\}]->(:Entity)} triples into Neo4j, marks \texttt{READY}, and emits \texttt{document\_status\_changed} over Redis Pub/Sub. Corrupted files retry with exponential backoff ($2^{n-1}$ multiplier) and move to \texttt{teamrag:ingestion:dlq} with status \texttt{FAILED}.
+    \item \textbf{Zero-Leakage Q\&A Read Path:} \texttt{POST /api/v1/qa/query} enforces the Redis sliding-window rate limit and team membership, decomposes the query, queries OpenFGA \texttt{ListObjects} (with RFC3339 \texttt{current\_time} context) intersected with \texttt{READY} team documents, and runs Path A (Qdrant Hybrid + Neo4j edge-filtered GraphRAG) in parallel with Path B (Qdrant discovery probe on \texttt{visibility='private' AND discoverable=true}). Every Path A chunk passes a live OpenFGA \texttt{Check} before reranking and CRAG grading (\texttt{CORRECT} / \texttt{AMBIGUOUS} single rewrite / \texttt{INSUFFICIENT}), while Path B discards scores/text immediately and resolves only safe Postgres metadata.
+    \item \textbf{Approval Loop \& Live Re-Run:} Submitting \texttt{POST /api/v1/access-requests} deduplicates \texttt{PENDING} rows, returns \texttt{404} for non-discoverable files, and notifies the owner via Redis Pub/Sub. When the owner approves via \texttt{POST /api/v1/access-requests/\{id\}/decide} (permanent or \texttt{expires\_in\_hours}), OpenFGA records \texttt{approved\_viewer} (with \texttt{non\_expired\_grant} condition if expiring) and publishes \texttt{access\_request\_decided} on \texttt{/api/v1/notifications/stream}.
+\end{enumerate}
+
+\subsection{Verification \& Commands Run}
+\begin{lstlisting}
+# 1. API lint + unit/integration test suite (inside services/api):
+$ cd services/api && .venv/bin/ruff check app tests && .venv/bin/pytest -v
+All checks passed!
+8 passed in 7.36s
+
+# 2. Worker lint + unit/integration test suite (inside services/worker):
+$ cd services/worker && .venv/bin/ruff check worker tests && .venv/bin/pytest -v
+All checks passed!
+5 passed in 2.21s
+
+# 3. OpenAPI route parity check against contracts/openapi_contract.yaml:
+$ cd services/api && .venv/bin/python -c "import app.main as m; ..."
+OpenAPI /api/v1 operations: 16
+Missing expected routes: set()
+\end{lstlisting}
+
+\subsection{Next Dependencies / Notes for Other Workers}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{For \texttt{frontend-ui}:} All 16 REST + SSE operations in \texttt{contracts/openapi\_contract.yaml} are implemented on \texttt{app.main:app}. \texttt{GET /api/v1/notifications/stream} subscribes to Redis Pub/Sub before emitting \texttt{event: connected}, and accepts both \texttt{Authorization: Bearer <jwt>} and \texttt{?token=<jwt>}.
+    \item \textbf{For \texttt{security-verifier}:} All 5 Phase 1 audit invariants are enforced in code: active \texttt{team\_memberships} PEP checks, \texttt{(team\_id, owner\_id, sha256)} upload dedup scoping, \texttt{404} responses on unauthorized non-discoverable private docs, RFC3339 \texttt{current\_time} OpenFGA evaluation context + \texttt{EXPIRED}/\texttt{REVOKED} mapped to \texttt{NONE}, and edge-only Neo4j Cypher traversal (\texttt{r.doc\_id IN \$allowed\_doc\_ids AND r.team\_id = \$team\_id}).
+    \item \textbf{Virtual Environments:} \texttt{services/api/.venv} and \texttt{services/worker/.venv} are provisioned with Python 3.12 via \texttt{uv sync --extra dev}.
+\end{itemize}

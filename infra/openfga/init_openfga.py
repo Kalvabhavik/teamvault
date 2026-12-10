@@ -46,15 +46,28 @@ AUTHORIZATION_MODEL_JSON: dict = {
             "type": "document",
             "relations": {
                 "team": {"this": {}},
+                "team_member": {
+                    "tupleToUserset": {
+                        "tupleset": {"relation": "team"},
+                        "computedUserset": {"relation": "member"},
+                    }
+                },
                 "owner": {"this": {}},
                 "public_viewer": {"this": {}},
                 "approved_viewer": {"this": {}},
                 "viewer": {
-                    "union": {
+                    "intersection": {
                         "child": [
-                            {"computedUserset": {"relation": "owner"}},
-                            {"computedUserset": {"relation": "public_viewer"}},
-                            {"computedUserset": {"relation": "approved_viewer"}},
+                            {
+                                "union": {
+                                    "child": [
+                                        {"computedUserset": {"relation": "owner"}},
+                                        {"computedUserset": {"relation": "public_viewer"}},
+                                        {"computedUserset": {"relation": "approved_viewer"}},
+                                    ]
+                                }
+                            },
+                            {"computedUserset": {"relation": "team_member"}},
                         ]
                     }
                 },
@@ -62,6 +75,7 @@ AUTHORIZATION_MODEL_JSON: dict = {
             "metadata": {
                 "relations": {
                     "team": {"directly_related_user_types": [{"type": "team"}]},
+                    "team_member": {"directly_related_user_types": []},
                     "owner": {"directly_related_user_types": [{"type": "user"}]},
                     "public_viewer": {
                         "directly_related_user_types": [

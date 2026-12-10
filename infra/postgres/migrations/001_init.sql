@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS documents (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CONSTRAINT chk_documents_sha256_hex CHECK (sha256 ~ '^[0-9a-f]{64}$'),
-    CONSTRAINT uq_documents_team_sha256 UNIQUE (team_id, sha256)
+    CONSTRAINT uq_documents_team_owner_sha256 UNIQUE (team_id, owner_id, sha256)
 );
 
 DROP TRIGGER IF EXISTS trg_documents_updated_at ON documents;

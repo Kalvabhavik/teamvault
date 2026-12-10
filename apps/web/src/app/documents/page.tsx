@@ -1,0 +1,528 @@
+"use client";
+
+import * as React from "react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  Eye,
+  EyeOff,
+  FileText,
+  Globe,
+  KeyRound,
+  Loader2,
+  Lock,
+  RefreshCw,
+  Search,
+  Upload,
+} from "lucide-react";
+import { WorkspaceShell } from "@/components/workspace-shell";
+import { UploadDocumentModal } from "@/components/upload-document-modal";
+import { Badge, type BadgeVariant } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Tooltip } from "@/components/ui/tooltip";
+import { useWorkspace } from "@/contexts/workspace-context";
+import { accessRequestsApi, ApiClientError, documentsApi } from "@/lib/api";
+import { cn, formatBytes, formatRelativeTime } from "@/lib/utils";
+import type {
+  DocumentOut,
+  DocumentStatus,
+  DocumentVisibility,
+} from "@/types/api";
+
+const STATUS_BADGE_MAP: Record<
+  DocumentStatus,
+  { variant: BadgeVariant; label: string }
+> = {
+  PENDING: { variant: "secondary", label: "PENDING" },
+  INDEXING: { variant: "info", label: "INDEXING" },
+  READY: { variant: "success", label: "READY" },
+  FAILED: { variant: "danger", label: "FAILED" },
+};
+
+function renderStatusIcon(status: DocumentStatus) {
+  switch (status) {
+    case "PENDING":
+      return <Clock className="h-3 w-3" />;
+    case "INDEXING":
+      return <Loader2 className="h-3 w-3 animate-spin" />;
+    case "READY":
+      return <CheckCircle2 className="h-3 w-3" />;
+    case "FAILED":
+      return <AlertCircle className="h-3 w-3" />;
+  }
+}
+
+export default function DocumentsPage() {
+  const { activeTeam, user, subscribeNotifications, pushToast } =
+    useWorkspace();
+
+  const [documents, setDocuments] = React.useState<DocumentOut[]>([]);
+  const [total, setTotal] = React.useState(0);
+  const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const [search, setSearch] = React.useState("");
+  const [visibilityFilter, setVisibilityFilter] = React.useState<
+    "ALL" | DocumentVisibility
+  >("ALL");
+  const [statusFilter, setStatusFilter] = React.useState<
+    "ALL" | DocumentStatus
+  >("ALL");
+
+  const [uploadOpen, setUploadOpen] = React.useState(false);
+  const [updatingId, setUpdatingId] = React.useState<string | null>(null);
+  const [requestingDocId, setRequestingDocId] = React.useState<string | null>(
+    null,
+  );
+
+  const fetchDocuments = React.useCallback(async () => {
+    if (!activeTeam) {
+      setDocuments([]);
+      setTotal(0);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await documentsApi.list({
+        teamId: activeTeam.id,
+        visibility: visibilityFilter === "ALL" ? undefined : visibilityFilter,
+        status: statusFilter === "ALL" ? undefined : statusFilter,
+        limit: 100,
+      });
+      setDocuments(res.documents);
+      setTotal(res.total);
+    } catch (err) {
+      setError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Failed to load team documents.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [activeTeam, visibilityFilter, statusFilter]);
+
+  React.useEffect(() => {
+    void fetchDocuments();
+  }, [fetchDocuments]);
+
+  // Live SSE ingestion updates via GET /api/v1/notifications/stream
+  React.useEffect(() => {
+    const unsubscribe = subscribeNotifications((event) => {
+      if (event.type !== "document_status_changed") return;
+      const update = event.data;
+      setDocuments((prev) =>
+        prev.map((doc) =>
+          doc.id === update.doc_id
+            ? {
+                ...doc,
+                status: update.status,
+                page_count:
+                  update.page_count !== undefined
+                    ? update.page_count
+                    : doc.page_count,
+                chunk_count:
+                  update.chunk_count !== undefined
+                    ? update.chunk_count
+                    : doc.chunk_count,
+                error_message:
+                  update.error_message !== undefined
+                    ? update.error_message
+                    : doc.error_message,
+              }
+            : doc,
+        ),
+      );
+    });
+    return unsubscribe;
+  }, [subscribeNotifications]);
+
+  const handleToggleVisibility = async (
+    doc: DocumentOut,
+    nextVisibility: DocumentVisibility,
+    nextDiscoverable: boolean,
+  ) => {
+    setUpdatingId(doc.id);
+    try {
+      const updated = await documentsApi.updateVisibility(doc.id, {
+        visibility: nextVisibility,
+        discoverable: nextVisibility === "private" ? nextDiscoverable : false,
+      });
+      setDocuments((prev) =>
+        prev.map((item) => (item.id === doc.id ? updated : item)),
+      );
+      pushToast({
+        title: "Visibility updated",
+        description: `"${updated.title}" is now ${updated.visibility}${
+          updated.visibility === "private"
+            ? updated.discoverable
+              ? " (discoverable)"
+              : " (hidden)"
+            : ""
+        }.`,
+        tone: "success",
+      });
+    } catch (err) {
+      pushToast({
+        title: "Unable to update visibility",
+        description:
+          err instanceof ApiClientError
+            ? err.message
+            : "Only the document owner can change visibility.",
+        tone: "error",
+      });
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleRequestAccess = async (doc: DocumentOut) => {
+    setRequestingDocId(doc.id);
+    try {
+      await accessRequestsApi.create({ doc_id: doc.id });
+      pushToast({
+        title: "Access request sent",
+        description: `Sent permission request for "${doc.title}" to ${doc.owner_name}.`,
+        tone: "info",
+      });
+    } catch (err) {
+      pushToast({
+        title: "Request failed",
+        description:
+          err instanceof ApiClientError
+            ? err.message
+            : "Could not request access.",
+        tone: "error",
+      });
+    } finally {
+      setRequestingDocId(null);
+    }
+  };
+
+  const filteredDocs = React.useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return documents;
+    return documents.filter(
+      (d) =>
+        d.title.toLowerCase().includes(q) ||
+        d.filename.toLowerCase().includes(q) ||
+        d.owner_name.toLowerCase().includes(q),
+    );
+  }, [documents, search]);
+
+  return (
+    <WorkspaceShell
+      headerAction={
+        <Button size="sm" onClick={() => setUploadOpen(true)}>
+          <Upload className="h-3.5 w-3.5" />
+          Upload Document
+        </Button>
+      }
+    >
+      <div className="space-y-6">
+        {/* Page Header */}
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+              Document Library
+            </h1>
+            <p className="mt-0.5 text-xs text-slate-500">
+              {total} documents in {activeTeam?.name}. Live ingestion status and
+              OpenFGA visibility controls.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void fetchDocuments()}
+              disabled={loading}
+            >
+              <RefreshCw
+                className={cn("h-3.5 w-3.5", loading && "animate-spin")}
+              />
+              Refresh
+            </Button>
+            <Button size="sm" onClick={() => setUploadOpen(true)}>
+              <Upload className="h-3.5 w-3.5" />
+              Upload File
+            </Button>
+          </div>
+        </div>
+
+        {/* Filters */}
+        <Card>
+          <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1 sm:max-w-xs">
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <Input
+                placeholder="Search title, filename, or owner..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-9"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
+                {(["ALL", "public", "private"] as const).map((vis) => (
+                  <button
+                    key={vis}
+                    type="button"
+                    onClick={() => setVisibilityFilter(vis)}
+                    className={cn(
+                      "rounded-md px-2.5 py-1 font-medium capitalize transition-colors",
+                      visibilityFilter === vis
+                        ? "bg-white text-slate-900 shadow-sm"
+                        : "text-slate-500 hover:text-slate-800",
+                    )}
+                  >
+                    {vis === "ALL" ? "All Visibility" : vis}
+                  </button>
+                ))}
+              </div>
+
+              <select
+                value={statusFilter}
+                onChange={(e) =>
+                  setStatusFilter(e.target.value as "ALL" | DocumentStatus)
+                }
+                aria-label="Filter by ingestion status"
+                className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                <option value="ALL">All Statuses</option>
+                <option value="PENDING">PENDING</option>
+                <option value="INDEXING">INDEXING</option>
+                <option value="READY">READY</option>
+                <option value="FAILED">FAILED</option>
+              </select>
+            </div>
+          </CardContent>
+        </Card>
+
+        {error ? (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">
+            {error}
+          </div>
+        ) : null}
+
+        {/* Documents List */}
+        {loading ? (
+          <div className="flex items-center justify-center rounded-xl border border-slate-200 bg-white py-16">
+            <Loader2 className="mr-2 h-5 w-5 animate-spin text-indigo-600" />
+            <span className="text-sm text-slate-500">Loading documents...</span>
+          </div>
+        ) : filteredDocs.length === 0 ? (
+          <Card className="border-dashed">
+            <CardContent className="flex flex-col items-center justify-center py-14 text-center">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
+                <FileText className="h-5 w-5" />
+              </div>
+              <h3 className="mt-3 text-sm font-semibold text-slate-900">
+                No documents match this view
+              </h3>
+              <p className="mt-1 max-w-sm text-xs text-slate-500">
+                Upload a PDF, DOCX, Markdown, or TXT file with Public or Private
+                visibility controls.
+              </p>
+              <Button
+                size="sm"
+                className="mt-4"
+                onClick={() => setUploadOpen(true)}
+              >
+                <Upload className="h-3.5 w-3.5" />
+                Upload First Document
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 gap-3">
+            {filteredDocs.map((doc) => {
+              const isOwner = user?.id === doc.owner_id;
+              const statusBadge = STATUS_BADGE_MAP[doc.status];
+              const isUpdating = updatingId === doc.id;
+
+              return (
+                <Card
+                  key={doc.id}
+                  className="transition-shadow hover:shadow-md"
+                >
+                  <CardContent className="flex flex-col justify-between gap-4 p-4 lg:flex-row lg:items-center">
+                    {/* Left: Title & Metadata */}
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <FileText className="h-4 w-4 shrink-0 text-indigo-600" />
+                        <h3 className="truncate text-sm font-semibold text-slate-900">
+                          {doc.title}
+                        </h3>
+                        <Badge variant={statusBadge.variant}>
+                          {renderStatusIcon(doc.status)}
+                          {statusBadge.label}
+                        </Badge>
+                        {doc.visibility === "public" ? (
+                          <Badge variant="default">
+                            <Globe className="h-3 w-3" />
+                            Public
+                          </Badge>
+                        ) : (
+                          <Badge variant="warning">
+                            <Lock className="h-3 w-3" />
+                            Private
+                          </Badge>
+                        )}
+                        {doc.visibility === "private" ? (
+                          <Badge variant="outline">
+                            {doc.discoverable ? (
+                              <>
+                                <Eye className="h-3 w-3 text-amber-600" />
+                                Discoverable
+                              </>
+                            ) : (
+                              <>
+                                <EyeOff className="h-3 w-3 text-slate-400" />
+                                Hidden
+                              </>
+                            )}
+                          </Badge>
+                        ) : null}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                        <span>
+                          Owner:{" "}
+                          <span className="font-medium text-slate-700">
+                            {doc.owner_name}
+                            {isOwner ? " (you)" : ""}
+                          </span>
+                        </span>
+                        <span className="font-mono text-[11px]">
+                          {doc.filename}
+                        </span>
+                        <span>{formatBytes(doc.file_size_bytes)}</span>
+                        {doc.page_count !== null ? (
+                          <span>{doc.page_count} pages</span>
+                        ) : null}
+                        <span>{doc.chunk_count} chunks</span>
+                        <span>Updated {formatRelativeTime(doc.updated_at)}</span>
+                      </div>
+
+                      {doc.status === "FAILED" && doc.error_message ? (
+                        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs text-rose-700">
+                          Ingestion error: {doc.error_message}
+                        </div>
+                      ) : null}
+                    </div>
+
+                    {/* Right: Owner Visibility Controls or Teammate Action */}
+                    <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3 lg:border-t-0 lg:pt-0">
+                      {isOwner ? (
+                        <>
+                          <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
+                            <button
+                              type="button"
+                              disabled={isUpdating}
+                              onClick={() =>
+                                doc.visibility !== "public" &&
+                                void handleToggleVisibility(
+                                  doc,
+                                  "public",
+                                  false,
+                                )
+                              }
+                              className={cn(
+                                "rounded-md px-2.5 py-1 font-medium transition-colors",
+                                doc.visibility === "public"
+                                  ? "bg-white text-indigo-700 shadow-sm"
+                                  : "text-slate-500 hover:text-slate-800",
+                              )}
+                            >
+                              Public
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isUpdating}
+                              onClick={() =>
+                                doc.visibility !== "private" &&
+                                void handleToggleVisibility(
+                                  doc,
+                                  "private",
+                                  true,
+                                )
+                              }
+                              className={cn(
+                                "rounded-md px-2.5 py-1 font-medium transition-colors",
+                                doc.visibility === "private"
+                                  ? "bg-white text-amber-800 shadow-sm"
+                                  : "text-slate-500 hover:text-slate-800",
+                              )}
+                            >
+                              Private
+                            </button>
+                          </div>
+
+                          {doc.visibility === "private" ? (
+                            <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5">
+                              <span className="text-xs font-medium text-slate-700">
+                                Discoverable
+                              </span>
+                              <Tooltip content="When enabled, unauthorized teammates see only the title & owner name so they can request access. Never file content." />
+                              <Switch
+                                checked={doc.discoverable}
+                                disabled={isUpdating}
+                                onCheckedChange={(checked) =>
+                                  void handleToggleVisibility(
+                                    doc,
+                                    "private",
+                                    checked,
+                                  )
+                                }
+                                aria-label={`Toggle discoverable for ${doc.title}`}
+                              />
+                            </div>
+                          ) : null}
+                        </>
+                      ) : doc.visibility === "private" ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={requestingDocId === doc.id}
+                          onClick={() => void handleRequestAccess(doc)}
+                        >
+                          <KeyRound className="h-3.5 w-3.5" />
+                          {requestingDocId === doc.id
+                            ? "Requesting..."
+                            : "Request Access"}
+                        </Button>
+                      ) : null}
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <UploadDocumentModal
+        open={uploadOpen}
+        onOpenChange={setUploadOpen}
+        onUploaded={(newDoc) => {
+          setDocuments((prev) => {
+            const exists = prev.some((d) => d.id === newDoc.id);
+            if (exists) {
+              return prev.map((d) => (d.id === newDoc.id ? newDoc : d));
+            }
+            setTotal((t) => t + 1);
+            return [newDoc, ...prev];
+          });
+        }}
+      />
+    </WorkspaceShell>
+  );
+}

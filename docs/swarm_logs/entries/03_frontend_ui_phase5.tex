@@ -1,0 +1,76 @@
+\section{[03] Phase 5: Collaborative Next.js Frontend, Visibility Controls \& Real-Time Approval Inbox --- Worker: \texttt{frontend\_ui}}
+\label{sec:03_frontend_ui_phase5}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Worker Role:} \texttt{frontend-ui}
+    \item \textbf{Phase / Milestone:} Phase 5 --- Next.js 15 App Router UI, SSE Q\&A Streaming, Upload Visibility Controls \& Live Owner Approval Loop
+    \item \textbf{Timestamp / Status:} 2026-12-11 03:45 --- \textbf{COMPLETED}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+The \textbf{Team-RAG} frontend (\texttt{apps/web}) is a collaborative Next.js 15 + TypeScript + Tailwind CSS workspace where teams upload files, inspect document permissions, ask AI questions, and approve private-document access in real time. Instead of polling the server repeatedly, the browser uses \textbf{Server-Sent Events (SSE)} over \texttt{fetch} + \texttt{ReadableStream} in two places: (1) streaming Q\&A answers token-by-token alongside pipeline progress (\texttt{decomposing} through \texttt{synthesizing}), clickable \texttt{[1]} source citations, CRAG confidence badges, and safe \emph{Locked Private Documents} cards (showing only title and owner name, never hidden content); and (2) listening to \texttt{GET /api/v1/notifications/stream} so document indexing statuses (\texttt{PENDING} $\rightarrow$ \texttt{INDEXING} $\rightarrow$ \texttt{READY}/\texttt{FAILED}), owner inbox badges, and \textbf{automatic Q\&A re-runs upon owner approval} happen seamlessly without refreshing the page.
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{5.8cm} p{3.6cm} p{5.6cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Symbols / Routes} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+apps/web/tsconfig.json, next.config.ts, tailwind.config.ts, postcss.config.mjs, eslint.config.mjs, .env.local.example & \texttt{nextConfig}, Tailwind theme tokens, \texttt{NEXT\_PUBLIC\_API\_URL} & Configures Next.js 15 App Router, strict TypeScript path aliases (\texttt{@/*}), Tailwind CSS variables, ESLint, and default \texttt{http://localhost:8000} API target. \\
+\midrule
+apps/web/src/types/api.ts & \texttt{DocumentOut}, \texttt{AccessRequestOut}, \texttt{QACragMetaEvent}, \texttt{LockedDocumentItem} & Exact TypeScript interfaces matching \texttt{contracts/openapi\_contract.yaml} and \texttt{contracts/api\_contract.md}. \\
+\midrule
+apps/web/src/lib/sse.ts & \texttt{SseStreamParser}, \texttt{consumeSseResponse()} & Incremental UTF-8 SSE frame parser supporting \texttt{fetch} + \texttt{ReadableStream}, CRLF/LF framing, multi-line \texttt{data:} payloads, and \texttt{AbortSignal}. \\
+\midrule
+apps/web/src/lib/api.ts & \texttt{authApi}, \texttt{teamsApi}, \texttt{documentsApi}, \texttt{accessRequestsApi}, \texttt{streamQaQuery()} & Typed REST client + JWT storage helpers + Q\&A SSE stream consumer attaching \texttt{Authorization: Bearer <jwt>}. \\
+\midrule
+apps/web/src/lib/utils.ts & \texttt{cn()}, \texttt{formatBytes()}, \texttt{formatRelativeTime()}, \texttt{slugifyTeamName()} & Shared Tailwind class merging and human-friendly formatting utilities. \\
+\midrule
+apps/web/src/contexts/workspace-context.tsx & \texttt{WorkspaceProvider}, \texttt{useWorkspace()} & Hydrates \texttt{/api/v1/auth/me} and \texttt{/api/v1/teams}, manages active team state, maintains the live \texttt{/api/v1/notifications/stream} SSE subscription with exponential backoff reconnect, tracks pending inbox counts, and dispatches live toast notices. \\
+\midrule
+apps/web/src/components/ui/*.tsx & \texttt{Button}, \texttt{Card}, \texttt{Badge}, \texttt{Input}, \texttt{Textarea}, \texttt{Dialog}, \texttt{Switch}, \texttt{Tooltip} & Clean shadcn/ui-style accessible primitives built with Tailwind CSS. \\
+\midrule
+apps/web/src/components/workspace-shell.tsx, team-modals.tsx, toast-viewport.tsx & \texttt{WorkspaceShell}, \texttt{CreateTeamModal}, \texttt{AddMemberModal}, \texttt{ToastViewport} & App header with Team Switcher dropdown, Create Team and Add Member (\texttt{admin}/\texttt{member}) modals, live SSE status pill, notification bell badge, and toast viewport. \\
+\midrule
+apps/web/src/components/upload-document-modal.tsx & \texttt{UploadDocumentModal} & Drag-and-drop / file picker (\texttt{PDF}, \texttt{DOCX}, \texttt{MD}, \texttt{TXT}) with Public vs. Private selector and beginner-friendly \emph{Discoverable when locked} toggle + tooltip. \\
+\midrule
+apps/web/src/components/citation-drawer.tsx & \texttt{CitationDrawer} & Slide-over drawer inspecting source \texttt{title}, \texttt{page\_number}, \texttt{section\_title}, relevance \texttt{score}, and grounded \texttt{snippet}. \\
+\midrule
+apps/web/src/components/qa-workspace.tsx, src/app/page.tsx, src/app/chat/page.tsx & \texttt{QAWorkspace}, routes \texttt{/} and \texttt{/chat} & Streams \texttt{POST /api/v1/qa/query} SSE events, renders pipeline stages, clickable \texttt{[1]} citations, CRAG badges + \texttt{trace\_id}, Locked Private Documents card with \emph{Request Access} + reason input, and auto re-runs on \texttt{access\_request\_decided} (\texttt{APPROVED}). \\
+\midrule
+apps/web/src/app/login/page.tsx, src/app/register/page.tsx & \texttt{LoginPage}, \texttt{RegisterPage} & JWT authentication forms calling \texttt{/api/v1/auth/login} and \texttt{/api/v1/auth/register}. \\
+\midrule
+apps/web/src/app/documents/page.tsx & \texttt{DocumentsPage} (\texttt{/documents}) & Team document library with visibility/status filters, live SSE status transitions (\texttt{PENDING} $\rightarrow$ \texttt{INDEXING} $\rightarrow$ \texttt{READY}/\texttt{FAILED}), and owner visibility/discoverability toggles (\texttt{PATCH /api/v1/documents/\{id\}/visibility}). \\
+\midrule
+apps/web/src/app/requests/page.tsx & \texttt{RequestsInboxPage} (\texttt{/requests}) & Owner Approvals Inbox (\texttt{inbox} and \texttt{sent} tabs) with \textbf{Permanent} (\texttt{null}), \textbf{24 hours} (\texttt{24}), and \textbf{7 days} (\texttt{168}) approve grants plus deny action (\texttt{POST /api/v1/access-requests/\{id\}/decide}). \\
+\midrule
+apps/web/tests/sse-and-utils.test.mjs & \texttt{node --test} suite & Unit tests covering incremental SSE chunk parsing, \texttt{ReadableStream} flushing, and helper utilities. \\
+\bottomrule
+\end{longtable}
+
+\subsection{How It Works Step-by-Step}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Auth \& Team Workspace Hydration:} On login or registration, the JWT is stored in \texttt{localStorage} and \texttt{WorkspaceProvider} fetches \texttt{/api/v1/auth/me}, \texttt{/api/v1/teams}, and pending \texttt{/api/v1/access-requests/inbox} counts while opening a persistent \texttt{fetch} SSE connection to \texttt{GET /api/v1/notifications/stream}.
+    \item \textbf{Document Upload \& Live Indexing:} Users open \texttt{UploadDocumentModal}, drop a PDF/DOCX/MD/TXT file, select \textbf{Public} or \textbf{Private} (with the \textbf{Discoverable when locked} toggle and tooltip), and submit \texttt{POST /api/v1/documents/upload}. As the backend worker processes the file, \texttt{document\_status\_changed} SSE frames update badges in \texttt{/documents} live.
+    \item \textbf{Streaming Q\&A \& Locked Discovery:} Submitting a question in \texttt{QAWorkspace} streams \texttt{POST /api/v1/qa/query} SSE frames (\texttt{status}, \texttt{token}, \texttt{citations}, \texttt{locked\_documents}, \texttt{crag\_meta}, \texttt{done}). Inline \texttt{[1]} citations open \texttt{CitationDrawer}, while any discoverable private matches appear in a separate \emph{Locked Private Documents} card with \texttt{NONE}/\texttt{PENDING}/\texttt{APPROVED}/\texttt{DENIED} state pills and a \emph{Request Access} form.
+    \item \textbf{Real-Time Owner Approval \& Auto Re-Run:} The document owner sees the live header bell badge increment and opens \texttt{/requests} to approve (Permanent, 24h, or 7d) or deny via \texttt{POST /api/v1/access-requests/\{id\}/decide}. When \texttt{access\_request\_decided} arrives on the requester's notification SSE stream with \texttt{status === "APPROVED"}, \texttt{QAWorkspace} flips the badge to \texttt{APPROVED} and automatically re-runs the question so the newly authorized answer streams in.
+\end{enumerate}
+
+\subsection{Verification \& Commands Run}
+\begin{lstlisting}
+# Command 1: TypeScript typecheck, ESLint, Node unit tests, and Next.js production build
+cd apps/web && npx tsc --noEmit && npm run lint && node --test tests/sse-and-utils.test.mjs && npm run build
+
+# Observed result:
+# tsc --noEmit: exit code 0 (zero TypeScript errors)
+# npm run lint: No ESLint warnings or errors
+# node --test tests/sse-and-utils.test.mjs: tests 3, pass 3, fail 0
+# npm run build: Next.js 15.5.29 Compiled successfully in 4.6s
+#   Routes generated: /, /_not-found, /chat, /documents, /login, /register, /requests (9/9 static pages)
+\end{lstlisting}
+
+\subsection{Next Dependencies / Notes for Other Workers}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{For \texttt{backend-rag} \& \texttt{security-verifier}:} Ensure FastAPI CORS middleware allows \texttt{http://localhost:3000} with \texttt{Authorization} and \texttt{Content-Type} headers so browser \texttt{fetch} SSE streams (\texttt{/api/v1/qa/query} and \texttt{/api/v1/notifications/stream}) connect cleanly.
+    \item \textbf{Offline / Docker Build Readiness:} Removed \texttt{next/font/google} in favor of system font stacks so \texttt{npm run build} succeeds with zero external network dependencies.
+\end{itemize}

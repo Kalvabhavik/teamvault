@@ -27,9 +27,11 @@ class WorkerSettings(BaseSettings):
     minio_root_user: str = "minioadmin"
     minio_root_password: str = "minioadmin_dev_pass"
     minio_bucket: str = "team-rag-docs"
+    minio_region: str = "us-east-1"
     minio_use_ssl: bool = False
 
     qdrant_url: str = "http://localhost:6333"
+    qdrant_api_key: str = ""
     qdrant_collection: str = "document_chunks"
     qdrant_dense_dim: int = 1536
 
@@ -40,8 +42,21 @@ class WorkerSettings(BaseSettings):
     openfga_api_url: str = "http://localhost:8080"
     openfga_store_id: str = ""
     openfga_model_id: str = ""
+    openfga_store_name: str = "team-rag"
+
+    litellm_model: str = "gpt-4o-mini"
+    litellm_fast_model: str = "gpt-4o-mini"
+    embedding_model: str = "text-embedding-3-small"
+    openai_api_key: str = ""
+    gemini_api_key: str = ""
+    anthropic_api_key: str = ""
 
     max_retries: int = 3
+    retry_base_delay_seconds: float = 1.0
+    outbox_poll_interval_seconds: float = 0.5
+    outbox_batch_size: int = 20
+    chunk_size_chars: int = 600
+    chunk_overlap_chars: int = 100
 
 
 @lru_cache

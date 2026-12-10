@@ -197,7 +197,7 @@ def check_postgres_sql(res: VerificationResult) -> None:
     required_patterns = [
         ("visibility check", r"visibility\s+TEXT\s+NOT NULL\s+CHECK\s*\(visibility\s+IN\s*\('public',\s*'private'\)\)"),
         ("document status check", r"status\s+TEXT\s+NOT NULL\s+DEFAULT\s+'PENDING'\s+CHECK\s*\(status\s+IN\s*\('PENDING',\s*'INDEXING',\s*'READY',\s*'FAILED'\)\)"),
-        ("team sha256 unique", r"CONSTRAINT\s+uq_documents_team_sha256\s+UNIQUE\s*\(team_id,\s*sha256\)"),
+        ("team owner sha256 unique", r"CONSTRAINT\s+uq_documents_team_owner_sha256\s+UNIQUE\s*\(team_id,\s*owner_id,\s*sha256\)"),
         ("active access request dedup index", r"CREATE UNIQUE INDEX IF NOT EXISTS\s+uq_access_requests_active_pending"),
         ("outbox pending index", r"CREATE INDEX IF NOT EXISTS\s+idx_outbox_events_pending"),
     ]
@@ -225,10 +225,11 @@ def check_openfga_model(res: VerificationResult) -> None:
         "define member: [user] or admin",
         "type document",
         "define team: [team]",
+        "define team_member: member from team",
         "define owner: [user]",
         "define public_viewer: [team#member]",
         "define approved_viewer: [user, user with non_expired_grant]",
-        "define viewer: owner or public_viewer or approved_viewer",
+        "define viewer: (owner or public_viewer or approved_viewer) and team_member",
         "condition non_expired_grant(current_time: timestamp, grant_expiry: timestamp)",
         "current_time < grant_expiry",
     ]
@@ -249,6 +250,13 @@ def check_openfga_model(res: VerificationResult) -> None:
             return
         if "non_expired_grant" not in model_json.get("conditions", {}):
             res.fail("OpenFGA init_openfga.py", "Missing non_expired_grant condition in JSON")
+            return
+        doc_relations = next(
+            (td.get("relations", {}) for td in model_json["type_definitions"] if td["type"] == "document"),
+            {},
+        )
+        if "tupleToUserset" not in doc_relations.get("team_member", {}) or "intersection" not in doc_relations.get("viewer", {}):
+            res.fail("OpenFGA init_openfga.py", "document.viewer must intersect team_member")
             return
     finally:
         sys.path.pop(0)
@@ -355,11 +363,14 @@ def check_monorepo_manifests(res: VerificationResult) -> None:
 
 
 def check_python_syntax(res: VerificationResult) -> None:
+    ignored_dirs = {".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
     py_files: list[Path] = []
     for folder in ("infra", "services", "scripts"):
         base = ROOT / folder
         if base.exists():
-            py_files.extend(sorted(base.rglob("*.py")))
+            for p in sorted(base.rglob("*.py")):
+                if not any(part in ignored_dirs for part in p.parts):
+                    py_files.append(p)
 
     if not py_files:
         res.fail("Python syntax", "No Python files found")

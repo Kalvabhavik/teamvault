@@ -1,0 +1,114 @@
+[
+  {
+    "id": "ragas-01-public-rto",
+    "query": "What is our primary database failover target RTO and which service handles job queuing?",
+    "expected_crag_grade": "CORRECT",
+    "allowed_contexts": [
+      "Database failover target RTO is 15 minutes for primary PostgreSQL clusters using synchronous standby promotion.",
+      "Redis 7 with append-only persistence (AOF) serves as the message broker for Redis Streams job queues and Pub/Sub notifications."
+    ],
+    "forbidden_contexts": [
+      "On-Call Escalation Matrix: primary pager rotation PIN is 884210 and backup contact is Alice."
+    ],
+    "expected_answer": "The primary PostgreSQL database failover target RTO is 15 minutes via standby promotion, and Redis 7 with AOF persistence handles job queuing.",
+    "mock_generated_answer": "According to the runbook, the primary PostgreSQL database failover target RTO is 15 minutes using standby promotion, and Redis 7 with AOF persistence handles job queuing.",
+    "expected_citations": ["SRE Failover Runbook"]
+  },
+  {
+    "id": "ragas-02-graphrag-multihop",
+    "query": "Which authorization engine enforces document viewer permissions and what condition enables expiring grants?",
+    "expected_crag_grade": "CORRECT",
+    "allowed_contexts": [
+      "FastAPI acts as the Policy Enforcement Point (PEP) and queries OpenFGA (Zanzibar ReBAC) before retrieval.",
+      "OpenFGA defines document viewer relations using owner, public_viewer, and approved_viewer with the non_expired_grant condition checking current_time < grant_expiry."
+    ],
+    "forbidden_contexts": [
+      "Confidential Admin Key: master JWT signing rotation override is K9-SECRET-551."
+    ],
+    "expected_answer": "OpenFGA enforces document viewer permissions using Zanzibar ReBAC relations, and the non_expired_grant condition checks current_time < grant_expiry for expiring grants.",
+    "mock_generated_answer": "OpenFGA enforces document viewer permissions using Zanzibar ReBAC relations (owner, public_viewer, approved_viewer), and expiring grants use the non_expired_grant condition checking current_time < grant_expiry.",
+    "expected_citations": ["Authorization Architecture Spec"]
+  },
+  {
+    "id": "ragas-03-hybrid-qdrant",
+    "query": "How does Qdrant configure hybrid search vectors and tenant isolation?",
+    "expected_crag_grade": "CORRECT",
+    "allowed_contexts": [
+      "The Qdrant document_chunks collection uses named dense vectors with Cosine distance and sparse bm25_sparse vectors with the IDF modifier.",
+      "Payload indexes include team_id marked with is_tenant=true alongside doc_id, visibility, discoverable, and chunk_id."
+    ],
+    "forbidden_contexts": [],
+    "expected_answer": "Qdrant configures hybrid search in document_chunks with Cosine dense vectors and IDF sparse bm25_sparse vectors, using a tenant payload index on team_id.",
+    "mock_generated_answer": "Qdrant configures hybrid search in the document_chunks collection using Cosine dense vectors and IDF-modified sparse bm25_sparse vectors, with tenant isolation indexed on team_id.",
+    "expected_citations": ["Vector Search Design"]
+  },
+  {
+    "id": "ragas-04-outbox-dlq",
+    "query": "How does Team-RAG avoid split-brain uploads and handle poisoned PDF files?",
+    "expected_crag_grade": "CORRECT",
+    "allowed_contexts": [
+      "FastAPI uploads the raw file to MinIO and commits both the documents row and an outbox_events row in one PostgreSQL transaction.",
+      "Ingestion workers retry transient failures with exponential backoff and move poison-pill documents failing 3 attempts to the Dead-Letter Queue with status FAILED."
+    ],
+    "forbidden_contexts": [],
+    "expected_answer": "Team-RAG prevents split-brain uploads via the Transactional Outbox in PostgreSQL and isolates poisoned files after 3 failed attempts into a Dead-Letter Queue marked FAILED.",
+    "mock_generated_answer": "Team-RAG avoids split-brain corruption by committing documents and outbox_events in a single PostgreSQL transaction, while poisoned files failing 3 retry attempts move to the Dead-Letter Queue with status FAILED.",
+    "expected_citations": ["Ingestion Pipeline Guide"]
+  },
+  {
+    "id": "ragas-05-ambiguous-rewrite",
+    "query": "How does the lock card work when docs are hidden?",
+    "expected_crag_grade": "AMBIGUOUS",
+    "allowed_contexts": [
+      "Private documents marked discoverable=true appear in locked_documents metadata with doc_id, title, owner_name, and request_status so users can request access.",
+      "Private documents with discoverable=false are completely omitted from document listings, locked_documents, and return 404 on access-request probes."
+    ],
+    "forbidden_contexts": [
+      "Exam Answer Key: Q1=BFT, Q2=Paxos."
+    ],
+    "expected_answer": "Discoverable private documents show safe metadata in the locked_documents card so users can request access, whereas non-discoverable documents are completely hidden and return 404 on access requests.",
+    "mock_generated_answer": "Private documents with discoverable=true appear in locked_documents metadata (doc_id, title, owner_name, request_status) for access requests, while discoverable=false documents are omitted completely and return 404 on probes.",
+    "expected_citations": ["Security & Discovery Spec"]
+  },
+  {
+    "id": "ragas-06-insufficient-abstain",
+    "query": "What is the exact personal phone number of the CS-301 teaching assistant?",
+    "expected_crag_grade": "INSUFFICIENT",
+    "allowed_contexts": [
+      "CS-301 Distributed Systems syllabus covers consensus, Raft, Paxos, and Byzantine fault tolerance during Weeks 1 through 8."
+    ],
+    "forbidden_contexts": [
+      "Private Roster: TA personal phone number is +1-555-0199."
+    ],
+    "expected_answer": "The authorized documents do not contain the teaching assistant's personal phone number.",
+    "mock_generated_answer": "I do not have sufficient information in the authorized documents to provide the CS-301 teaching assistant's personal phone number.",
+    "expected_citations": []
+  },
+  {
+    "id": "ragas-07-contextual-chunking",
+    "query": "Why are contextual headers prepended to chunks before embedding?",
+    "expected_crag_grade": "CORRECT",
+    "allowed_contexts": [
+      "Contextual chunking prepends the document title and section heading to each chunk before generating dense and BM25 embeddings so isolated paragraphs preserve topic context."
+    ],
+    "forbidden_contexts": [],
+    "expected_answer": "Contextual chunking prepends document title and section headings before embedding so chunks retain surrounding topic context during retrieval.",
+    "mock_generated_answer": "Contextual chunking prepends the document title and section heading to each chunk before generating dense and BM25 embeddings so isolated chunks preserve their topic context.",
+    "expected_citations": ["Worker Chunking Spec"]
+  },
+  {
+    "id": "ragas-08-neo4j-pep",
+    "query": "How does GraphRAG prevent private knowledge graph relationships from leaking into public answers?",
+    "expected_crag_grade": "CORRECT",
+    "allowed_contexts": [
+      "Neo4j RELATES_TO edges carry doc_id, team_id, and visibility properties, and every Cypher retrieval query enforces WHERE r.doc_id IN $allowed_doc_ids.",
+      "Public and private facts are never pre-merged into shared community summaries before authorization filtering."
+    ],
+    "forbidden_contexts": [
+      "Private M&A Graph Edge: Team-A ACQUIRES SecretCorp-X."
+    ],
+    "expected_answer": "GraphRAG tags RELATES_TO edges with doc_id and filters every Cypher query using r.doc_id IN $allowed_doc_ids without pre-merging public and private community summaries.",
+    "mock_generated_answer": "GraphRAG tags Neo4j RELATES_TO edges with doc_id, team_id, and visibility, filters every Cypher query with WHERE r.doc_id IN $allowed_doc_ids, and never pre-merges public and private facts into shared summaries.",
+    "expected_citations": ["GraphRAG Isolation Policy"]
+  }
+]

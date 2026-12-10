@@ -11,10 +11,11 @@ type team
 type document
   relations
     define team: [team]
+    define team_member: member from team
     define owner: [user]
     define public_viewer: [team#member]
     define approved_viewer: [user, user with non_expired_grant]
-    define viewer: owner or public_viewer or approved_viewer
+    define viewer: (owner or public_viewer or approved_viewer) and team_member
 
 condition non_expired_grant(current_time: timestamp, grant_expiry: timestamp) {
   current_time < grant_expiry

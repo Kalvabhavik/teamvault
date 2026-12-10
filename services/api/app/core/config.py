@@ -33,9 +33,11 @@ class Settings(BaseSettings):
     minio_root_user: str = "minioadmin"
     minio_root_password: str = "minioadmin_dev_pass"
     minio_bucket: str = "team-rag-docs"
+    minio_region: str = "us-east-1"
     minio_use_ssl: bool = False
 
     qdrant_url: str = "http://localhost:6333"
+    qdrant_api_key: str = ""
     qdrant_collection: str = "document_chunks"
     qdrant_dense_dim: int = 1536
 
@@ -46,14 +48,33 @@ class Settings(BaseSettings):
     openfga_api_url: str = "http://localhost:8080"
     openfga_store_id: str = ""
     openfga_model_id: str = ""
+    openfga_store_name: str = "team-rag"
 
     langfuse_host: str = "http://localhost:3002"
     langfuse_public_key: str = ""
     langfuse_secret_key: str = ""
+    otel_service_name: str = "team-rag-api"
+    otel_exporter_otlp_endpoint: str = ""
 
     litellm_model: str = "gpt-4o-mini"
     litellm_fast_model: str = "gpt-4o-mini"
     embedding_model: str = "text-embedding-3-small"
+    reranker_model: str = "BAAI/bge-reranker-v2-m3"
+
+    openai_api_key: str = ""
+    gemini_api_key: str = ""
+    anthropic_api_key: str = ""
+    cohere_api_key: str = ""
+
+    # Rate limiting & RAG tuning
+    rate_limit_qa_requests: int = 30
+    rate_limit_qa_window_seconds: int = 60
+    rate_limit_api_requests: int = 120
+    rate_limit_api_window_seconds: int = 60
+    discovery_score_threshold: float = 0.25
+    crag_pass_threshold: float = 0.45
+    crag_ambiguous_threshold: float = 0.22
+    max_upload_bytes: int = 50 * 1024 * 1024  # 50 MiB
 
 
 @lru_cache

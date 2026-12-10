@@ -24,7 +24,7 @@ docker-compose.yml & \texttt{postgres}, \texttt{redis}, \texttt{minio}, \texttt{
 \midrule
 infra/postgres/docker-init/00\_create\_dbs.sql & \texttt{openfga}, \texttt{langfuse} DBs & Creates isolated Postgres databases at container boot so OpenFGA and Langfuse stay separate from \texttt{team\_rag}. \\
 \midrule
-infra/postgres/migrations/001\_init.sql & \texttt{users}, \texttt{teams}, \texttt{team\_memberships}, \texttt{documents}, \texttt{access\_requests}, \texttt{outbox\_events}, \texttt{set\_updated\_at()} & Core ACID schema with UUID PKs, FKs, \texttt{CHECK} enums, team-scoped SHA-256 deduplication (\texttt{uq\_documents\_team\_sha256}), active request deduplication (\texttt{uq\_access\_requests\_active\_pending}), and partial outbox index. \\
+infra/postgres/migrations/001\_init.sql & \texttt{users}, \texttt{teams}, \texttt{team\_memberships}, \texttt{documents}, \texttt{access\_requests}, \texttt{outbox\_events}, \texttt{set\_updated\_at()} & Core ACID schema with UUID PKs, FKs, \texttt{CHECK} enums, per-owner SHA-256 deduplication (\texttt{uq\_documents\_team\_owner\_sha256}), active request deduplication (\texttt{uq\_access\_requests\_active\_pending}), and partial outbox index. \\
 \midrule
 infra/postgres/apply\_migrations.py & \texttt{apply\_migrations()}, \texttt{schema\_migrations} & Idempotent SQL migration runner tracking SHA-256 checksums to detect drift. \\
 \midrule
@@ -34,7 +34,7 @@ infra/neo4j/init\_neo4j.cypher & \texttt{:Entity}, \texttt{:Document}, \texttt{[
 \midrule
 infra/neo4j/init\_neo4j.py & \texttt{parse\_cypher\_statements()}, \texttt{init\_neo4j()} & Parses and applies \texttt{init\_neo4j.cypher} statements idempotently via the Neo4j Bolt driver. \\
 \midrule
-infra/openfga/model.fga & \texttt{user}, \texttt{team}, \texttt{document}, \texttt{non\_expired\_grant} & Zanzibar ReBAC model (Schema 1.1) encoding team roles, public inheritance, ownership, and time-bounded viewer grants. \\
+infra/openfga/model.fga & \texttt{user}, \texttt{team}, \texttt{document}, \texttt{team\_member}, \texttt{non\_expired\_grant} & Zanzibar ReBAC model (Schema 1.1) encoding team roles, public inheritance, ownership, time-bounded grants, and \texttt{team\_member} intersection on \texttt{viewer}. \\
 \midrule
 infra/openfga/init\_openfga.py & \texttt{ensure\_store()}, \texttt{ensure\_model()}, \texttt{AUTHORIZATION\_MODEL\_JSON} & Idempotently creates the \texttt{team-rag} store and uploads the Schema 1.1 JSON authorization model via HTTP API. \\
 \midrule
@@ -78,7 +78,7 @@ python3 scripts/verify_infra.py
 # [PASS] Neo4j Cypher — 6 idempotent constraints/indexes validated
 # [PASS] API Contracts — 15 required REST + SSE endpoints verified
 # [PASS] Monorepo manifests — package.json and both pyproject.toml files parsed cleanly
-# [PASS] Python syntax — Parsed & byte-compiled 14 Python files
+# [PASS] Python syntax — Parsed & byte-compiled 32 Python files
 # [SKIP] Docker & live services — Docker daemon unreachable (unix:///var/run/docker.sock missing); docker compose plugin=missing
 # Summary: 8 passed, 1 skipped, 0 failed.
 
@@ -91,6 +91,7 @@ python3 -c "import importlib.util; [exec('s=importlib.util.spec_from_file_locati
 \subsection{Next Dependencies / Notes for Other Workers}
 \begin{itemize}[leftmargin=*]
     \item \textbf{Docker Environment Notice:} The host sandbox has \texttt{docker} CLI 29.9.3 installed, but no running Docker daemon (\texttt{/var/run/docker.sock} missing) and no \texttt{docker compose} plugin. All Phase 1 schemas, YAML, SQL, FGA, Cypher, OpenAPI specs, manifests, and Python modules passed offline validation. Once Docker + Compose is running on the target host, run \texttt{docker compose up -d} followed by the four \texttt{infra/*/init\_*.py} / \texttt{apply\_migrations.py} scripts and \texttt{python3 scripts/verify\_infra.py --require-live}.
-    \item \textbf{For \texttt{backend-rag}:} Implement endpoints matching \texttt{contracts/openapi\_contract.yaml} inside \texttt{services/api/app/} and ingestion workers inside \texttt{services/worker/worker/}; note that \texttt{documents} deduplication uses \texttt{UNIQUE (team\_id, sha256)} and \texttt{access\_requests} deduplicates active \texttt{PENDING} rows via \texttt{uq\_access\_requests\_active\_pending}.
+    \item \textbf{For \texttt{backend-rag}:} Implement endpoints matching \texttt{contracts/openapi\_contract.yaml} inside \texttt{services/api/app/} and ingestion workers inside \texttt{services/worker/worker/}; note that \texttt{documents} deduplication uses \texttt{uq\_documents\_team\_owner\_sha256 UNIQUE (team\_id, owner\_id, sha256)} and \texttt{access\_requests} deduplicates active \texttt{PENDING} rows via \texttt{uq\_access\_requests\_active\_pending}.
     \item \textbf{For \texttt{frontend-ui}:} Use \texttt{contracts/api\_contract.md} for exact SSE event types (\texttt{status}, \texttt{token}, \texttt{citations}, \texttt{locked\_documents}, \texttt{crag\_meta}, \texttt{done}) and \texttt{GET /api/v1/notifications/stream} payloads; Langfuse UI runs on port \texttt{3002} and OpenFGA Playground on port \texttt{3001} so Next.js keeps port \texttt{3000}.
+    \item \textbf{Security Hardening Patch (Post-Audit):} Scoped \texttt{documents} SHA-256 uniqueness to \texttt{(team\_id, owner\_id, sha256)} in \texttt{001\_init.sql} to prevent cross-user existence oracles on hidden private files, and updated \texttt{document.viewer} in \texttt{model.fga} / \texttt{init\_openfga.py} to \texttt{(owner or public\_viewer or approved\_viewer) and team\_member} (\texttt{member from team}) so removing a user from a team immediately revokes document access. Re-verified cleanly via \texttt{python3 scripts/verify\_infra.py} (8 passed, 1 skipped, 0 failed).
 \end{itemize}

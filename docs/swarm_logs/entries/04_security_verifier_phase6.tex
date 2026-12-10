@@ -1,0 +1,80 @@
+\section{[04] Phase 6: Security Audit, Hardening Verification \& RAGAS Evaluation --- Worker: \texttt{security\_verifier}}
+\label{sec:04_security_verifier_phase6}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Worker Role:} \texttt{security-verifier}
+    \item \textbf{Phase / Milestone:} Phase 6 --- Security Auditing, Zero-Leakage Tests, Approval Loop, Outbox/DLQ, RAGAS \& E2E Specs
+    \item \textbf{Timestamp / Status:} 2026-12-11 04:00 --- \textbf{COMPLETED}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+Even when an AI chatbot uses a permission system, subtle bugs can accidentally leak private secrets into an LLM prompt, expose hidden file names through error codes, or drop uploads if a message queue restarts. Phase~6 builds an automated verification shield around Team-RAG. First, we audited the Phase~1 database, OpenFGA, Neo4j, and API contracts before application code landed---uncovering and getting five security gaps hardened (team-membership intersection in OpenFGA, owner-scoped SHA-256 deduplication so teammates cannot probe hidden files, consistent \texttt{404} existence-hiding on non-discoverable files, RFC3339 \texttt{current\_time} context for expiring grants, and Neo4j edge-only traversal). Second, we built and ran a comprehensive verification suite covering \textbf{Zero-Leakage Policy Enforcement Point (PEP)} tests (using a \texttt{PromptSpy} that inspects every message sent to the LLM), \textbf{Interactive Approval \& TTL Expiration} tests, \textbf{Transactional Outbox \& Dead-Letter Queue (DLQ)} resilience tests, a \textbf{RAGAS} evaluation harness, and a \textbf{Playwright} browser E2E spec.
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{5.6cm} p{3.8cm} p{5.6cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Symbols / Tables} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+tests/conftest.py & \texttt{parse\_sse\_stream()}, \texttt{collect\_qa\_sse\_summary()}, \texttt{PromptSpy} & Parses FastAPI SSE streams (\texttt{status}, \texttt{token}, \texttt{citations}, \texttt{locked\_documents}, \texttt{crag\_meta}, \texttt{done}) and captures every LLM prompt to assert zero canary leakage. \\
+\midrule
+tests/\_harness.py & \texttt{require\_backend\_app()}, \texttt{ApiDriver}, \texttt{\_install\_prompt\_spy()} & Bridges Phase~6 tests to the real \texttt{services/api} FastAPI app and \texttt{services/worker} parsing/chunking/graph pipeline, with deterministic clock shift for TTL expiry tests. \\
+\midrule
+tests/pytest.ini, tests/README.md & \texttt{asyncio\_mode = auto}, \texttt{pythonpath = ..} & Configures standalone \texttt{pytest} execution for \texttt{tests/} without modifying root workspace config. \\
+\midrule
+tests/security/test\_zero\_leakage.py & \texttt{test\_private\_chunks\_never\_reach\_llm\_prompt\_or\_sse\_response()}, \texttt{test\_adversarial\_prompt\_injection\_...()}, \texttt{test\_non\_discoverable\_document\_existence\_hiding()}, \texttt{test\_neo4j\_graphrag\_never\_leaks\_...()}, \texttt{test\_team\_removal\_revokes\_access\_...()} & 12 tests verifying that locked private chunks never enter LLM prompts or SSE responses, prompt injections fail, \texttt{discoverable=false} returns \texttt{404}, private SHA-256 uploads never leak across users, Neo4j filters edges by \texttt{doc\_id}, and team removal revokes access. \\
+\midrule
+tests/integration/test\_approval\_flow.py & \texttt{test\_full\_permanent\_approval\_and\_rerun\_flow()}, \texttt{test\_expiring\_ttl\_grant\_fails\_closed\_after\_expiry()}, \texttt{test\_denial\_and\_visibility\_toggle\_revoke\_access()} & Verifies upload $\rightarrow$ locked Q\&A card $\rightarrow$ deduplicated access request (\texttt{201}/\texttt{200}) $\rightarrow$ owner approval (permanent and 24h TTL) $\rightarrow$ live private citations $\rightarrow$ fail-closed expiry $\rightarrow$ denial and visibility toggle revocation. \\
+\midrule
+tests/integration/test\_outbox\_dlq.py & \texttt{test\_outbox\_relay\_dispatches\_and\_recovers\_from\_redis\_outage()}, \texttt{test\_worker\_ingestion\_is\_idempotent\_on\_duplicate\_delivery()}, \texttt{test\_poison\_pill\_moves\_to\_dlq\_without\_blocking\_healthy\_documents()} & Exercises real \texttt{OutboxRelay} and \texttt{IngestionWorker}: verifies Redis outage recovery, duplicate delivery idempotency, exponential backoff retries (\texttt{[0.25, 0.5]}), DLQ isolation on corrupt PDFs, and healthy doc completion. \\
+\midrule
+tests/ragas/golden\_dataset.json & 8 golden CRAG + GraphRAG cases & Covers \texttt{CORRECT}, \texttt{AMBIGUOUS}, \texttt{INSUFFICIENT} abstention, multi-hop OpenFGA/Neo4j, Outbox/DLQ, and locked-private zero-leakage cases. \\
+\midrule
+tests/ragas/eval\_ragas.py, tests/ragas/test\_eval\_ragas.py & \texttt{run\_offline\_evaluation()}, \texttt{run\_live\_evaluation()}, \texttt{score\_case\_offline()} & Computes Faithfulness, rank-weighted Context Precision, Answer Relevance, and Zero-Leakage Rate in offline deterministic mode and live RAGAS/LiteLLM mode. \\
+\midrule
+tests/e2e/playwright.config.ts, tests/e2e/test\_team\_rag\_e2e.spec.ts & \texttt{registerUserViaUI()}, \texttt{uploadDocFromModal()}, Full E2E Flow & Browser Playwright spec aligned to \texttt{apps/web} selectors covering registration, team creation, public/private/hidden uploads, inline citations, request access, owner approval, and live SSE auto re-run. \\
+\bottomrule
+\end{longtable}
+
+\subsection{How It Works Step-by-Step}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Stage 1 Security Audit:} Audited \texttt{infra/openfga/model.fga}, \texttt{infra/postgres/migrations/001\_init.sql}, \texttt{infra/neo4j/init\_neo4j.cypher}, and \texttt{contracts/} and reported 5 findings to \texttt{@coordinator}, which were patched in Phase~1 (\texttt{uq\_documents\_team\_owner\_sha256}, \texttt{team\_member} intersection on \texttt{document.viewer}) and enforced across Phase~2--4 backend endpoints.
+    \item \textbf{Stage 2 Zero-Leakage \& Integration Execution:} Wired \texttt{PromptSpy} into \texttt{litellm.acompletion} across \texttt{synthesizer}, \texttt{crag}, and \texttt{decomposer}, bridged uploads through \texttt{services/worker} parsing/chunking/embeddings/graph extraction, and ran all 21 security, approval, outbox/DLQ, and RAGAS tests against \texttt{services/api} and \texttt{services/worker}.
+    \item \textbf{RAGAS, Infra, Frontend \& E2E Checks:} Ran offline RAGAS evaluation on all 8 golden scenarios, verified \texttt{apps/web} TypeScript compilation and Next.js production build, and validated \texttt{tests/e2e/} TypeScript syntax (noting honestly where live Docker or the \texttt{@playwright/test} npm package is absent in this sandbox).
+\end{enumerate}
+
+\subsection{Verification \& Commands Run}
+\begin{lstlisting}
+# Command 1: Lint & full Phase 6 suite (security, approval loop, outbox/DLQ, RAGAS)
+services/api/.venv/bin/ruff check tests && services/api/.venv/bin/pytest -c tests/pytest.ini tests/ -v
+# Observed result:
+# All checks passed!
+# 21 passed in 20.25s
+
+# Command 2: Standalone offline RAGAS evaluation
+python3 tests/ragas/eval_ragas.py --mode offline
+# Observed result:
+# RAGAS (offline): cases=8 | faithfulness=0.8641 | context_precision=1.0000 | answer_relevance=0.8127 | zero_leakage_rate=1.0000 | passed=True
+
+# Command 3: Infrastructure validator & service unit suites
+python3 scripts/verify_infra.py
+# Observed result: 8 passed, 1 skipped, 0 failed (Docker daemon unreachable; docker compose plugin=missing)
+(cd services/api && .venv/bin/pytest -v)    # 8 passed in 7.30s
+(cd services/worker && .venv/bin/pytest -v) # 5 passed in 2.22s
+
+# Command 4: Frontend TypeScript + production Next.js build
+cd apps/web && npx tsc --noEmit && npm run build
+# Observed result:
+# Exit code 0; compiled, linted, and generated 9/9 static pages (/, /chat, /documents, /login, /register, /requests)
+
+# Command 5: Playwright E2E spec TypeScript check
+apps/web/node_modules/.bin/tsc --noEmit tests/e2e/test_team_rag_e2e.spec.ts tests/e2e/playwright.config.ts --target ES2022 --module esnext --moduleResolution bundler --typeRoots apps/web/node_modules/@types --types node --skipLibCheck
+# Observed result:
+# 2 expected errors only: Cannot find module '@playwright/test' (package not installed in apps/web/node_modules; /usr/bin/chromium and /usr/bin/firefox are installed on host, live stack offline without Docker daemon)
+\end{lstlisting}
+
+\subsection{Next Dependencies / Notes for Other Workers}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Running Live Stack E2E \& Live RAGAS:} On a host with Docker Compose running (\texttt{docker compose up -d}), install Playwright (\texttt{npm install -D @playwright/test} inside \texttt{apps/web/} or a test runner), start API/worker/web, and run \texttt{npx playwright test --config=tests/e2e/playwright.config.ts} and \texttt{TEAM\_RAG\_API\_URL=http://localhost:8000 services/api/.venv/bin/pytest -c tests/pytest.ini tests/ -v}. With \texttt{ragas}/\texttt{datasets} and an LLM API key configured, run \texttt{python3 tests/ragas/eval\_ragas.py --mode live}.
+    \item \textbf{Coordinator Handoff:} All Phase~6 deliverables under \texttt{tests/} and \texttt{docs/swarm\_logs/entries/04\_security\_verifier\_phase6.tex} are ready for \texttt{master\_logbook.tex} integration and final git commit by \texttt{@coordinator}.
+\end{itemize}
