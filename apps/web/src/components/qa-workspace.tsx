@@ -4,6 +4,7 @@ import * as React from "react";
 import {
   AlertTriangle,
   ArrowUpRight,
+  BookOpen,
   CheckCircle2,
   Clock,
   KeyRound,
@@ -14,11 +15,11 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
-  Upload,
 } from "lucide-react";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { UploadDocumentModal } from "@/components/upload-document-modal";
 import { CitationDrawer } from "@/components/citation-drawer";
+import { MarkdownAnswer } from "@/components/markdown-answer";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -52,14 +53,20 @@ interface QaTurn {
   finishedAt: string | null;
 }
 
-const ORDERED_STAGES: { key: PipelineStage; label: string }[] = [
-  { key: "decomposing", label: "Decompose" },
-  { key: "authorizing", label: "OpenFGA PEP" },
-  { key: "retrieving", label: "Hybrid + Graph" },
-  { key: "reranking", label: "Rerank" },
-  { key: "grading", label: "CRAG Grade" },
-  { key: "rewriting", label: "Rewrite" },
-  { key: "synthesizing", label: "Synthesize" },
+const PIPELINE_STEPS: { key: PipelineStage; label: string }[] = [
+  { key: "decomposing", label: "Decomposing" },
+  { key: "authorizing", label: "Authorizing" },
+  { key: "retrieving", label: "Retrieving" },
+  { key: "reranking", label: "Reranking" },
+  { key: "grading", label: "CRAG Grading" },
+  { key: "rewriting", label: "Rewriting" },
+  { key: "synthesizing", label: "Synthesizing" },
+];
+
+const STARTER_QUESTIONS = [
+  "What is the CS-301 grading breakdown?",
+  "What is the waiver code in Prof. Rao's private grading rubric?",
+  "Explain the Transactional Outbox and CRAG topics",
 ];
 
 const CRAG_BADGE_MAP: Record<
@@ -81,45 +88,6 @@ const REQUEST_STATUS_BADGE: Record<
   DENIED: { variant: "danger", label: "DENIED" },
 };
 
-function renderAnswerWithCitations(
-  text: string,
-  citations: CitationItem[],
-  onOpenCitation: (idx: number) => void,
-) {
-  if (!text) return null;
-  const parts = text.split(/(\[\d+\])/g);
-  return parts.map((part, i) => {
-    const match = part.match(/^\[(\d+)\]$/);
-    if (!match) {
-      return <React.Fragment key={i}>{part}</React.Fragment>;
-    }
-    const oneBased = Number(match[1]);
-    const targetIdx = Math.max(0, oneBased - 1);
-    const hasCitation = targetIdx < citations.length;
-    return (
-      <button
-        key={i}
-        type="button"
-        disabled={!hasCitation}
-        onClick={() => hasCitation && onOpenCitation(targetIdx)}
-        title={
-          hasCitation
-            ? `Inspect source [${oneBased}]: ${citations[targetIdx].title}`
-            : `Citation [${oneBased}]`
-        }
-        className={cn(
-          "mx-0.5 inline-flex h-5 items-center rounded border px-1.5 text-[11px] font-semibold align-baseline transition-colors",
-          hasCitation
-            ? "cursor-pointer border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
-            : "cursor-default border-slate-200 bg-slate-100 text-slate-500",
-        )}
-      >
-        [{oneBased}]
-      </button>
-    );
-  });
-}
-
 export function QAWorkspace() {
   const { activeTeam, subscribeNotifications, pushToast } = useWorkspace();
 
@@ -128,7 +96,9 @@ export function QAWorkspace() {
   const [uploadOpen, setUploadOpen] = React.useState(false);
 
   // Citation drawer state
-  const [drawerCitations, setDrawerCitations] = React.useState<CitationItem[]>([]);
+  const [drawerCitations, setDrawerCitations] = React.useState<CitationItem[]>(
+    [],
+  );
   const [drawerIndex, setDrawerIndex] = React.useState(0);
   const [drawerOpen, setDrawerOpen] = React.useState(false);
 
@@ -143,6 +113,7 @@ export function QAWorkspace() {
   turnsRef.current = turns;
 
   const autoRerunHandledRef = React.useRef<Set<string>>(new Set());
+  const bottomAnchorRef = React.useRef<HTMLDivElement | null>(null);
 
   const updateTurn = React.useCallback(
     (turnId: string, updater: (prev: QaTurn) => QaTurn) => {
@@ -270,7 +241,6 @@ export function QAWorkspace() {
       if (event.type !== "access_request_decided") return;
       const decision = event.data;
 
-      // Update any matching locked document status pills across existing turns
       setTurns((prev) =>
         prev.map((turn) => ({
           ...turn,
@@ -287,7 +257,6 @@ export function QAWorkspace() {
       const dedupKey = `${decision.request_id}:${decision.doc_id}`;
       if (autoRerunHandledRef.current.has(dedupKey)) return;
 
-      // Find the most recent turn in the active team that had this locked doc
       const matchingTurn = [...turnsRef.current]
         .reverse()
         .find(
@@ -311,6 +280,23 @@ export function QAWorkspace() {
 
     return unsubscribe;
   }, [subscribeNotifications, activeTeam?.id, runQuery, pushToast]);
+
+  const activeTurns = turns.filter((t) => t.teamId === activeTeam?.id);
+  const lastActiveTurn = activeTurns[activeTurns.length - 1];
+  const lastTurnStreaming = lastActiveTurn?.isStreaming ?? false;
+  const lastTurnLockedCount = lastActiveTurn?.lockedDocuments.length ?? 0;
+  const lastTurnCitationCount = lastActiveTurn?.citations.length ?? 0;
+
+  React.useEffect(() => {
+    if (activeTurns.length > 0) {
+      bottomAnchorRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [
+    activeTurns.length,
+    lastTurnStreaming,
+    lastTurnLockedCount,
+    lastTurnCitationCount,
+  ]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -377,21 +363,12 @@ export function QAWorkspace() {
     setDrawerOpen(true);
   };
 
-  const activeTurns = turns.filter((t) => t.teamId === activeTeam?.id);
-
   return (
-    <WorkspaceShell
-      headerAction={
-        <Button size="sm" onClick={() => setUploadOpen(true)}>
-          <Upload className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Upload Document</span>
-        </Button>
-      }
-    >
-      <div className="mx-auto flex max-w-4xl flex-col gap-6 pb-24">
-        {/* Intro banner when no turns yet */}
+    <WorkspaceShell onUploadClick={() => setUploadOpen(true)}>
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-32">
+        {/* Welcome Empty State */}
         {activeTurns.length === 0 ? (
-          <Card className="border-indigo-100 bg-gradient-to-br from-white via-white to-indigo-50/50">
+          <Card className="overflow-hidden border-slate-200/90 bg-gradient-to-br from-white via-white to-indigo-50/40 shadow-sm">
             <CardContent className="p-6 sm:p-8">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="default">
@@ -401,32 +378,38 @@ export function QAWorkspace() {
                 <Badge variant="outline">Hybrid Qdrant + Neo4j GraphRAG</Badge>
                 <Badge variant="outline">CRAG Self-Correction</Badge>
               </div>
-              <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
-                Ask grounded questions across {activeTeam?.name}
+
+              <h1 className="mt-5 text-2xl font-bold tracking-tight text-slate-900 sm:text-[26px]">
+                Ask grounded questions across{" "}
+                <span className="text-indigo-600">
+                  {activeTeam?.name ?? "your team"}
+                </span>
               </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
-                Answers synthesize only from documents you are authorized to
-                read via OpenFGA. If a relevant private document is discoverable
-                but locked, you&apos;ll see its safe title and owner so you can
-                request access—and your query will automatically re-run once
+              <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-600">
+                Every answer is synthesized strictly from documents you are
+                authorized to view in OpenFGA. If a relevant private document is
+                discoverable, you&apos;ll see its safe title and owner to
+                request access—and your answer re-runs automatically once
                 approved.
               </p>
 
-              <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {[
-                  "What is our database failover RTO and escalation contact?",
-                  "Summarize the architecture and retry policies in our docs.",
-                ].map((sample) => (
-                  <button
-                    key={sample}
-                    type="button"
-                    onClick={() => setQueryInput(sample)}
-                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-left text-xs font-medium text-slate-700 transition-colors hover:border-indigo-300 hover:bg-indigo-50/30"
-                  >
-                    <span className="line-clamp-2 pr-2">{sample}</span>
-                    <ArrowUpRight className="h-4 w-4 shrink-0 text-indigo-500" />
-                  </button>
-                ))}
+              <div className="mt-6">
+                <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  Try a starter question
+                </div>
+                <div className="flex flex-col gap-2.5">
+                  {STARTER_QUESTIONS.map((sample) => (
+                    <button
+                      key={sample}
+                      type="button"
+                      onClick={() => void runQuery(sample)}
+                      className="group flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left text-xs font-medium text-slate-700 shadow-sm transition-all hover:border-indigo-300 hover:bg-indigo-50/30 hover:text-indigo-950"
+                    >
+                      <span className="leading-snug">{sample}</span>
+                      <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-indigo-600" />
+                    </button>
+                  ))}
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -439,47 +422,48 @@ export function QAWorkspace() {
             : null;
 
           return (
-            <div key={turn.id} className="space-y-3">
+            <div key={turn.id} className="space-y-4">
               {/* Auto-rerun indicator */}
               {turn.autoRerunForTitle ? (
-                <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900">
-                  <RefreshCw className="h-3.5 w-3.5 text-emerald-600" />
-                  Access approved for &ldquo;{turn.autoRerunForTitle}&rdquo; —
-                  automatically re-running your question with newly unlocked
-                  context.
+                <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900">
+                  <RefreshCw className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                  <span>
+                    Access approved for &ldquo;{turn.autoRerunForTitle}&rdquo; —
+                    automatically re-running your question with newly unlocked
+                    context.
+                  </span>
                 </div>
               ) : null}
 
               {/* User Prompt Bubble */}
               <div className="flex justify-end">
-                <div className="max-w-2xl rounded-2xl rounded-tr-sm bg-indigo-600 px-4 py-3 text-sm font-medium text-white shadow-sm">
+                <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-indigo-600 px-4 py-3 text-sm font-medium leading-relaxed text-white shadow-sm sm:max-w-xl">
                   {turn.query}
                 </div>
               </div>
 
-              {/* Pipeline Progress Stepper */}
-              <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+              {/* Pipeline Progress Pill Bar */}
+              <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    {ORDERED_STAGES.map((stageItem) => {
+                    {PIPELINE_STEPS.map((step) => {
                       if (
-                        stageItem.key === "rewriting" &&
+                        step.key === "rewriting" &&
                         !turn.visitedStages.includes("rewriting")
                       ) {
                         return null;
                       }
                       const isActive =
-                        turn.isStreaming && turn.currentStage === stageItem.key;
+                        turn.isStreaming && turn.currentStage === step.key;
                       const isDone =
-                        turn.visitedStages.includes(stageItem.key) &&
-                        (!turn.isStreaming ||
-                          turn.currentStage !== stageItem.key);
+                        turn.visitedStages.includes(step.key) &&
+                        (!turn.isStreaming || turn.currentStage !== step.key);
 
                       return (
                         <span
-                          key={stageItem.key}
+                          key={step.key}
                           className={cn(
-                            "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors",
+                            "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors",
                             isActive
                               ? "bg-indigo-100 text-indigo-800 ring-1 ring-indigo-300"
                               : isDone
@@ -494,29 +478,29 @@ export function QAWorkspace() {
                           ) : (
                             <Clock className="h-3 w-3" />
                           )}
-                          {stageItem.label}
+                          {step.label}
                         </span>
                       );
                     })}
                   </div>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] font-medium text-slate-500">
                     {turn.isStreaming
                       ? turn.statusMessage
                       : turn.cragMeta
-                        ? `${turn.cragMeta.latency_ms}ms · ${turn.cragMeta.allowed_doc_count} allowed docs`
+                        ? `${turn.cragMeta.latency_ms}ms`
                         : "Completed"}
                   </span>
                 </div>
               </div>
 
-              {/* Streaming Answer Card */}
-              <Card className="overflow-hidden border-slate-200">
-                <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 py-3">
+              {/* Grounded Answer Card */}
+              <Card className="overflow-hidden border-slate-200 shadow-sm">
+                <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
                   <div className="flex items-center gap-2">
                     <Sparkles className="h-4 w-4 text-indigo-600" />
                     <CardTitle className="text-sm">Grounded Answer</CardTitle>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {cragInfo ? (
                       <Badge variant={cragInfo.variant}>{cragInfo.label}</Badge>
                     ) : null}
@@ -530,9 +514,10 @@ export function QAWorkspace() {
                     ) : null}
                   </div>
                 </CardHeader>
-                <CardContent className="space-y-4 pt-4">
+
+                <CardContent className="space-y-4 px-5 pb-5 pt-4">
                   {turn.cragMeta?.rewritten_query ? (
-                    <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                    <div className="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900">
                       <span className="font-semibold">CRAG Query Rewrite:</span>{" "}
                       {turn.cragMeta.rewritten_query}
                     </div>
@@ -545,16 +530,18 @@ export function QAWorkspace() {
                     </div>
                   ) : null}
 
-                  <div className="whitespace-pre-wrap text-sm leading-relaxed text-slate-800">
+                  <div>
                     {turn.answer ? (
-                      renderAnswerWithCitations(
-                        turn.answer,
-                        turn.citations,
-                        (idx) => openCitationDrawer(turn.citations, idx),
-                      )
+                      <MarkdownAnswer
+                        text={turn.answer}
+                        citations={turn.citations}
+                        onOpenCitation={(idx) =>
+                          openCitationDrawer(turn.citations, idx)
+                        }
+                      />
                     ) : turn.isStreaming ? (
-                      <span className="inline-flex items-center gap-2 text-xs text-slate-400">
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <span className="inline-flex items-center gap-2 text-xs text-slate-500">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600" />
                         Retrieving and verifying grounded sources...
                       </span>
                     ) : (
@@ -564,74 +551,101 @@ export function QAWorkspace() {
                     )}
                   </div>
 
-                  {/* Source Citation Chips */}
-                  {turn.citations.length > 0 ? (
-                    <div className="border-t border-slate-100 pt-3">
-                      <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                        Verified Sources (Click to inspect)
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {turn.citations.map((cit, idx) => (
-                          <button
-                            key={`${cit.chunk_id}-${idx}`}
-                            type="button"
-                            onClick={() =>
-                              openCitationDrawer(turn.citations, idx)
-                            }
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 transition-colors hover:border-indigo-300 hover:bg-indigo-50/60"
-                          >
-                            <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-indigo-600 text-[10px] font-bold text-white">
-                              {idx + 1}
-                            </span>
-                            <span className="max-w-[180px] truncate font-medium">
-                              {cit.title}
-                            </span>
-                            {cit.page_number !== undefined &&
-                            cit.page_number !== null ? (
-                              <span className="text-[11px] text-slate-400">
-                                p.{cit.page_number}
-                              </span>
-                            ) : null}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ) : null}
+                  {/* Verified Sources & Compact Metadata Bar */}
+                  {turn.citations.length > 0 || turn.cragMeta ? (
+                    <div className="space-y-3 border-t border-slate-100 pt-3.5">
+                      {turn.citations.length > 0 ? (
+                        <div>
+                          <div className="mb-2 flex items-center justify-between">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                openCitationDrawer(turn.citations, 0)
+                              }
+                              className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-indigo-600 hover:text-indigo-700"
+                            >
+                              <BookOpen className="h-3.5 w-3.5" />
+                              Verified Sources ({turn.citations.length})
+                            </button>
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            {turn.citations.map((cit, idx) => (
+                              <button
+                                key={`${cit.chunk_id}-${idx}`}
+                                type="button"
+                                onClick={() =>
+                                  openCitationDrawer(turn.citations, idx)
+                                }
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 transition-colors hover:border-indigo-300 hover:bg-indigo-50/70"
+                              >
+                                <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-indigo-600 text-[10px] font-bold text-white">
+                                  {idx + 1}
+                                </span>
+                                <span className="max-w-[180px] truncate font-medium">
+                                  {cit.title}
+                                </span>
+                                {cit.page_number !== undefined &&
+                                cit.page_number !== null ? (
+                                  <span className="text-[11px] text-slate-400">
+                                    p.{cit.page_number}
+                                  </span>
+                                ) : null}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ) : null}
 
-                  {turn.cragMeta ? (
-                    <div className="flex flex-wrap items-center gap-4 border-t border-slate-100 pt-2.5 text-[11px] text-slate-400">
-                      <span>
-                        Allowed docs: {turn.cragMeta.allowed_doc_count}
-                      </span>
-                      <span>
-                        Retrieved chunks: {turn.cragMeta.retrieved_chunk_count}
-                      </span>
-                      <span>
-                        Reranked top-k: {turn.cragMeta.reranked_chunk_count}
-                      </span>
+                      {turn.cragMeta ? (
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
+                          <span>
+                            Latency:{" "}
+                            <strong className="font-medium text-slate-700">
+                              {turn.cragMeta.latency_ms}ms
+                            </strong>
+                          </span>
+                          <span>
+                            Allowed docs:{" "}
+                            <strong className="font-medium text-slate-700">
+                              {turn.cragMeta.allowed_doc_count}
+                            </strong>
+                          </span>
+                          <span>
+                            Retrieved:{" "}
+                            <strong className="font-medium text-slate-700">
+                              {turn.cragMeta.retrieved_chunk_count} chunks
+                            </strong>
+                          </span>
+                          <span>
+                            Reranked:{" "}
+                            <strong className="font-medium text-slate-700">
+                              top-{turn.cragMeta.reranked_chunk_count}
+                            </strong>
+                          </span>
+                        </div>
+                      ) : null}
                     </div>
                   ) : null}
                 </CardContent>
               </Card>
 
-              {/* Separate Locked Private Documents Card */}
+              {/* Refined Locked Private Documents Card */}
               {turn.lockedDocuments.length > 0 ? (
-                <Card className="border-amber-200 bg-amber-50/40">
+                <Card className="border-amber-200/90 bg-amber-50/45 shadow-sm">
                   <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
-                          <ShieldAlert className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <CardTitle className="text-sm text-amber-950">
-                            Locked Private Documents ({turn.lockedDocuments.length})
-                          </CardTitle>
-                          <p className="text-[11px] text-amber-800/80">
-                            Zero-leakage PEP blocked their content from the AI.
-                            Only title &amp; owner are shown.
-                          </p>
-                        </div>
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+                        <ShieldAlert className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-sm text-amber-950">
+                          Locked Private Documents (
+                          {turn.lockedDocuments.length})
+                        </CardTitle>
+                        <p className="mt-0.5 text-xs text-amber-800/85">
+                          Zero-leakage PEP blocked their content from the AI.
+                          Only safe title &amp; owner metadata are shown.
+                        </p>
                       </div>
                     </div>
                   </CardHeader>
@@ -651,10 +665,10 @@ export function QAWorkspace() {
                           className="rounded-xl border border-amber-200/80 bg-white p-3.5 shadow-sm"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-2.5">
+                            <div className="flex min-w-0 items-center gap-2.5">
                               <Lock className="h-4 w-4 shrink-0 text-amber-600" />
-                              <div>
-                                <div className="text-sm font-semibold text-slate-900">
+                              <div className="min-w-0">
+                                <div className="truncate text-sm font-semibold text-slate-900">
                                   {doc.title}
                                 </div>
                                 <div className="text-xs text-slate-500">
@@ -681,7 +695,7 @@ export function QAWorkspace() {
                                     [key]: e.target.value,
                                   }))
                                 }
-                                className="h-8 text-xs"
+                                className="h-9 flex-1 text-xs"
                               />
                               <Button
                                 size="sm"
@@ -689,7 +703,7 @@ export function QAWorkspace() {
                                 onClick={() =>
                                   void handleRequestAccess(turn.id, doc)
                                 }
-                                className="shrink-0"
+                                className="h-9 shrink-0"
                               >
                                 <KeyRound className="h-3.5 w-3.5" />
                                 {isSubmitting
@@ -698,10 +712,14 @@ export function QAWorkspace() {
                               </Button>
                             </div>
                           ) : doc.request_status === "PENDING" ? (
-                            <p className="mt-2 text-[11px] text-amber-700">
-                              Request sent to {doc.owner_name}. This question
-                              will auto re-run as soon as they approve.
-                            </p>
+                            <div className="mt-3 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-900">
+                              <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-amber-500" />
+                              <span>
+                                Pending approval from{" "}
+                                <strong>{doc.owner_name}</strong>. Your query
+                                will auto re-run the moment they approve.
+                              </span>
+                            </div>
                           ) : null}
                         </div>
                       );
@@ -712,13 +730,15 @@ export function QAWorkspace() {
             </div>
           );
         })}
+
+        <div ref={bottomAnchorRef} />
       </div>
 
-      {/* Sticky Query Composer */}
-      <div className="fixed bottom-0 left-0 right-0 z-20 border-t border-slate-200 bg-white/95 py-3 backdrop-blur">
+      {/* Sticky Floating Composer aligned to main column */}
+      <div className="pointer-events-none fixed bottom-0 left-0 right-0 z-20 bg-gradient-to-t from-slate-50 via-slate-50/95 to-transparent px-4 pb-4 pt-6 sm:px-6 lg:left-[260px]">
         <form
           onSubmit={handleSubmit}
-          className="mx-auto flex max-w-4xl items-center gap-2.5 px-4 sm:px-6"
+          className="pointer-events-auto mx-auto flex max-w-3xl items-center gap-2 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg shadow-slate-900/5"
         >
           <Input
             value={queryInput}
@@ -729,16 +749,16 @@ export function QAWorkspace() {
                 : "Select a team first..."
             }
             disabled={!activeTeam}
-            className="h-11 flex-1 rounded-xl border-slate-300 bg-white px-4 text-sm shadow-sm"
+            className="h-10 flex-1 border-0 bg-transparent px-3 text-sm shadow-none focus-visible:ring-0"
           />
           <Button
             type="submit"
-            size="lg"
+            size="default"
             disabled={!activeTeam || !queryInput.trim()}
-            className="h-11 rounded-xl px-5"
+            className="h-10 shrink-0 rounded-xl px-4 text-xs font-semibold"
           >
-            <Send className="h-4 w-4" />
-            <span className="hidden sm:inline">Ask</span>
+            <Send className="h-3.5 w-3.5" />
+            <span>Ask</span>
           </Button>
         </form>
       </div>

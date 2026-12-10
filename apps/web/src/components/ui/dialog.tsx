@@ -10,6 +10,7 @@ interface DialogProps {
   title: string;
   description?: string;
   children: React.ReactNode;
+  footer?: React.ReactNode;
   maxWidthClass?: string;
 }
 
@@ -19,6 +20,7 @@ export function Dialog({
   title,
   description,
   children,
+  footer,
   maxWidthClass = "max-w-lg",
 }: DialogProps) {
   React.useEffect(() => {
@@ -34,7 +36,7 @@ export function Dialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="dialog-title"
@@ -42,13 +44,13 @@ export function Dialog({
     >
       <div
         className={cn(
-          "relative w-full rounded-2xl border border-slate-200 bg-white shadow-xl",
+          "relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl",
           maxWidthClass,
         )}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between border-b border-slate-100 px-6 py-4">
-          <div className="space-y-1 pr-6">
+        <div className="flex shrink-0 items-start justify-between border-b border-slate-100 px-5 py-3.5 sm:px-6 sm:py-4">
+          <div className="min-w-0 space-y-1 pr-6">
             <h2
               id="dialog-title"
               className="text-base font-semibold text-slate-900"
@@ -56,19 +58,30 @@ export function Dialog({
               {title}
             </h2>
             {description ? (
-              <p className="text-xs text-slate-500">{description}</p>
+              <p className="text-xs leading-relaxed text-slate-500">
+                {description}
+              </p>
             ) : null}
           </div>
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            className="shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="px-6 py-5">{children}</div>
+
+        <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5">
+          {children}
+        </div>
+
+        {footer ? (
+          <div className="shrink-0 border-t border-slate-100 bg-white px-5 py-3.5 sm:px-6">
+            {footer}
+          </div>
+        ) : null}
       </div>
     </div>
   );

@@ -31,7 +31,7 @@ export function Tooltip({ content, children, className }: TooltipProps) {
       {open ? (
         <span
           role="tooltip"
-          className="absolute bottom-full left-1/2 z-40 mb-2 w-64 -translate-x-1/2 rounded-lg border border-slate-200 bg-slate-900 px-3 py-2 text-xs font-normal leading-relaxed text-slate-50 shadow-lg"
+          className="fixed inset-x-4 bottom-20 z-[70] rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-normal leading-relaxed text-slate-50 shadow-xl sm:absolute sm:inset-x-auto sm:bottom-full sm:left-1/2 sm:mb-2 sm:w-64 sm:max-w-[calc(100vw-3rem)] sm:-translate-x-1/2"
         >
           {content}
         </span>

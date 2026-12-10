@@ -217,15 +217,8 @@ export default function DocumentsPage() {
   }, [documents, search]);
 
   return (
-    <WorkspaceShell
-      headerAction={
-        <Button size="sm" onClick={() => setUploadOpen(true)}>
-          <Upload className="h-3.5 w-3.5" />
-          Upload Document
-        </Button>
-      }
-    >
-      <div className="space-y-6">
+    <WorkspaceShell onUploadClick={() => setUploadOpen(true)}>
+      <div className="space-y-5">
         {/* Page Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
@@ -249,41 +242,47 @@ export default function DocumentsPage() {
               />
               Refresh
             </Button>
-            <Button size="sm" onClick={() => setUploadOpen(true)}>
+            <Button
+              size="sm"
+              onClick={() => setUploadOpen(true)}
+              className="hidden lg:inline-flex"
+            >
               <Upload className="h-3.5 w-3.5" />
               Upload File
             </Button>
           </div>
         </div>
 
-        {/* Filters */}
-        <Card>
-          <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative flex-1 sm:max-w-xs">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-              <Input
-                placeholder="Search title, filename, or owner..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-9"
-              />
-            </div>
-
+        {/* Filter Tabs & Search */}
+        <Card className="border-slate-200/90 shadow-sm">
+          <CardContent className="flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
-                {(["ALL", "public", "private"] as const).map((vis) => (
+              <div
+                role="tablist"
+                aria-label="Filter by document visibility"
+                className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100/70 p-1 text-xs"
+              >
+                {(
+                  [
+                    { key: "ALL", label: "All" },
+                    { key: "public", label: "Public" },
+                    { key: "private", label: "Private" },
+                  ] as const
+                ).map((tab) => (
                   <button
-                    key={vis}
+                    key={tab.key}
                     type="button"
-                    onClick={() => setVisibilityFilter(vis)}
+                    role="tab"
+                    aria-selected={visibilityFilter === tab.key}
+                    onClick={() => setVisibilityFilter(tab.key)}
                     className={cn(
-                      "rounded-md px-2.5 py-1 font-medium capitalize transition-colors",
-                      visibilityFilter === vis
+                      "rounded-lg px-3 py-1.5 font-medium transition-colors",
+                      visibilityFilter === tab.key
                         ? "bg-white text-slate-900 shadow-sm"
-                        : "text-slate-500 hover:text-slate-800",
+                        : "text-slate-600 hover:text-slate-900",
                     )}
                   >
-                    {vis === "ALL" ? "All Visibility" : vis}
+                    {tab.label}
                   </button>
                 ))}
               </div>
@@ -294,7 +293,7 @@ export default function DocumentsPage() {
                   setStatusFilter(e.target.value as "ALL" | DocumentStatus)
                 }
                 aria-label="Filter by ingestion status"
-                className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="PENDING">PENDING</option>
@@ -302,6 +301,16 @@ export default function DocumentsPage() {
                 <option value="READY">READY</option>
                 <option value="FAILED">FAILED</option>
               </select>
+            </div>
+
+            <div className="relative w-full sm:max-w-xs">
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <Input
+                placeholder="Search title, filename, or owner..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-9"
+              />
             </div>
           </CardContent>
         </Card>

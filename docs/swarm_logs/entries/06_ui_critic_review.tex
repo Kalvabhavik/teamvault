@@ -1,0 +1,87 @@
+\section{[06] UI/UX Redesign Audit \& Quality Critique --- Worker: \texttt{ui-critic}}
+\label{sec:06_ui_critic_review}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Worker Role:} \texttt{ui-critic}
+    \item \textbf{Phase / Milestone:} Post-Phase 6 --- UI/UX Critique \& Visual Verification
+    \item \textbf{Timestamp / Status:} 2026-12-10 22:43 UTC --- \textbf{COMPLETED (VERDICT: PASS)}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+As an independent UI/UX inspector, I audited the redesigned \texttt{apps/web/} interface by reading the React/Tailwind source files, running the TypeScript, ESLint, unit-test, and Next.js production builds, and capturing real headless Chromium screenshots at both Desktop (\texttt{1440x900}) and Mobile (\texttt{390x844}) viewports. During the first critique pass, visual inspection caught a stacking collision where notifications (\texttt{ToastViewport}) covered the top bar and open modal/drawer close buttons, as well as a mobile upload-modal footer that scrolled off-screen. After \texttt{ui-ux-designer} fixed those issues, a second full build and Chromium screenshot audit confirmed zero horizontal overflow, unobstructed controls, clean Markdown/citation rendering, and clear end-to-end flows across Q\&A, Documents, Requests Inbox, and Auth pages.
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{5.5cm} p{3.5cm} p{6.0cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Symbols / Tables} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+apps/web/src/components/workspace-shell.tsx & \texttt{WorkspaceShell} & Fixed \texttt{260px} desktop sidebar, \texttt{z-[60]} mobile slide-over drawer, team switcher, and \texttt{h-14} contextual top bar. \\
+apps/web/src/components/toast-viewport.tsx & \texttt{ToastViewport} & Positioned at \texttt{top-16 right-4 z-40} so live toasts never cover the \texttt{h-14} header, bottom composer, or \texttt{z-[60]} overlays. \\
+apps/web/src/components/ui/dialog.tsx & \texttt{Dialog} & Elevated backdrop/modal to \texttt{z-[60]} with a dedicated \texttt{shrink-0} \texttt{footer} slot outside the \texttt{overflow-y-auto} body. \\
+apps/web/src/components/upload-document-modal.tsx & \texttt{UploadDocumentModal} & Visual Public vs Private radio cards, Discoverable toggle, and sticky \texttt{footer} actions wired via \texttt{form="upload-document-form"}. \\
+apps/web/src/components/citation-drawer.tsx & \texttt{CitationDrawer} & Elevated to \texttt{z-[60]} slide-over inspector displaying chunk excerpt, page badge, and score without toast occlusion. \\
+apps/web/src/components/markdown-answer.tsx & \texttt{MarkdownAnswer}, \texttt{parseMarkdownBlocks()} & Streaming-safe Markdown renderer for headings, lists, bold, inline code, blockquotes, and clickable \texttt{[1]} citation pills. \\
+apps/web/src/components/qa-workspace.tsx & \texttt{QAWorkspace}, \texttt{PIPELINE\_STEPS} & Centered \texttt{max-w-3xl} chat column, starter pills, pipeline pill bar, Locked Document Request card, and \texttt{lg:left-[260px]} composer. \\
+apps/web/src/components/ui/tooltip.tsx & \texttt{Tooltip} & Responsive tooltip (\texttt{fixed inset-x-4 bottom-20 z-[70]} on mobile, centered popover on \texttt{sm+}) preventing 390px clipping. \\
+apps/web/src/app/login/page.tsx & \texttt{LoginPage}, \texttt{DEMO\_ACCOUNTS} & Centered auth card with one-click quick-fill buttons for \texttt{alice@college.edu} and \texttt{bob@college.edu}. \\
+apps/web/src/app/documents/page.tsx & \texttt{DocumentsPage} & \texttt{All}/\texttt{Public}/\texttt{Private} filter tabs, status badges, owner visibility controls, and \texttt{hidden lg:inline-flex} page upload button. \\
+apps/web/src/app/requests/page.tsx & \texttt{RequestsInboxPage} & Segmented \texttt{Inbox}/\texttt{Sent} tabs, requester quote block, and \texttt{Permanent}/\texttt{24h}/\texttt{7d} Approve/Deny actions. \\
+\bottomrule
+\end{longtable}
+
+\subsection{How It Works Step-by-Step (Critique-Fix Cycles)}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Cycle 1 Inspection:} Built \texttt{apps/web/} and ran an isolated preview on port \texttt{3099} with Chromium headless CDP (\texttt{1440x900} and \texttt{390x844}) using intercepted API fixtures matching \texttt{contracts/api\_contract.md}.
+    \item \textbf{Cycle 1 Findings:} Although all 16 viewports had \texttt{scrollWidth <= innerWidth} and the bottom composer was unobstructed, real screenshots exposed \texttt{ToastViewport} (\texttt{top-4 z-50}) covering the \texttt{h-14} header controls and overlapping the close (\texttt{X}) buttons on \texttt{CitationDrawer}, \texttt{UploadDocumentModal}, and the mobile sidebar, plus \texttt{UploadDocumentModal}'s footer scrolling off-screen at \texttt{390x844}.
+    \item \textbf{Cycle 2 Verification:} After \texttt{ui-ux-designer} moved \texttt{ToastViewport} to \texttt{top-16 z-40}, raised overlays to \texttt{z-[60]}, added a sticky \texttt{Dialog} footer slot, updated Q\&A auto-scroll, and constrained mobile tooltips/upload buttons, re-ran all 4 build checks and re-captured 17 screenshots + DOM bounding-box checks. All 6 grading criteria passed cleanly.
+\end{enumerate}
+
+\subsection{Verification \& Commands Run}
+\begin{lstlisting}
+# Build, TypeScript, ESLint, and SSE utility tests in apps/web/:
+cd /home/lucky/Downloads/team-Rag/apps/web && npx tsc --noEmit && npm run lint && node --test tests/sse-and-utils.test.mjs && npm run build
+# Observed result:
+# - tsc --noEmit: exit 0
+# - npm run lint: No ESLint warnings or errors
+# - node --test tests/sse-and-utils.test.mjs: 3/3 passed (0 failed)
+# - npm run build: Compiled successfully; 9/9 static pages generated
+
+# Isolated Next.js preview (PORT=3099) + Chromium headless CDP audit:
+# Command: PORT=3099 npx next start -p 3099 (inside audit.mjs, torn down on exit)
+# DOM & Viewport Checks (Cycle 2, all 17 views):
+# - [login-desktop]           vw=1440, sw=1440, hasHOverflow=false, overflowCount=0
+# - [login-mobile]            vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+# - [register-desktop]        vw=1440, sw=1440, hasHOverflow=false, overflowCount=0
+# - [qa-empty-mobile]         vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+# - [qa-empty-desktop]        vw=1440, sw=1440, hasHOverflow=false, overflowCount=0
+# - [qa-answer-desktop]       vw=1440, sw=1434, hasHOverflow=false, overflowCount=0
+# - [toastOverlap-desktop]    toast={top:64,bottom:154}, header={top:0,bottom:56},
+#                             form={top:830,bottom:884}, ask={top:837,bottom:877}
+# - [qa-toast-pending-desktop] vw=1440, sw=1434, hasHOverflow=false, overflowCount=0
+# - [qa-citation-drawer-desktop] vw=1440, sw=1434, hasHOverflow=false, overflowCount=0
+# - [upload-modal-desktop]    vw=1440, sw=1434, hasHOverflow=false, overflowCount=0
+# - [qa-answer-mobile]        vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+# - [mobile-sidebar-open]     vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+# - [upload-modal-mobile]     vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+# - [documents-desktop]       vw=1440, sw=1440, hasHOverflow=false, overflowCount=0
+# - [documents-mobile]        vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+# - [requests-inbox-desktop]  vw=1440, sw=1440, hasHOverflow=false, overflowCount=0
+# - [requests-inbox-mobile]   vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+# - [requests-sent-mobile]    vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+
+# Inspected Cycle 2 screenshots (saved in critic artifact brain dir):
+# - .../screenshots_v2/qa-answer-desktop.png
+# - .../screenshots_v2/qa-toast-pending-desktop.png
+# - .../screenshots_v2/qa-citation-drawer-desktop.png
+# - .../screenshots_v2/qa-answer-mobile.png
+# - .../screenshots_v2/mobile-sidebar-open.png
+# - .../screenshots_v2/upload-modal-mobile.png
+# - .../screenshots_v2/documents-mobile.png
+\end{lstlisting}
+
+\subsection{Next Dependencies / Notes for Other Workers}
+\begin{itemize}[leftmargin=*]
+    \item \texttt{ui-ux-designer} can now proceed with writing \texttt{docs/swarm\_logs/entries/05\_ui\_ux\_designer\_redesign.tex}.
+    \item Port \texttt{3099} preview server and headless Chromium instances were shut down immediately after verification; port \texttt{3000} was untouched.
+\end{itemize}

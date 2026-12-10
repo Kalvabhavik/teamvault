@@ -1,0 +1,64 @@
+\section{[05] Frontend UI/UX Visual Redesign \& Responsive Polish --- Worker: \texttt{ui-ux-designer}}
+\label{sec:05_ui_ux_designer_redesign}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Worker Role:} \texttt{ui-ux-designer}
+    \item \textbf{Phase / Milestone:} Post-Phase 5 UI/UX Visual Redesign \& Critique-Fix Cycles
+    \item \textbf{Timestamp / Status:} 2026-12-11 04:15 --- \textbf{COMPLETED} (Approved by \texttt{ui-critic} with \textbf{VERDICT: PASS})
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+The initial frontend worked functionally, but its crowded horizontal navigation bar wrapped text, clipped the upload button off-screen, and placed toast notifications on top of the bottom chat input box. We redesigned \texttt{apps/web/} into a modern SaaS App Shell with a fixed \texttt{260px} left sidebar on desktop (and a slide-over drawer on mobile), paired with a slim contextual top bar and top-right notifications positioned cleanly below the header. We also added a streaming-safe Markdown renderer so AI answers display real headings, bullet lists, code blocks, and clickable \texttt{[1]} source pills instead of raw hyphen text, along with one-click demo login buttons, segmented visibility tabs, and a mobile-pinned upload modal footer. Every change preserves the shared API/SSE contract in \texttt{contracts/api\_contract.md} and all existing E2E selectors.
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{5.5cm} p{3.5cm} p{6.0cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Symbols / Tables} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+apps/web/src/components/workspace-shell.tsx & \texttt{WorkspaceShell}, \texttt{getInitials()} & Replaces the overflowing top navbar with a fixed \texttt{260px} desktop left sidebar, \texttt{z-[60]} mobile slide-over drawer, single-line brand mark, team switcher + New/Invite actions, prominent \texttt{Upload Document} CTA, primary nav with pending inbox badge, bottom user profile/SSE indicator, and slim \texttt{h-14} top bar. \\
+apps/web/src/components/toast-viewport.tsx & \texttt{ToastViewport} & Moves notifications from bottom-right to \texttt{top-16 right-4 z-40} so they never obscure the bottom chat composer, the \texttt{h-14} header controls, or \texttt{z-[60]} modals and drawers. \\
+apps/web/src/components/markdown-answer.tsx & \texttt{MarkdownAnswer}, \texttt{parseMarkdownBlocks()}, \texttt{renderInlineTokens()} & Streaming-safe Markdown parser and renderer supporting headings, bullet/numbered lists, blockquotes, fenced code blocks, bold/italic/inline code, and clickable \texttt{[1]} citation pills. \\
+apps/web/src/components/qa-workspace.tsx & \texttt{QAWorkspace}, \texttt{PIPELINE\_STEPS}, \texttt{STARTER\_QUESTIONS} & Centered \texttt{max-w-3xl} Q\&A column with 3 one-click starter question pills, 7-stage pipeline progress pills (including \texttt{Decomposing}), \texttt{MarkdownAnswer} rendering, compact CRAG/latency/Verified Sources bar, refined Locked Private Documents card with live \texttt{PENDING} banner, and sticky floating composer aligned with \texttt{lg:left-[260px]} and \texttt{pb-32}. \\
+apps/web/src/components/citation-drawer.tsx & \texttt{CitationDrawer} & Elevates the source inspector slide-over drawer to \texttt{z-[60]} so active toasts never cover the drawer header or close button. \\
+apps/web/src/components/ui/dialog.tsx & \texttt{Dialog} & Elevates modal backdrop to \texttt{z-[60]}, constrains height to \texttt{max-h-[90vh]} with an \texttt{overflow-y-auto} body, and adds a pinned \texttt{footer} slot so action buttons stay visible on mobile. \\
+apps/web/src/components/ui/tooltip.tsx & \texttt{Tooltip} & Renders full-width mobile tooltips (\texttt{fixed inset-x-4 bottom-20 z-[70]}) and constrained desktop tooltips (\texttt{sm:max-w-[calc(100vw-3rem)]}) to prevent \texttt{390px} clipping. \\
+apps/web/src/components/upload-document-modal.tsx & \texttt{UploadDocumentModal} & Uses \texttt{Dialog}'s sticky \texttt{footer} slot with \texttt{form="upload-document-form"}, visual Public vs Private radio cards with checkmarks, and a clear \textit{Discoverable when locked} explanation card. \\
+apps/web/src/app/login/page.tsx & \texttt{LoginPage}, \texttt{DEMO\_ACCOUNTS}, \texttt{handleQuickFill()} & Centered login card with one-click demo quick-fill buttons for \textit{Prof. Alice Rao --- Owner} (\texttt{alice@college.edu}) and \textit{Bob Student --- Teammate} (\texttt{bob@college.edu}), both \texttt{password123}, alongside the standard form. \\
+apps/web/src/app/register/page.tsx & \texttt{RegisterPage} & Matching centered registration card with updated brand header and link to demo sign-in options. \\
+apps/web/src/app/documents/page.tsx & \texttt{DocumentsPage} & Segmented \texttt{All} / \texttt{Public} / \texttt{Private} filter tabs, status dropdown, search input, clean document cards with visibility/discoverable controls, and \texttt{hidden lg:inline-flex} on the header upload button to avoid duplicate mobile CTAs. \\
+apps/web/src/app/requests/page.tsx & \texttt{RequestsInboxPage} & Segmented \texttt{Inbox} / \texttt{Sent} tabs with pending badge, styled reason blockquote, grant duration selector (\texttt{Permanent}, \texttt{24 hours}, \texttt{7 days}), and Approve/Deny actions. \\
+apps/web/src/app/globals.css & CSS custom properties & Refines base surface styling and adds subtle custom scrollbar rules. \\
+\bottomrule
+\end{longtable}
+
+\subsection{How It Works Step-by-Step}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Responsive App Shell:} On desktop (\texttt{>= 1024px}), \texttt{WorkspaceShell} anchors a \texttt{260px} fixed sidebar and offsets main content (\texttt{lg:pl-[260px]}) and the Q\&A floating composer (\texttt{lg:left-[260px]}). Below \texttt{1024px}, the sidebar collapses into a \texttt{z-[60]} slide-over drawer opened from the slim \texttt{h-14} top bar.
+    \item \textbf{Non-Obscuring Layering:} \texttt{ToastViewport} renders at \texttt{top-16 right-4 z-40}, sitting below the \texttt{h-14} header bar, above the main page content, and strictly underneath active \texttt{z-[60]} overlays (\texttt{Dialog}, \texttt{CitationDrawer}, and the mobile sidebar).
+    \item \textbf{Streaming Q\&A \& Markdown Synthesis:} \texttt{QAWorkspace} streams SSE tokens from \texttt{POST /api/v1/qa/query} into \texttt{MarkdownAnswer}, converting raw markdown headings, lists, bold spans, code fences, and \texttt{[1]} markers into semantic HTML and clickable citation buttons that open \texttt{CitationDrawer}. Auto-scroll triggers when turns start, finish streaming, or receive \texttt{citations}/\texttt{lockedDocuments}.
+    \item \textbf{Critique-Fix Verification Loop:} Following \texttt{ui-critic} feedback in board message \texttt{\#17}, toast z-index/offset, sticky mobile modal footer, tooltip mobile bounds, Q\&A auto-scroll/pipeline steps, and duplicate mobile upload CTA were all resolved and passed \texttt{ui-critic}'s Cycle 2 audit (\texttt{\#19}).
+\end{enumerate}
+
+\subsection{Verification \& Commands Run}
+All checks were executed inside \texttt{/home/lucky/Downloads/team-Rag/apps/web} after the final Cycle 2 edits:
+\begin{lstlisting}
+# Command run:
+cd /home/lucky/Downloads/team-Rag/apps/web && npx tsc --noEmit && npm run lint && node --test tests/sse-and-utils.test.mjs && npm run build
+
+# Observed result:
+# tsc --noEmit -> exit 0 (0 TypeScript errors)
+# npm run lint -> "No ESLint warnings or errors"
+# node --test tests/sse-and-utils.test.mjs -> tests 3, pass 3, fail 0 (111.74ms)
+# npm run build -> Next.js 15.5.29 compiled in 1947ms; Generating static pages (9/9):
+#   / (136 B, 139 kB), /_not-found (996 B, 104 kB), /chat (136 B, 139 kB),
+#   /documents (3.74 kB, 134 kB), /login (2.96 kB, 123 kB),
+#   /register (2.41 kB, 123 kB), /requests (3.26 kB, 134 kB)
+\end{lstlisting}
+
+\subsection{Next Dependencies / Notes for Other Workers}
+\begin{itemize}[leftmargin=*]
+    \item \texttt{ui-critic} independently audited the rebuilt production output across desktop (\texttt{1440x900}) and mobile (\texttt{390x844}) in headless Chromium and issued \textbf{VERDICT: PASS} (board message \texttt{\#19}, review log \texttt{docs/swarm\_logs/entries/06\_ui\_critic\_review.tex}).
+    \item All E2E selectors in \texttt{tests/e2e/test\_team\_rag\_e2e.spec.ts} (\texttt{\#reg-name}, \texttt{\#doc-title}, \texttt{\#discoverable-switch}, \texttt{Switch active team}, \texttt{Request Access}, \texttt{Grant duration for ...}, and \texttt{[1]} citation buttons) and all endpoints in \texttt{contracts/api\_contract.md} remain intact.
+    \item Ready for Coordinator review, \texttt{master\_logbook.tex} integration, and final commit.
+\end{itemize}

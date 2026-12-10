@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import {
+  CheckCircle2,
   Eye,
   EyeOff,
   FileUp,
@@ -63,7 +64,9 @@ export function UploadDocumentModal({
     const lower = candidate.name.toLowerCase();
     const valid = ACCEPTED_EXTENSIONS.some((ext) => lower.endsWith(ext));
     if (!valid) {
-      setError("Unsupported format. Please select a PDF, DOCX, MD, or TXT file.");
+      setError(
+        "Unsupported format. Please select a PDF, DOCX, MD, or TXT file.",
+      );
       return;
     }
     setError(null);
@@ -136,8 +139,36 @@ export function UploadDocumentModal({
           : "Select a team workspace first."
       }
       maxWidthClass="max-w-xl"
+      footer={
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="hidden items-center gap-1.5 text-[11px] text-slate-500 sm:flex">
+            <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
+            Indexed into Qdrant Hybrid + Neo4j Graph
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleClose(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              form="upload-document-form"
+              disabled={submitting || !file || !activeTeam}
+            >
+              {submitting ? "Uploading..." : "Upload Document"}
+            </Button>
+          </div>
+        </div>
+      }
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form
+        id="upload-document-form"
+        onSubmit={handleSubmit}
+        className="space-y-3 sm:space-y-4"
+      >
         {/* Dropzone */}
         <div
           onDragOver={(e) => {
@@ -148,7 +179,7 @@ export function UploadDocumentModal({
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
           className={cn(
-            "flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-7 text-center transition-colors",
+            "flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-4 text-center transition-colors sm:px-6 sm:py-6",
             dragActive
               ? "border-indigo-500 bg-indigo-50/70"
               : "border-slate-200 bg-slate-50/70 hover:border-indigo-300 hover:bg-slate-50",
@@ -161,27 +192,27 @@ export function UploadDocumentModal({
             className="hidden"
             onChange={(e) => handleSelectFile(e.target.files?.[0] ?? null)}
           />
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 sm:h-10 sm:w-10">
             {file ? (
-              <FileUp className="h-5 w-5" />
+              <FileUp className="h-4 w-4 sm:h-5 sm:w-5" />
             ) : (
-              <UploadCloud className="h-5 w-5" />
+              <UploadCloud className="h-4 w-4 sm:h-5 sm:w-5" />
             )}
           </div>
           {file ? (
-            <div className="mt-2.5">
+            <div className="mt-2">
               <p className="text-sm font-medium text-slate-900">{file.name}</p>
               <p className="text-xs text-slate-500">
                 {formatBytes(file.size)} · Click or drag to replace
               </p>
             </div>
           ) : (
-            <div className="mt-2.5">
+            <div className="mt-2">
               <p className="text-sm font-medium text-slate-700">
                 Drop a file here or{" "}
                 <span className="text-indigo-600 underline">browse</span>
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-slate-500">
                 Supports PDF, DOCX, Markdown (.md), and Text (.txt)
               </p>
             </div>
@@ -204,17 +235,23 @@ export function UploadDocumentModal({
           />
         </div>
 
-        {/* Visibility Selector */}
+        {/* Visual Public vs Private Radio Cards */}
         <div className="space-y-2">
           <span className="text-xs font-medium text-slate-700">
             Access Visibility
           </span>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div
+            role="radiogroup"
+            aria-label="Document visibility"
+            className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+          >
             <button
               type="button"
+              role="radio"
+              aria-checked={visibility === "public"}
               onClick={() => setVisibility("public")}
               className={cn(
-                "flex items-start gap-3 rounded-xl border p-3 text-left transition-all",
+                "relative flex items-start gap-2.5 rounded-xl border p-3 text-left transition-all",
                 visibility === "public"
                   ? "border-indigo-500 bg-indigo-50/70 ring-1 ring-indigo-500"
                   : "border-slate-200 bg-white hover:bg-slate-50",
@@ -228,7 +265,7 @@ export function UploadDocumentModal({
                     : "text-slate-400",
                 )}
               />
-              <div>
+              <div className="min-w-0 flex-1 pr-5">
                 <div className="text-xs font-semibold text-slate-900">
                   Public (Team-wide)
                 </div>
@@ -237,13 +274,18 @@ export function UploadDocumentModal({
                   and cite this document.
                 </div>
               </div>
+              {visibility === "public" ? (
+                <CheckCircle2 className="absolute right-2.5 top-2.5 h-4 w-4 text-indigo-600" />
+              ) : null}
             </button>
 
             <button
               type="button"
+              role="radio"
+              aria-checked={visibility === "private"}
               onClick={() => setVisibility("private")}
               className={cn(
-                "flex items-start gap-3 rounded-xl border p-3 text-left transition-all",
+                "relative flex items-start gap-2.5 rounded-xl border p-3 text-left transition-all",
                 visibility === "private"
                   ? "border-amber-500 bg-amber-50/60 ring-1 ring-amber-500"
                   : "border-slate-200 bg-white hover:bg-slate-50",
@@ -257,7 +299,7 @@ export function UploadDocumentModal({
                     : "text-slate-400",
                 )}
               />
-              <div>
+              <div className="min-w-0 flex-1 pr-5">
                 <div className="text-xs font-semibold text-slate-900">
                   Private (Owner + Approved)
                 </div>
@@ -266,13 +308,16 @@ export function UploadDocumentModal({
                   approve access.
                 </div>
               </div>
+              {visibility === "private" ? (
+                <CheckCircle2 className="absolute right-2.5 top-2.5 h-4 w-4 text-amber-600" />
+              ) : null}
             </button>
           </div>
         </div>
 
-        {/* Discoverable toggle when Private */}
+        {/* Discoverable when locked toggle */}
         {visibility === "private" ? (
-          <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5">
+          <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3">
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5">
@@ -291,7 +336,7 @@ export function UploadDocumentModal({
                 </div>
                 <p className="text-[11px] leading-relaxed text-slate-600">
                   {discoverable
-                    ? "Only title & owner name are shown in locked discovery cards — never file content."
+                    ? "Teammates see only the document title and owner name in locked Q&A cards so they can request access — never file content."
                     : "Completely hidden. Unauthorized teammates will never know this document exists."}
                 </p>
               </div>
@@ -310,25 +355,6 @@ export function UploadDocumentModal({
             {error}
           </div>
         ) : null}
-
-        <div className="flex items-center justify-between pt-2">
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
-            <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
-            Indexed into Qdrant Hybrid + Neo4j Graph
-          </div>
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => handleClose(false)}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={submitting || !file || !activeTeam}>
-              {submitting ? "Uploading..." : "Upload Document"}
-            </Button>
-          </div>
-        </div>
       </form>
     </Dialog>
   );

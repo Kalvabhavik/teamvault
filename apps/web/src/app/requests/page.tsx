@@ -6,9 +6,11 @@ import {
   Clock,
   Inbox,
   Loader2,
+  Quote,
   RefreshCw,
   Send,
   ShieldCheck,
+  User,
   X,
 } from "lucide-react";
 import { WorkspaceShell } from "@/components/workspace-shell";
@@ -157,11 +159,13 @@ export default function RequestsInboxPage() {
   };
 
   const activeList = tab === "inbox" ? inboxRequests : sentRequests;
-  const pendingInbox = inboxRequests.filter((r) => r.status === "PENDING").length;
+  const pendingInbox = inboxRequests.filter(
+    (r) => r.status === "PENDING",
+  ).length;
 
   return (
     <WorkspaceShell>
-      <div className="space-y-6">
+      <div className="space-y-5">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-xl font-bold tracking-tight text-slate-900">
@@ -188,46 +192,47 @@ export default function RequestsInboxPage() {
           </Button>
         </div>
 
-        {/* Tabs & Status Filter */}
+        {/* Segmented Inbox / Sent Tabs & Status Filter */}
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+          <div
+            role="tablist"
+            aria-label="Request view tabs"
+            className="inline-flex rounded-xl border border-slate-200 bg-slate-100/70 p-1"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={tab === "inbox"}
               onClick={() => setTab("inbox")}
               className={cn(
                 "inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors",
                 tab === "inbox"
-                  ? "bg-indigo-600 text-white shadow-sm"
+                  ? "bg-white text-slate-900 shadow-sm"
                   : "text-slate-600 hover:text-slate-900",
               )}
             >
-              <Inbox className="h-3.5 w-3.5" />
-              Incoming Approvals
+              <Inbox className="h-3.5 w-3.5 text-indigo-600" />
+              <span>Inbox</span>
               {pendingInbox > 0 ? (
-                <span
-                  className={cn(
-                    "rounded-full px-1.5 py-0.2 text-[10px] font-bold",
-                    tab === "inbox"
-                      ? "bg-white/20 text-white"
-                      : "bg-rose-100 text-rose-700",
-                  )}
-                >
+                <span className="rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">
                   {pendingInbox}
                 </span>
               ) : null}
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={tab === "sent"}
               onClick={() => setTab("sent")}
               className={cn(
                 "inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors",
                 tab === "sent"
-                  ? "bg-indigo-600 text-white shadow-sm"
+                  ? "bg-white text-slate-900 shadow-sm"
                   : "text-slate-600 hover:text-slate-900",
               )}
             >
-              <Send className="h-3.5 w-3.5" />
-              Sent Requests ({sentRequests.length})
+              <Send className="h-3.5 w-3.5 text-slate-500" />
+              <span>Sent ({sentRequests.length})</span>
             </button>
           </div>
 
@@ -237,7 +242,7 @@ export default function RequestsInboxPage() {
               setStatusFilter(e.target.value as "ALL" | AccessRequestStatus)
             }
             aria-label="Filter requests by status"
-            className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             <option value="ALL">All Statuses</option>
             <option value="PENDING">PENDING</option>
@@ -285,9 +290,12 @@ export default function RequestsInboxPage() {
               const selectedDuration = durationMap[req.id] ?? "permanent";
 
               return (
-                <Card key={req.id}>
+                <Card
+                  key={req.id}
+                  className="transition-shadow hover:shadow-md"
+                >
                   <CardContent className="flex flex-col justify-between gap-4 p-4 lg:flex-row lg:items-center">
-                    <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="min-w-0 flex-1 space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="text-sm font-semibold text-slate-900">
                           {req.doc_title}
@@ -296,8 +304,7 @@ export default function RequestsInboxPage() {
                         {req.expires_at ? (
                           <Badge variant="outline">
                             <Clock className="h-3 w-3 text-slate-400" />
-                            Expires{" "}
-                            {new Date(req.expires_at).toLocaleString()}
+                            Expires {new Date(req.expires_at).toLocaleString()}
                           </Badge>
                         ) : req.status === "APPROVED" ? (
                           <Badge variant="outline">Permanent grant</Badge>
@@ -305,21 +312,15 @@ export default function RequestsInboxPage() {
                       </div>
 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-                        {tab === "inbox" ? (
-                          <span>
-                            Requester:{" "}
-                            <span className="font-medium text-slate-700">
-                              {req.requester_name}
-                            </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <User className="h-3.5 w-3.5 text-slate-400" />
+                          {tab === "inbox" ? "Requester:" : "Owner:"}{" "}
+                          <span className="font-medium text-slate-700">
+                            {tab === "inbox"
+                              ? req.requester_name
+                              : req.owner_name}
                           </span>
-                        ) : (
-                          <span>
-                            Owner:{" "}
-                            <span className="font-medium text-slate-700">
-                              {req.owner_name}
-                            </span>
-                          </span>
-                        )}
+                        </span>
                         <span>
                           Requested {formatRelativeTime(req.created_at)}
                         </span>
@@ -331,9 +332,10 @@ export default function RequestsInboxPage() {
                       </div>
 
                       {req.reason ? (
-                        <p className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs text-slate-700">
-                          &ldquo;{req.reason}&rdquo;
-                        </p>
+                        <blockquote className="flex items-start gap-2 rounded-lg border-l-2 border-indigo-300 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                          <Quote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-400" />
+                          <span>{req.reason}</span>
+                        </blockquote>
                       ) : null}
                     </div>
 
@@ -349,7 +351,7 @@ export default function RequestsInboxPage() {
                           }
                           disabled={isDeciding}
                           aria-label={`Grant duration for ${req.doc_title}`}
-                          className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                         >
                           {DURATION_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -363,6 +365,7 @@ export default function RequestsInboxPage() {
                           variant="success"
                           disabled={isDeciding}
                           onClick={() => void handleDecide(req, "approve")}
+                          className="h-9"
                         >
                           <Check className="h-3.5 w-3.5" />
                           {isDeciding ? "Saving..." : "Approve"}
@@ -373,6 +376,7 @@ export default function RequestsInboxPage() {
                           variant="destructive"
                           disabled={isDeciding}
                           onClick={() => void handleDecide(req, "deny")}
+                          className="h-9"
                         >
                           <X className="h-3.5 w-3.5" />
                           Deny

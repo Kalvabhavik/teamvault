@@ -58,29 +58,35 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-slate-50 to-slate-100 px-4 py-12">
-      <div className="mb-6 flex items-center gap-2.5">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-slate-50 via-slate-50 to-indigo-50/40 px-4 py-10">
+      <div className="mb-6 flex items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
           <ShieldCheck className="h-5 w-5" />
         </div>
         <div>
-          <h1 className="text-lg font-bold tracking-tight text-slate-900">
-            Team-RAG
-          </h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-lg font-bold tracking-tight text-slate-900">
+              Team-RAG
+            </h1>
+            <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700">
+              CRAG + Graph
+            </span>
+          </div>
           <p className="text-xs text-slate-500">
             Permission-Aware CRAG + GraphRAG
           </p>
         </div>
       </div>
 
-      <Card className="w-full max-w-md border-slate-200/90 shadow-lg">
+      <Card className="w-full max-w-md border-slate-200/90 shadow-xl shadow-slate-200/60">
         <CardHeader className="space-y-1 pb-4">
           <CardTitle className="text-xl">Create your account</CardTitle>
           <CardDescription>
-            Join a team workspace, upload public or private docs, and collaborate safely.
+            Join a team workspace, upload public or private docs, and
+            collaborate safely.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-5">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
               <label
@@ -141,19 +147,19 @@ export default function RegisterPage() {
               </div>
             ) : null}
 
-            <Button type="submit" className="w-full" disabled={submitting}>
+            <Button type="submit" className="h-10 w-full" disabled={submitting}>
               <UserPlus className="h-3.5 w-3.5" />
               {submitting ? "Creating account..." : "Create Account"}
             </Button>
           </form>
 
-          <p className="mt-5 text-center text-xs text-slate-500">
-            Already have an account?{" "}
+          <p className="text-center text-xs text-slate-500">
+            Already have an account or testing locally?{" "}
             <Link
               href="/login"
               className="font-semibold text-indigo-600 hover:text-indigo-700"
             >
-              Sign in
+              Sign in with demo accounts
             </Link>
           </p>
         </CardContent>
