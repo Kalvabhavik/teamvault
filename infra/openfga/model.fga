@@ -1,0 +1,21 @@
+model
+  schema 1.1
+
+type user
+
+type team
+  relations
+    define admin: [user]
+    define member: [user] or admin
+
+type document
+  relations
+    define team: [team]
+    define owner: [user]
+    define public_viewer: [team#member]
+    define approved_viewer: [user, user with non_expired_grant]
+    define viewer: owner or public_viewer or approved_viewer
+
+condition non_expired_grant(current_time: timestamp, grant_expiry: timestamp) {
+  current_time < grant_expiry
+}

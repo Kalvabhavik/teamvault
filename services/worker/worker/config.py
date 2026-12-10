@@ -1,0 +1,50 @@
+"""Worker configuration loaded from environment / .env."""
+
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class WorkerSettings(BaseSettings):
+    """Runtime configuration for the ingestion worker & outbox relay."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    environment: str = "development"
+    log_level: str = "INFO"
+
+    database_url: str = "postgresql://teamrag:teamrag_dev_pass@localhost:5432/team_rag"
+    redis_url: str = "redis://localhost:6379/0"
+    redis_stream_key: str = "teamrag:ingestion:stream"
+    redis_consumer_group: str = "teamrag-workers"
+    redis_dlq_key: str = "teamrag:ingestion:dlq"
+
+    minio_endpoint: str = "http://localhost:9000"
+    minio_root_user: str = "minioadmin"
+    minio_root_password: str = "minioadmin_dev_pass"
+    minio_bucket: str = "team-rag-docs"
+    minio_use_ssl: bool = False
+
+    qdrant_url: str = "http://localhost:6333"
+    qdrant_collection: str = "document_chunks"
+    qdrant_dense_dim: int = 1536
+
+    neo4j_uri: str = "bolt://localhost:7687"
+    neo4j_user: str = "neo4j"
+    neo4j_password: str = "neo4j_dev_pass"
+
+    openfga_api_url: str = "http://localhost:8080"
+    openfga_store_id: str = ""
+    openfga_model_id: str = ""
+
+    max_retries: int = 3
+
+
+@lru_cache
+def get_worker_settings() -> WorkerSettings:
+    """Return cached WorkerSettings instance."""
+    return WorkerSettings()

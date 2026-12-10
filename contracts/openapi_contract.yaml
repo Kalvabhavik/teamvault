@@ -1,0 +1,832 @@
+openapi: 3.1.0
+info:
+  title: Team-RAG API Contract
+  version: 1.0.0
+  description: >
+    Shared Phase 2-5 REST and Server-Sent Events (SSE) contract between
+    `backend-rag` (services/api) and `frontend-ui` (apps/web).
+
+servers:
+  - url: http://localhost:8000
+    description: Local FastAPI Gateway
+
+tags:
+  - name: auth
+  - name: teams
+  - name: documents
+  - name: qa
+  - name: access-requests
+  - name: notifications
+
+security:
+  - BearerAuth: []
+
+paths:
+  /api/v1/auth/register:
+    post:
+      tags: [auth]
+      security: []
+      summary: Register a new user account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: User registered and JWT issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /api/v1/auth/login:
+    post:
+      tags: [auth]
+      security: []
+      summary: Authenticate user and issue JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/v1/auth/me:
+    get:
+      tags: [auth]
+      summary: Return current authenticated user profile
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserOut"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/v1/teams:
+    get:
+      tags: [teams]
+      summary: List teams the current user belongs to
+      responses:
+        "200":
+          description: User team list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamListResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+    post:
+      tags: [teams]
+      summary: Create a new team (caller becomes admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTeamRequest"
+      responses:
+        "201":
+          description: Team created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamOut"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /api/v1/teams/{id}/members:
+    post:
+      tags: [teams]
+      summary: Add an existing user to a team (admin only)
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddTeamMemberRequest"
+      responses:
+        "201":
+          description: Member added to team and OpenFGA tuple written
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamMemberOut"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+
+  /api/v1/documents/upload:
+    post:
+      tags: [documents]
+      summary: Upload a document via MinIO + Transactional Outbox
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, team_id, visibility]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                team_id:
+                  type: string
+                  format: uuid
+                title:
+                  type: string
+                  maxLength: 255
+                visibility:
+                  type: string
+                  enum: [public, private]
+                discoverable:
+                  type: boolean
+                  default: false
+      responses:
+        "202":
+          description: File persisted to MinIO and outbox event queued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentUploadResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /api/v1/documents:
+    get:
+      tags: [documents]
+      summary: List documents in a team visible to the current user (plus discoverable private metadata if requested)
+      parameters:
+        - name: team_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: visibility
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [public, private]
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [PENDING, INDEXING, READY, FAILED]
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: Document list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentListResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+
+  /api/v1/documents/{id}/visibility:
+    patch:
+      tags: [documents]
+      summary: Update document visibility and discoverable flag (owner only)
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateVisibilityRequest"
+      responses:
+        "200":
+          description: Visibility updated in PostgreSQL, OpenFGA, Qdrant, and Neo4j
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentOut"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/v1/documents/{id}/status:
+    get:
+      tags: [documents]
+      summary: Poll asynchronous ingestion status of a document
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "200":
+          description: Current ingestion status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentStatusResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/v1/qa/query:
+    post:
+      tags: [qa]
+      summary: Execute permission-aware CRAG + GraphRAG query and stream SSE events
+      description: >
+        Returns `text/event-stream` with discrete SSE `event:` frames in lifecycle order:
+        `status`, `token` (repeated), `citations`, `locked_documents`, `crag_meta`, `done`
+        (or `error` on failure).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QAQueryRequest"
+      responses:
+        "200":
+          description: SSE stream of CRAG + GraphRAG synthesis and locked-document discovery metadata
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                description: >
+                  SSE events: status, token, citations, locked_documents, crag_meta, done, error.
+                  See contracts/api_contract.md for exact JSON payloads per event type.
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "429":
+          $ref: "#/components/responses/RateLimitedError"
+
+  /api/v1/access-requests:
+    post:
+      tags: [access-requests]
+      summary: Request viewer access to a locked discoverable private document
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAccessRequest"
+      responses:
+        "201":
+          description: Pending access request created (or existing PENDING request returned with 200)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessRequestOut"
+        "200":
+          description: Existing PENDING access request returned (deduplicated)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessRequestOut"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/v1/access-requests/inbox:
+    get:
+      tags: [access-requests]
+      summary: List incoming access requests owned by the current user
+      parameters:
+        - name: team_id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [PENDING, APPROVED, DENIED, EXPIRED, REVOKED]
+      responses:
+        "200":
+          description: Incoming owner approval requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessRequestListResponse"
+
+  /api/v1/access-requests/sent:
+    get:
+      tags: [access-requests]
+      summary: List access requests submitted by the current user
+      parameters:
+        - name: team_id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [PENDING, APPROVED, DENIED, EXPIRED, REVOKED]
+      responses:
+        "200":
+          description: Outgoing requester access requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessRequestListResponse"
+
+  /api/v1/access-requests/{id}/decide:
+    post:
+      tags: [access-requests]
+      summary: Approve (permanent or TTL) or deny a pending access request (owner only)
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DecideAccessRequest"
+      responses:
+        "200":
+          description: Decision recorded in Postgres, OpenFGA tuple written if approved, and SSE notification published
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessRequestOut"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+
+  /api/v1/notifications/stream:
+    get:
+      tags: [notifications]
+      summary: Real-time SSE notification stream for access requests, approvals, and ingestion status
+      responses:
+        "200":
+          description: SSE event stream backed by Redis Pub/Sub
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                description: >
+                  SSE events: connected, access_request_created, access_request_decided,
+                  document_status_changed, heartbeat.
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    UnauthorizedError:
+      description: Missing or invalid authentication token
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    ForbiddenError:
+      description: Caller lacks required permission or team membership
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFoundError:
+      description: Requested resource does not exist or is non-discoverable
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    ConflictError:
+      description: Resource conflict (e.g., duplicate email, slug, or already decided request)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    ValidationError:
+      description: Invalid request payload
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    RateLimitedError:
+      description: Redis rate limit exceeded
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+  schemas:
+    ErrorBody:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum:
+            - VALIDATION_ERROR
+            - UNAUTHORIZED
+            - FORBIDDEN
+            - NOT_FOUND
+            - CONFLICT
+            - RATE_LIMITED
+            - INTERNAL_ERROR
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          $ref: "#/components/schemas/ErrorBody"
+
+    RegisterRequest:
+      type: object
+      required: [email, password, display_name]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    UserOut:
+      type: object
+      required: [id, email, display_name, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        display_name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    AuthResponse:
+      type: object
+      required: [access_token, token_type, user]
+      properties:
+        access_token:
+          type: string
+        token_type:
+          type: string
+          enum: [bearer]
+        user:
+          $ref: "#/components/schemas/UserOut"
+
+    CreateTeamRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+        slug:
+          type: string
+          pattern: "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$"
+
+    TeamOut:
+      type: object
+      required: [id, name, slug, role, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        role:
+          type: string
+          enum: [admin, member]
+        created_at:
+          type: string
+          format: date-time
+
+    TeamListResponse:
+      type: object
+      required: [teams]
+      properties:
+        teams:
+          type: array
+          items:
+            $ref: "#/components/schemas/TeamOut"
+
+    AddTeamMemberRequest:
+      type: object
+      required: [email, role]
+      properties:
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [admin, member]
+
+    TeamMemberOut:
+      type: object
+      required: [team_id, user_id, email, display_name, role]
+      properties:
+        team_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        display_name:
+          type: string
+        role:
+          type: string
+          enum: [admin, member]
+
+    DocumentOut:
+      type: object
+      required:
+        - id
+        - team_id
+        - owner_id
+        - owner_name
+        - title
+        - filename
+        - visibility
+        - discoverable
+        - status
+        - sha256
+        - chunk_count
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        team_id:
+          type: string
+          format: uuid
+        owner_id:
+          type: string
+          format: uuid
+        owner_name:
+          type: string
+        title:
+          type: string
+        filename:
+          type: string
+        content_type:
+          type: string
+        file_size_bytes:
+          type: integer
+        visibility:
+          type: string
+          enum: [public, private]
+        discoverable:
+          type: boolean
+        status:
+          type: string
+          enum: [PENDING, INDEXING, READY, FAILED]
+        sha256:
+          type: string
+        page_count:
+          type: [integer, "null"]
+        chunk_count:
+          type: integer
+        error_message:
+          type: [string, "null"]
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    DocumentUploadResponse:
+      allOf:
+        - $ref: "#/components/schemas/DocumentOut"
+        - type: object
+          required: [deduplicated]
+          properties:
+            deduplicated:
+              type: boolean
+
+    DocumentListResponse:
+      type: object
+      required: [documents, total]
+      properties:
+        documents:
+          type: array
+          items:
+            $ref: "#/components/schemas/DocumentOut"
+        total:
+          type: integer
+
+    UpdateVisibilityRequest:
+      type: object
+      required: [visibility, discoverable]
+      properties:
+        visibility:
+          type: string
+          enum: [public, private]
+        discoverable:
+          type: boolean
+
+    DocumentStatusResponse:
+      type: object
+      required: [id, status, chunk_count, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [PENDING, INDEXING, READY, FAILED]
+        page_count:
+          type: [integer, "null"]
+        chunk_count:
+          type: integer
+        error_message:
+          type: [string, "null"]
+        updated_at:
+          type: string
+          format: date-time
+
+    QAQueryRequest:
+      type: object
+      required: [team_id, query]
+      properties:
+        team_id:
+          type: string
+          format: uuid
+        query:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        top_k:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 6
+
+    CreateAccessRequest:
+      type: object
+      required: [doc_id]
+      properties:
+        doc_id:
+          type: string
+          format: uuid
+        reason:
+          type: [string, "null"]
+          maxLength: 500
+
+    DecideAccessRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [approve, deny]
+        expires_in_hours:
+          type: [integer, "null"]
+          minimum: 1
+          description: Null or omitted means permanent access when approved.
+
+    AccessRequestOut:
+      type: object
+      required:
+        - id
+        - doc_id
+        - doc_title
+        - team_id
+        - requester_id
+        - requester_name
+        - owner_id
+        - owner_name
+        - status
+        - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        doc_id:
+          type: string
+          format: uuid
+        doc_title:
+          type: string
+        team_id:
+          type: string
+          format: uuid
+        requester_id:
+          type: string
+          format: uuid
+        requester_name:
+          type: string
+        owner_id:
+          type: string
+          format: uuid
+        owner_name:
+          type: string
+        reason:
+          type: [string, "null"]
+        status:
+          type: string
+          enum: [PENDING, APPROVED, DENIED, EXPIRED, REVOKED]
+        expires_at:
+          type: [string, "null"]
+          format: date-time
+        decided_at:
+          type: [string, "null"]
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+
+    AccessRequestListResponse:
+      type: object
+      required: [requests]
+      properties:
+        requests:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccessRequestOut"

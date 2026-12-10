@@ -1,0 +1,45 @@
+[project]
+name = "team-rag-worker"
+version = "0.1.0"
+description = "Async ingestion worker & outbox relay for Team-RAG (Docling/PyMuPDF, Contextual Chunking, Qdrant Dense+BM25, Neo4j GraphRAG, OpenFGA)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.10.6,<3.0.0",
+    "pydantic-settings>=2.7.1,<3.0.0",
+    "psycopg[binary,pool]>=3.2.4,<4.0.0",
+    "redis>=5.2.1,<6.0.0",
+    "boto3>=1.36.0,<2.0.0",
+    "qdrant-client>=1.13.0,<2.0.0",
+    "neo4j>=5.28.0,<6.0.0",
+    "openfga-sdk>=0.9.0,<1.0.0",
+    "pymupdf>=1.25.3,<2.0.0",
+    "fastembed>=0.5.1,<1.0.0",
+    "litellm>=1.60.0,<2.0.0",
+    "langfuse>=2.59.0,<3.0.0",
+    "opentelemetry-api>=1.30.0,<2.0.0",
+    "opentelemetry-sdk>=1.30.0,<2.0.0",
+    "httpx>=0.28.1,<1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.4",
+    "pytest-asyncio>=0.25.3",
+    "ruff>=0.9.6",
+]
+
+[build-system]
+requires = ["hatchling>=1.27.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["worker"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

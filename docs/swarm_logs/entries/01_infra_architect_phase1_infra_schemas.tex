@@ -1,0 +1,96 @@
+\section{[01] Phase 1: Infrastructure, Schemas \& Shared API Contracts --- Worker: \texttt{infra\_architect}}
+\label{sec:01_infra_architect_phase1_infra_schemas}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Worker Role:} \texttt{infra-architect}
+    \item \textbf{Phase / Milestone:} Phase 1 --- Infrastructure, Schemas \& Shared API Contracts
+    \item \textbf{Timestamp / Status:} 2026-12-11 03:36 --- \textbf{COMPLETED (Offline Validated; Docker Daemon Unavailable in Sandbox)}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+Team-RAG needs six specialized engines running together cleanly before application code can be built: \textbf{PostgreSQL 16} acts as the reliable relational ledger for users, teams, documents, access requests, and the \texttt{outbox\_events} table (demonstrating the \textbf{Transactional Outbox} pattern so uploads are never lost between databases); \textbf{Redis 7} provides append-only (AOF) job queues, Dead-Letter Queues, rate limiting, and live SSE Pub/Sub; \textbf{MinIO} stores raw binary PDF/DOCX files outside the database; \textbf{Qdrant} powers Hybrid Search combining semantic dense vectors and exact-keyword sparse BM25 vectors; \textbf{Neo4j Community} stores entities and relationships tagged by \texttt{doc\_id} for permission-filtered GraphRAG; and \textbf{OpenFGA} acts as the central Zanzibar Policy Decision Point (PDP) supporting permanent and time-expiring (\texttt{non\_expired\_grant}) document grants. Alongside \textbf{Langfuse} for LLM/OTel observability, we also scaffolded the monorepo (\texttt{apps/web}, \texttt{services/api}, \texttt{services/worker}), locked the shared REST + SSE API contracts so backend and frontend workers can build in parallel, and built an automated infrastructure verifier (\texttt{scripts/verify\_infra.py}).
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{5.6cm} p{3.8cm} p{5.6cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Symbols / Tables} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+.gitignore & Python, Node, \texttt{.env}, volumes & Prevents secrets, virtualenvs, \texttt{node\_modules/}, and local data volumes from entering Git. \\
+\midrule
+.env.example & 59 documented env vars & Beginner-commented configuration template for Postgres, Redis, MinIO, Qdrant, Neo4j, OpenFGA, Langfuse, JWT, and LiteLLM keys. \\
+\midrule
+docker-compose.yml & \texttt{postgres}, \texttt{redis}, \texttt{minio}, \texttt{minio-init}, \texttt{qdrant}, \texttt{neo4j}, \texttt{openfga-migrate}, \texttt{openfga}, \texttt{langfuse} & Defines the full multi-container local stack with healthchecks, AOF Redis, APOC Neo4j, bucket auto-init, and non-conflicting host ports (\texttt{3000} web, \texttt{3001} OpenFGA playground, \texttt{3002} Langfuse). \\
+\midrule
+infra/postgres/docker-init/00\_create\_dbs.sql & \texttt{openfga}, \texttt{langfuse} DBs & Creates isolated Postgres databases at container boot so OpenFGA and Langfuse stay separate from \texttt{team\_rag}. \\
+\midrule
+infra/postgres/migrations/001\_init.sql & \texttt{users}, \texttt{teams}, \texttt{team\_memberships}, \texttt{documents}, \texttt{access\_requests}, \texttt{outbox\_events}, \texttt{set\_updated\_at()} & Core ACID schema with UUID PKs, FKs, \texttt{CHECK} enums, team-scoped SHA-256 deduplication (\texttt{uq\_documents\_team\_sha256}), active request deduplication (\texttt{uq\_access\_requests\_active\_pending}), and partial outbox index. \\
+\midrule
+infra/postgres/apply\_migrations.py & \texttt{apply\_migrations()}, \texttt{schema\_migrations} & Idempotent SQL migration runner tracking SHA-256 checksums to detect drift. \\
+\midrule
+infra/qdrant/init\_qdrant.py & \texttt{init\_qdrant()}, \texttt{document\_chunks} & Idempotently creates Qdrant \texttt{document\_chunks} collection with \texttt{dense} (Cosine) + \texttt{bm25\_sparse} (IDF) vectors and payload indexes (\texttt{team\_id} tenant, \texttt{doc\_id}, \texttt{visibility}, \texttt{discoverable}, \texttt{chunk\_id}). Supports \texttt{qdrant-client} and HTTP REST fallback. \\
+\midrule
+infra/neo4j/init\_neo4j.cypher & \texttt{:Entity}, \texttt{:Document}, \texttt{[:RELATES\_TO]} & Neo4j 5 Community-compatible constraints and indexes for entity deduplication and \texttt{doc\_id} PEP edge filtering. \\
+\midrule
+infra/neo4j/init\_neo4j.py & \texttt{parse\_cypher\_statements()}, \texttt{init\_neo4j()} & Parses and applies \texttt{init\_neo4j.cypher} statements idempotently via the Neo4j Bolt driver. \\
+\midrule
+infra/openfga/model.fga & \texttt{user}, \texttt{team}, \texttt{document}, \texttt{non\_expired\_grant} & Zanzibar ReBAC model (Schema 1.1) encoding team roles, public inheritance, ownership, and time-bounded viewer grants. \\
+\midrule
+infra/openfga/init\_openfga.py & \texttt{ensure\_store()}, \texttt{ensure\_model()}, \texttt{AUTHORIZATION\_MODEL\_JSON} & Idempotently creates the \texttt{team-rag} store and uploads the Schema 1.1 JSON authorization model via HTTP API. \\
+\midrule
+contracts/openapi\_contract.yaml & OpenAPI 3.1.0 (15 endpoints) & Machine-readable REST + SSE API specification covering Auth, Teams, Documents, Q\&A SSE, Access Requests, and Notifications SSE. \\
+\midrule
+contracts/api\_contract.md & REST + SSE JSON payloads & Developer guide documenting exact SSE frame names (\texttt{status}, \texttt{token}, \texttt{citations}, \texttt{locked\_documents}, \texttt{crag\_meta}, \texttt{done}, \texttt{error}) and standard error envelopes. \\
+\midrule
+apps/web/package.json, apps/web/README.md & \texttt{team-rag-web} & Next.js 15 + React 19 + TypeScript + Tailwind starter manifest and guide for \texttt{frontend-ui}. \\
+\midrule
+services/api/pyproject.toml, services/api/README.md, services/api/app/ & \texttt{team-rag-api}, \texttt{Settings}, \texttt{app}, \texttt{health()} & FastAPI + Pydantic v2 package scaffold with \texttt{/health} placeholder and settings loader for \texttt{backend-rag}. \\
+\midrule
+services/worker/pyproject.toml, services/worker/README.md, services/worker/worker/ & \texttt{team-rag-worker}, \texttt{WorkerSettings}, \texttt{main()} & Async ingestion worker + outbox relay package scaffold for \texttt{backend-rag}. \\
+\midrule
+scripts/verify\_infra.py & \texttt{VerificationResult}, offline \& live checks & Validates YAML, env keys, SQL structure, OpenFGA Schema 1.1 parity, Cypher statements, OpenAPI 3.1 paths, TOML/JSON manifests, Python AST compilation, and probes live Docker services when running. \\
+\bottomrule
+\end{longtable}
+
+\subsection{How It Works Step-by-Step}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Environment \& Container Boot:} Developers copy \texttt{.env.example} to \texttt{.env} and start \texttt{docker compose up -d}. PostgreSQL initializes three isolated databases (\texttt{team\_rag}, \texttt{openfga}, \texttt{langfuse}), \texttt{minio-init} creates the private \texttt{team-rag-docs} bucket, and \texttt{openfga-migrate} runs schema migrations before \texttt{openfga} starts serving.
+    \item \textbf{Idempotent Schema Initialization:} Running \texttt{apply\_migrations.py}, \texttt{init\_qdrant.py}, \texttt{init\_neo4j.py}, and \texttt{init\_openfga.py} establishes the 6 core relational tables, the hybrid dense+BM25 Qdrant collection with tenant-indexed payloads, Neo4j entity/provenance indexes, and the OpenFGA store/model IDs.
+    \item \textbf{Parallel Phase 2--5 Development:} \texttt{backend-rag} builds inside \texttt{services/api} and \texttt{services/worker} while \texttt{frontend-ui} builds inside \texttt{apps/web}, both anchored strictly to \texttt{contracts/openapi\_contract.yaml} and \texttt{contracts/api\_contract.md}.
+\end{enumerate}
+
+\subsection{Verification \& Commands Run}
+\begin{lstlisting}
+# Command 1: Check Docker & Compose availability
+which docker || true; docker info 2>&1 || true; docker compose version 2>&1 || true
+# Observed result:
+# /usr/bin/docker (Client 29.9.3)
+# Server: failed to connect to the docker API at unix:///var/run/docker.sock: no such file or directory
+# docker: unknown command: docker compose
+
+# Command 2: Run full offline + live probe verifier
+python3 scripts/verify_infra.py
+# Observed result:
+# [PASS] docker-compose.yml — 9 services validated with healthchecks, volumes, and Redis AOF
+# [PASS] .env.example & .gitignore — 59 env variables documented
+# [PASS] PostgreSQL SQL — All 6 core tables, constraints, triggers, and indexes validated
+# [PASS] OpenFGA model.fga — Schema 1.1 types, relations, and non_expired_grant condition validated
+# [PASS] Neo4j Cypher — 6 idempotent constraints/indexes validated
+# [PASS] API Contracts — 15 required REST + SSE endpoints verified
+# [PASS] Monorepo manifests — package.json and both pyproject.toml files parsed cleanly
+# [PASS] Python syntax — Parsed & byte-compiled 14 Python files
+# [SKIP] Docker & live services — Docker daemon unreachable (unix:///var/run/docker.sock missing); docker compose plugin=missing
+# Summary: 8 passed, 1 skipped, 0 failed.
+
+# Command 3: Verify all 4 infra init modules import cleanly under Python 3.14
+python3 -c "import importlib.util; [exec('s=importlib.util.spec_from_file_location(\"m\", p); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)') for p in ['infra/postgres/apply_migrations.py', 'infra/qdrant/init_qdrant.py', 'infra/neo4j/init_neo4j.py', 'infra/openfga/init_openfga.py']]; print('All 4 infra init modules imported cleanly')"
+# Observed result:
+# All 4 infra init modules imported cleanly
+\end{lstlisting}
+
+\subsection{Next Dependencies / Notes for Other Workers}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Docker Environment Notice:} The host sandbox has \texttt{docker} CLI 29.9.3 installed, but no running Docker daemon (\texttt{/var/run/docker.sock} missing) and no \texttt{docker compose} plugin. All Phase 1 schemas, YAML, SQL, FGA, Cypher, OpenAPI specs, manifests, and Python modules passed offline validation. Once Docker + Compose is running on the target host, run \texttt{docker compose up -d} followed by the four \texttt{infra/*/init\_*.py} / \texttt{apply\_migrations.py} scripts and \texttt{python3 scripts/verify\_infra.py --require-live}.
+    \item \textbf{For \texttt{backend-rag}:} Implement endpoints matching \texttt{contracts/openapi\_contract.yaml} inside \texttt{services/api/app/} and ingestion workers inside \texttt{services/worker/worker/}; note that \texttt{documents} deduplication uses \texttt{UNIQUE (team\_id, sha256)} and \texttt{access\_requests} deduplicates active \texttt{PENDING} rows via \texttt{uq\_access\_requests\_active\_pending}.
+    \item \textbf{For \texttt{frontend-ui}:} Use \texttt{contracts/api\_contract.md} for exact SSE event types (\texttt{status}, \texttt{token}, \texttt{citations}, \texttt{locked\_documents}, \texttt{crag\_meta}, \texttt{done}) and \texttt{GET /api/v1/notifications/stream} payloads; Langfuse UI runs on port \texttt{3002} and OpenFGA Playground on port \texttt{3001} so Next.js keeps port \texttt{3000}.
+\end{itemize}
