@@ -74,7 +74,7 @@ export function CreateTeamModal({ open, onOpenChange }: CreateTeamModalProps) {
         <div className="space-y-1.5">
           <label
             htmlFor="team-name"
-            className="font-mono text-[11px] font-bold uppercase tracking-wider text-black"
+            className="text-xs font-semibold text-[#3F3F46]"
           >
             Team Name
           </label>
@@ -90,7 +90,7 @@ export function CreateTeamModal({ open, onOpenChange }: CreateTeamModalProps) {
         <div className="space-y-1.5">
           <label
             htmlFor="team-slug"
-            className="font-mono text-[11px] font-bold uppercase tracking-wider text-black"
+            className="text-xs font-semibold text-[#3F3F46]"
           >
             URL Slug (optional)
           </label>
@@ -103,18 +103,18 @@ export function CreateTeamModal({ open, onOpenChange }: CreateTeamModalProps) {
               setSlug(e.target.value.toLowerCase());
             }}
           />
-          <p className="font-mono text-[11px] text-neutral-600">
+          <p className="text-[11px] text-[#71717A]">
             Lowercase letters, numbers, and hyphens only.
           </p>
         </div>
 
         {error ? (
-          <div className="border-2 border-black bg-[#FF6B6B] px-3 py-2 text-xs font-bold text-black">
+          <div className="rounded-2xl bg-rose-500/12 px-3.5 py-2.5 text-xs font-medium text-rose-800">
             {error}
           </div>
         ) : null}
 
-        <div className="flex justify-end gap-2.5 pt-2">
+        <div className="flex justify-end gap-2 pt-2">
           <Button
             type="button"
             variant="outline"
@@ -185,7 +185,7 @@ export function AddMemberModal({ open, onOpenChange }: AddMemberModalProps) {
         <div className="space-y-1.5">
           <label
             htmlFor="member-email"
-            className="font-mono text-[11px] font-bold uppercase tracking-wider text-black"
+            className="text-xs font-semibold text-[#3F3F46]"
           >
             User Email
           </label>
@@ -200,23 +200,23 @@ export function AddMemberModal({ open, onOpenChange }: AddMemberModalProps) {
         </div>
 
         <div className="space-y-1.5">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-black">
-            Role
-          </span>
+          <span className="text-xs font-semibold text-[#3F3F46]">Role</span>
           <div className="grid grid-cols-2 gap-2.5">
             {(["member", "admin"] as const).map((option) => (
               <button
                 key={option}
                 type="button"
                 onClick={() => setRole(option)}
-                className={`border-2 border-black px-3 py-2.5 text-left transition-all ${
+                className={`rounded-[18px] px-3.5 py-2.5 text-left transition-all ${
                   role === option
-                    ? "bg-[#FFE500] text-black shadow-[3px_3px_0px_0px_#000]"
-                    : "bg-white text-black hover:bg-[#FFF9D6]"
+                    ? "bg-white ring-2 ring-[#E85D3F] shadow-sm"
+                    : "bg-white/70 text-[#52525B] hover:bg-white"
                 }`}
               >
-                <div className="text-xs font-black uppercase">{option}</div>
-                <div className="mt-0.5 text-[11px] font-medium text-neutral-800">
+                <div className="text-xs font-semibold capitalize text-[#141415]">
+                  {option}
+                </div>
+                <div className="mt-0.5 text-[11px] text-[#71717A]">
                   {option === "admin"
                     ? "Can add members & manage team"
                     : "Can upload & query team docs"}
@@ -227,12 +227,12 @@ export function AddMemberModal({ open, onOpenChange }: AddMemberModalProps) {
         </div>
 
         {error ? (
-          <div className="border-2 border-black bg-[#FF6B6B] px-3 py-2 text-xs font-bold text-black">
+          <div className="rounded-2xl bg-rose-500/12 px-3.5 py-2.5 text-xs font-medium text-rose-800">
             {error}
           </div>
         ) : null}
 
-        <div className="flex justify-end gap-2.5 pt-2">
+        <div className="flex justify-end gap-2 pt-2">
           <Button
             type="button"
             variant="outline"

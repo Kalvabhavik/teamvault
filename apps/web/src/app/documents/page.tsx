@@ -79,6 +79,14 @@ export default function DocumentsPage() {
     null,
   );
 
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const vis = new URLSearchParams(window.location.search).get("visibility");
+    if (vis === "public" || vis === "private") {
+      setVisibilityFilter(vis);
+    }
+  }, []);
+
   const fetchDocuments = React.useCallback(async () => {
     if (!activeTeam) {
       setDocuments([]);
@@ -221,15 +229,15 @@ export default function DocumentsPage() {
         {/* Page Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h1 className="text-2xl font-black uppercase tracking-tight text-black">
+            <h1 className="text-2xl font-semibold tracking-tight text-[#141415]">
               Document Library
             </h1>
-            <p className="mt-0.5 font-mono text-xs font-medium text-neutral-700">
+            <p className="mt-0.5 text-xs text-[#71717A]">
               {total} documents in {activeTeam?.name}. Live ingestion status and
               OpenFGA visibility controls.
             </p>
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <Button
               variant="outline"
               size="sm"
@@ -252,98 +260,96 @@ export default function DocumentsPage() {
           </div>
         </div>
 
-        {/* Filter Tabs & Search */}
-        <Card>
-          <CardContent className="flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div
-                role="tablist"
-                aria-label="Filter by document visibility"
-                className="inline-flex items-center border-2 border-black bg-[#F4F1EA] p-0.5 text-xs"
-              >
-                {(
-                  [
-                    { key: "ALL", label: "All" },
-                    { key: "public", label: "Public" },
-                    { key: "private", label: "Private" },
-                  ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={visibilityFilter === tab.key}
-                    onClick={() => setVisibilityFilter(tab.key)}
-                    className={cn(
-                      "px-3 py-1.5 font-mono text-xs font-bold uppercase transition-colors",
-                      visibilityFilter === tab.key
-                        ? "border-2 border-black bg-[#FFE500] text-black shadow-[2px_2px_0px_0px_#000]"
-                        : "border-2 border-transparent text-neutral-700 hover:text-black",
-                    )}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              <select
-                value={statusFilter}
-                onChange={(e) =>
-                  setStatusFilter(e.target.value as "ALL" | DocumentStatus)
-                }
-                aria-label="Filter by ingestion status"
-                className="h-9 border-2 border-black bg-white px-3 font-mono text-xs font-bold uppercase text-black focus:shadow-[3px_3px_0px_0px_#000] focus:outline-none"
-              >
-                <option value="ALL">All Statuses</option>
-                <option value="PENDING">PENDING</option>
-                <option value="INDEXING">INDEXING</option>
-                <option value="READY">READY</option>
-                <option value="FAILED">FAILED</option>
-              </select>
+        {/* Filter Bar */}
+        <div className="flex flex-col gap-3 rounded-[22px] bg-[#E7E7E9] p-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <div
+              role="tablist"
+              aria-label="Filter by document visibility"
+              className="inline-flex items-center rounded-full bg-[#D8D8DC] p-1 text-xs"
+            >
+              {(
+                [
+                  { key: "ALL", label: "All" },
+                  { key: "public", label: "Public" },
+                  { key: "private", label: "Private" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={visibilityFilter === tab.key}
+                  onClick={() => setVisibilityFilter(tab.key)}
+                  className={cn(
+                    "rounded-full px-3.5 py-1 font-medium transition-all",
+                    visibilityFilter === tab.key
+                      ? "bg-white text-[#141415] shadow-sm"
+                      : "text-[#52525B] hover:text-[#141415]",
+                  )}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
 
-            <div className="relative w-full sm:max-w-xs">
-              <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-black" />
-              <Input
-                placeholder="Search title, filename, or owner..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-9"
-              />
-            </div>
-          </CardContent>
-        </Card>
+            <select
+              value={statusFilter}
+              onChange={(e) =>
+                setStatusFilter(e.target.value as "ALL" | DocumentStatus)
+              }
+              aria-label="Filter by ingestion status"
+              className="h-8 rounded-full border border-black/10 bg-white px-3.5 text-xs font-medium text-[#141415] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#E85D3F]/40"
+            >
+              <option value="ALL">All Statuses</option>
+              <option value="PENDING">PENDING</option>
+              <option value="INDEXING">INDEXING</option>
+              <option value="READY">READY</option>
+              <option value="FAILED">FAILED</option>
+            </select>
+          </div>
+
+          <div className="relative w-full sm:max-w-xs">
+            <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#71717A]" />
+            <Input
+              placeholder="Search title, filename, or owner..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="h-9 rounded-full border-0 pl-9 shadow-sm"
+            />
+          </div>
+        </div>
 
         {error ? (
-          <div className="border-2 border-black bg-[#FF6B6B] px-4 py-3 text-xs font-bold text-black shadow-[3px_3px_0px_0px_#000]">
+          <div className="rounded-[20px] bg-rose-500/12 px-4 py-3 text-xs font-medium text-rose-800">
             {error}
           </div>
         ) : null}
 
         {/* Documents List */}
         {loading ? (
-          <div className="flex items-center justify-center border-2 border-black bg-white py-16 shadow-[4px_4px_0px_0px_#000]">
-            <Loader2 className="mr-2 h-5 w-5 animate-spin text-black" />
-            <span className="font-mono text-xs font-bold uppercase text-black">
+          <div className="flex items-center justify-center rounded-[22px] bg-white py-16 shadow-sm">
+            <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#E85D3F]" />
+            <span className="text-sm text-[#71717A]">
               Loading documents...
             </span>
           </div>
         ) : filteredDocs.length === 0 ? (
-          <Card className="border-dashed">
+          <Card>
             <CardContent className="flex flex-col items-center justify-center py-14 text-center">
-              <div className="flex h-12 w-12 items-center justify-center border-2 border-black bg-[#FFE500] text-black shadow-[3px_3px_0px_0px_#000]">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E85D3F]/12 text-[#E85D3F]">
                 <FileText className="h-5 w-5" />
               </div>
-              <h3 className="mt-4 text-sm font-black uppercase text-black">
+              <h3 className="mt-3 text-sm font-semibold text-[#141415]">
                 No documents match this view
               </h3>
-              <p className="mt-1.5 max-w-sm text-xs font-medium text-neutral-700">
+              <p className="mt-1 max-w-sm text-xs text-[#71717A]">
                 Upload a PDF, DOCX, Markdown, or TXT file with Public or Private
                 visibility controls.
               </p>
               <Button
                 size="sm"
-                className="mt-5"
+                className="mt-4"
                 onClick={() => setUploadOpen(true)}
               >
                 <Upload className="h-3.5 w-3.5" />
@@ -352,20 +358,25 @@ export default function DocumentsPage() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 gap-3.5">
+          <div className="grid grid-cols-1 gap-3">
             {filteredDocs.map((doc) => {
               const isOwner = user?.id === doc.owner_id;
               const statusBadge = STATUS_BADGE_MAP[doc.status];
               const isUpdating = updatingId === doc.id;
 
               return (
-                <Card key={doc.id}>
+                <Card
+                  key={doc.id}
+                  className="transition-shadow hover:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.1)]"
+                >
                   <CardContent className="flex flex-col justify-between gap-4 p-4 lg:flex-row lg:items-center">
                     {/* Left: Title & Metadata */}
-                    <div className="min-w-0 flex-1 space-y-2">
+                    <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <FileText className="h-4 w-4 shrink-0 text-black" />
-                        <h3 className="truncate text-sm font-black text-black">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F3F3F4] text-[#E85D3F]">
+                          <FileText className="h-3.5 w-3.5" />
+                        </span>
+                        <h3 className="truncate text-sm font-semibold text-[#141415]">
                           {doc.title}
                         </h3>
                         <Badge variant={statusBadge.variant}>
@@ -387,12 +398,12 @@ export default function DocumentsPage() {
                           <Badge variant="outline">
                             {doc.discoverable ? (
                               <>
-                                <Eye className="h-3 w-3" />
+                                <Eye className="h-3 w-3 text-[#E85D3F]" />
                                 Discoverable
                               </>
                             ) : (
                               <>
-                                <EyeOff className="h-3 w-3" />
+                                <EyeOff className="h-3 w-3 text-[#71717A]" />
                                 Hidden
                               </>
                             )}
@@ -400,43 +411,37 @@ export default function DocumentsPage() {
                         ) : null}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-neutral-700">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pl-9 text-xs text-[#71717A]">
                         <span>
                           Owner:{" "}
-                          <span className="font-bold text-black">
+                          <span className="font-medium text-[#141415]">
                             {doc.owner_name}
                             {isOwner ? " (you)" : ""}
                           </span>
                         </span>
-                        <span className="font-mono text-[11px] font-bold text-black">
+                        <span className="font-mono text-[11px]">
                           {doc.filename}
                         </span>
-                        <span className="font-mono text-[11px]">
-                          {formatBytes(doc.file_size_bytes)}
-                        </span>
+                        <span>{formatBytes(doc.file_size_bytes)}</span>
                         {doc.page_count !== null ? (
-                          <span className="font-mono text-[11px]">
-                            {doc.page_count} pages
-                          </span>
+                          <span>{doc.page_count} pages</span>
                         ) : null}
-                        <span className="font-mono text-[11px]">
-                          {doc.chunk_count} chunks
-                        </span>
+                        <span>{doc.chunk_count} chunks</span>
                         <span>Updated {formatRelativeTime(doc.updated_at)}</span>
                       </div>
 
                       {doc.status === "FAILED" && doc.error_message ? (
-                        <div className="border-2 border-black bg-[#FF6B6B] px-3 py-1.5 text-xs font-bold text-black">
+                        <div className="ml-9 rounded-2xl bg-rose-500/12 px-3 py-1.5 text-xs text-rose-800">
                           Ingestion error: {doc.error_message}
                         </div>
                       ) : null}
                     </div>
 
                     {/* Right: Owner Visibility Controls or Teammate Action */}
-                    <div className="flex flex-wrap items-center gap-3 border-t-2 border-black pt-3 lg:border-t-0 lg:pt-0">
+                    <div className="flex flex-wrap items-center gap-3 border-t border-black/[0.06] pt-3 lg:border-t-0 lg:pt-0">
                       {isOwner ? (
                         <>
-                          <div className="flex items-center border-2 border-black bg-[#F4F1EA] p-0.5 text-xs">
+                          <div className="flex items-center rounded-full bg-[#E8E8EB] p-1 text-xs">
                             <button
                               type="button"
                               disabled={isUpdating}
@@ -449,10 +454,10 @@ export default function DocumentsPage() {
                                 )
                               }
                               className={cn(
-                                "px-2.5 py-1 font-mono text-[11px] font-bold uppercase transition-colors",
+                                "rounded-full px-3 py-1 font-medium transition-all",
                                 doc.visibility === "public"
-                                  ? "border-2 border-black bg-[#7DF9AA] text-black shadow-[2px_2px_0px_0px_#000]"
-                                  : "border-2 border-transparent text-neutral-700 hover:text-black",
+                                  ? "bg-white text-[#141415] shadow-sm"
+                                  : "text-[#71717A] hover:text-[#141415]",
                               )}
                             >
                               Public
@@ -469,10 +474,10 @@ export default function DocumentsPage() {
                                 )
                               }
                               className={cn(
-                                "px-2.5 py-1 font-mono text-[11px] font-bold uppercase transition-colors",
+                                "rounded-full px-3 py-1 font-medium transition-all",
                                 doc.visibility === "private"
-                                  ? "border-2 border-black bg-[#FFBE3B] text-black shadow-[2px_2px_0px_0px_#000]"
-                                  : "border-2 border-transparent text-neutral-700 hover:text-black",
+                                  ? "bg-white text-[#C84326] shadow-sm"
+                                  : "text-[#71717A] hover:text-[#141415]",
                               )}
                             >
                               Private
@@ -480,8 +485,8 @@ export default function DocumentsPage() {
                           </div>
 
                           {doc.visibility === "private" ? (
-                            <div className="flex items-center gap-2 border-2 border-black bg-white px-2.5 py-1.5">
-                              <span className="font-mono text-[11px] font-bold uppercase text-black">
+                            <div className="flex items-center gap-2 rounded-full bg-[#F3F3F4] px-3 py-1.5">
+                              <span className="text-xs font-medium text-[#3F3F46]">
                                 Discoverable
                               </span>
                               <Tooltip content="When enabled, unauthorized teammates see only the title & owner name so they can request access. Never file content." />
@@ -503,7 +508,6 @@ export default function DocumentsPage() {
                       ) : doc.visibility === "private" ? (
                         <Button
                           size="sm"
-                          variant="default"
                           disabled={requestingDocId === doc.id}
                           onClick={() => void handleRequestAccess(doc)}
                         >

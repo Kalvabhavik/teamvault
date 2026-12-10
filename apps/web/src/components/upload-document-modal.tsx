@@ -141,11 +141,11 @@ export function UploadDocumentModal({
       maxWidthClass="max-w-xl"
       footer={
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="hidden items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-neutral-700 sm:flex">
-            <Sparkles className="h-3.5 w-3.5" />
-            Qdrant Hybrid + Neo4j Graph
+          <div className="hidden items-center gap-1.5 text-[11px] text-[#71717A] sm:flex">
+            <Sparkles className="h-3.5 w-3.5 text-[#E85D3F]" />
+            Indexed into Qdrant Hybrid + Neo4j Graph
           </div>
-          <div className="ml-auto flex items-center gap-2.5">
+          <div className="ml-auto flex items-center gap-2">
             <Button
               type="button"
               variant="outline"
@@ -179,10 +179,10 @@ export function UploadDocumentModal({
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
           className={cn(
-            "flex cursor-pointer flex-col items-center justify-center border-2 border-dashed border-black px-4 py-4 text-center transition-colors sm:px-6 sm:py-6",
+            "flex cursor-pointer flex-col items-center justify-center rounded-[20px] border-2 border-dashed px-4 py-4 text-center transition-colors sm:px-6 sm:py-6",
             dragActive
-              ? "bg-[#70E1FF]/40"
-              : "bg-[#FFFDF7] hover:bg-[#FFF9D6]",
+              ? "border-[#E85D3F] bg-[#E85D3F]/10"
+              : "border-black/15 bg-white hover:border-[#E85D3F]/50",
           )}
         >
           <input
@@ -192,7 +192,7 @@ export function UploadDocumentModal({
             className="hidden"
             onChange={(e) => handleSelectFile(e.target.files?.[0] ?? null)}
           />
-          <div className="flex h-10 w-10 items-center justify-center border-2 border-black bg-[#FFE500] text-black shadow-[2px_2px_0px_0px_#000]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#F26B48] to-[#D94E2E] text-white shadow-[0_6px_14px_-4px_rgba(232,93,63,0.5)]">
             {file ? (
               <FileUp className="h-5 w-5" />
             ) : (
@@ -201,18 +201,22 @@ export function UploadDocumentModal({
           </div>
           {file ? (
             <div className="mt-2">
-              <p className="text-sm font-bold text-black">{file.name}</p>
-              <p className="font-mono text-[11px] font-medium text-neutral-700">
+              <p className="text-sm font-semibold text-[#141415]">
+                {file.name}
+              </p>
+              <p className="text-xs text-[#71717A]">
                 {formatBytes(file.size)} · Click or drag to replace
               </p>
             </div>
           ) : (
             <div className="mt-2">
-              <p className="text-sm font-bold text-black">
+              <p className="text-sm font-medium text-[#141415]">
                 Drop a file here or{" "}
-                <span className="underline decoration-2">browse</span>
+                <span className="font-semibold text-[#E85D3F] underline">
+                  browse
+                </span>
               </p>
-              <p className="mt-0.5 font-mono text-[11px] font-medium text-neutral-600">
+              <p className="mt-0.5 text-xs text-[#71717A]">
                 Supports PDF, DOCX, Markdown (.md), and Text (.txt)
               </p>
             </div>
@@ -223,7 +227,7 @@ export function UploadDocumentModal({
         <div className="space-y-1.5">
           <label
             htmlFor="doc-title"
-            className="font-mono text-[11px] font-bold uppercase tracking-wider text-black"
+            className="text-xs font-semibold text-[#3F3F46]"
           >
             Document Title
           </label>
@@ -237,7 +241,7 @@ export function UploadDocumentModal({
 
         {/* Visual Public vs Private Radio Cards */}
         <div className="space-y-2">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-black">
+          <span className="text-xs font-semibold text-[#3F3F46]">
             Access Visibility
           </span>
           <div
@@ -251,24 +255,31 @@ export function UploadDocumentModal({
               aria-checked={visibility === "public"}
               onClick={() => setVisibility("public")}
               className={cn(
-                "relative flex items-start gap-2.5 border-2 border-black p-3 text-left transition-all",
+                "relative flex items-start gap-2.5 rounded-[18px] p-3.5 text-left transition-all",
                 visibility === "public"
-                  ? "bg-[#7DF9AA] shadow-[3px_3px_0px_0px_#000]"
-                  : "bg-white hover:bg-[#FFF9D6]",
+                  ? "bg-white ring-2 ring-[#E85D3F] shadow-sm"
+                  : "bg-white/70 hover:bg-white",
               )}
             >
-              <Globe className="mt-0.5 h-4 w-4 shrink-0 text-black" />
+              <Globe
+                className={cn(
+                  "mt-0.5 h-4 w-4 shrink-0",
+                  visibility === "public"
+                    ? "text-[#E85D3F]"
+                    : "text-[#71717A]",
+                )}
+              />
               <div className="min-w-0 flex-1 pr-5">
-                <div className="text-xs font-black uppercase text-black">
+                <div className="text-xs font-semibold text-[#141415]">
                   Public (Team-wide)
                 </div>
-                <div className="mt-0.5 text-[11px] font-medium leading-relaxed text-neutral-800">
+                <div className="mt-0.5 text-[11px] leading-relaxed text-[#71717A]">
                   Any member of {activeTeam?.name ?? "this team"} can retrieve
                   and cite this document.
                 </div>
               </div>
               {visibility === "public" ? (
-                <CheckCircle2 className="absolute right-2.5 top-2.5 h-4 w-4 text-black" />
+                <CheckCircle2 className="absolute right-3 top-3 h-4 w-4 text-[#E85D3F]" />
               ) : null}
             </button>
 
@@ -278,24 +289,31 @@ export function UploadDocumentModal({
               aria-checked={visibility === "private"}
               onClick={() => setVisibility("private")}
               className={cn(
-                "relative flex items-start gap-2.5 border-2 border-black p-3 text-left transition-all",
+                "relative flex items-start gap-2.5 rounded-[18px] p-3.5 text-left transition-all",
                 visibility === "private"
-                  ? "bg-[#FFF3CC] shadow-[3px_3px_0px_0px_#000]"
-                  : "bg-white hover:bg-[#FFF9D6]",
+                  ? "bg-white ring-2 ring-[#E85D3F] shadow-sm"
+                  : "bg-white/70 hover:bg-white",
               )}
             >
-              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-black" />
+              <Lock
+                className={cn(
+                  "mt-0.5 h-4 w-4 shrink-0",
+                  visibility === "private"
+                    ? "text-[#E85D3F]"
+                    : "text-[#71717A]",
+                )}
+              />
               <div className="min-w-0 flex-1 pr-5">
-                <div className="text-xs font-black uppercase text-black">
+                <div className="text-xs font-semibold text-[#141415]">
                   Private (Owner + Approved)
                 </div>
-                <div className="mt-0.5 text-[11px] font-medium leading-relaxed text-neutral-800">
+                <div className="mt-0.5 text-[11px] leading-relaxed text-[#71717A]">
                   Locked at the OpenFGA Policy Enforcement Point until you
                   approve access.
                 </div>
               </div>
               {visibility === "private" ? (
-                <CheckCircle2 className="absolute right-2.5 top-2.5 h-4 w-4 text-black" />
+                <CheckCircle2 className="absolute right-3 top-3 h-4 w-4 text-[#E85D3F]" />
               ) : null}
             </button>
           </div>
@@ -303,24 +321,24 @@ export function UploadDocumentModal({
 
         {/* Discoverable when locked toggle */}
         {visibility === "private" ? (
-          <div className="border-2 border-black bg-[#FFF3CC] p-3 shadow-[3px_3px_0px_0px_#000]">
+          <div className="rounded-[18px] bg-[#E85D3F]/[0.08] p-3.5 ring-1 ring-[#E85D3F]/20">
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5">
                   {discoverable ? (
-                    <Eye className="h-3.5 w-3.5 text-black" />
+                    <Eye className="h-3.5 w-3.5 text-[#E85D3F]" />
                   ) : (
-                    <EyeOff className="h-3.5 w-3.5 text-neutral-600" />
+                    <EyeOff className="h-3.5 w-3.5 text-[#71717A]" />
                   )}
                   <label
                     htmlFor="discoverable-switch"
-                    className="text-xs font-black uppercase text-black"
+                    className="text-xs font-semibold text-[#141415]"
                   >
                     Discoverable when locked
                   </label>
                   <Tooltip content="When enabled, teammates whose query matches this file only see its title and your owner name so they can click Request Access. File text and snippets are NEVER shown or sent to the AI." />
                 </div>
-                <p className="text-[11px] font-medium leading-relaxed text-neutral-800">
+                <p className="text-[11px] leading-relaxed text-[#52525B]">
                   {discoverable
                     ? "Teammates see only the document title and owner name in locked Q&A cards so they can request access — never file content."
                     : "Completely hidden. Unauthorized teammates will never know this document exists."}
@@ -337,7 +355,7 @@ export function UploadDocumentModal({
         ) : null}
 
         {error ? (
-          <div className="border-2 border-black bg-[#FF6B6B] px-3 py-2 text-xs font-bold text-black">
+          <div className="rounded-2xl bg-rose-500/12 px-3.5 py-2.5 text-xs font-medium text-rose-800">
             {error}
           </div>
         ) : null}

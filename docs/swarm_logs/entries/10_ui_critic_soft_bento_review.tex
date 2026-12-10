@@ -1,0 +1,86 @@
+\section{[10] Soft-Glass Bento UI Audit \& Quality Critique --- Worker: \texttt{ui-critic}}
+\label{sec:10_ui_critic_soft_bento_review}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Worker Role:} \texttt{ui-critic}
+    \item \textbf{Phase / Milestone:} Post-Phase 6 --- Soft-Glass Bento Reference UI Audit
+    \item \textbf{Timestamp / Status:} 2026-12-10 23:10 UTC --- \textbf{COMPLETED (VERDICT: PASS)}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+Following the user's request to match the uploaded Soft-Glass / Neumorphic Bento reference screenshot (\texttt{media\_1796943697666\_634e39cd.png}), I audited the redesigned \texttt{apps/web/} frontend across TypeScript, ESLint, unit tests, Next.js production build, and 18 live Chromium headless viewport and DOM checks at Desktop (\texttt{1440x900}) and Mobile (\texttt{390x844}). Side-by-side visual inspection confirms faithful reproduction of the matte stone-silver outer canvas, floating dark charcoal sidebar with white active icon circles and bottom coral-glow card, floating light frosted main panel, coral \texttt{AI Chatbot} panel with citation/locked-doc mini-cards, 5 circular quick-action tiles, corpus progress card, and 3-card \texttt{Summary} row, with zero horizontal overflow and unobstructed \texttt{z-[60]} modals and drawers.
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{5.5cm} p{3.5cm} p{6.0cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Symbols / Tables} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+apps/web/src/app/globals.css & Soft-glass CSS variables & Sets matte stone-silver background gradient, soft charcoal/fog surfaces, and coral \texttt{\#E85D3F} accent tokens. \\
+apps/web/src/components/workspace-shell.tsx & \texttt{WorkspaceShell} & Floating \texttt{236px} dark charcoal sidebar (\texttt{rounded-[28px]}), white active icon circles, bottom promo card, and floating \texttt{rounded-[28px]} light main panel. \\
+apps/web/src/components/qa-workspace.tsx & \texttt{QAWorkspace}, \texttt{MiniScoreRing} & Bento dashboard: headline, Corpus Progress Card, 5 quick-action pill tiles, frosted \texttt{AI Chatbot} panel with mini-cards, and 3-card \texttt{Summary} row. \\
+apps/web/src/components/markdown-answer.tsx & \texttt{MarkdownAnswer} & Crisp answer prose inside white chat bubbles with coral \texttt{[1]} citation chips and soft coral-tinted blockquotes. \\
+apps/web/src/components/toast-viewport.tsx & \texttt{ToastViewport} & Soft frosted \texttt{top-6 right-6 z-40} toasts positioned clear of the composer and beneath \texttt{z-[60]} overlays. \\
+apps/web/src/components/ui/dialog.tsx & \texttt{Dialog} & \texttt{z-[60]} rounded modal shell with \texttt{shrink-0} pinned \texttt{footer} slot visible on \texttt{390x844} mobile. \\
+apps/web/src/components/citation-drawer.tsx & \texttt{CitationDrawer} & \texttt{z-[60]} slide-over source inspector with coral active selection ring and unobstructed close button. \\
+apps/web/src/components/upload-document-modal.tsx & \texttt{UploadDocumentModal} & Soft-glass dropzone, Public/Private radio cards, Discoverable toggle, and pinned mobile footer CTAs. \\
+apps/web/src/app/documents/page.tsx & \texttt{DocumentsPage} & Soft-rounded Document Library matching the bento palette with \texttt{All}/\texttt{Public}/\texttt{Private} pill tabs. \\
+apps/web/src/app/requests/page.tsx & \texttt{RequestsInboxPage} & Soft-rounded Owner Approvals Inbox with segmented \texttt{Inbox}/\texttt{Sent} tabs and TTL duration selector. \\
+apps/web/src/app/login/page.tsx & \texttt{LoginPage} & Centered soft-glass card on stone-silver canvas with one-click demo account quick-fill buttons. \\
+\bottomrule
+\end{longtable}
+
+\subsection{How It Works Step-by-Step}
+\begin{enumerate}[leftmargin=*]
+    \item Inspected the uploaded reference image \texttt{media\_1796943697666\_634e39cd.png} and the updated \texttt{apps/web/src/} components.
+    \item Verified \texttt{tsc --noEmit}, \texttt{npm run lint}, \texttt{node --test tests/sse-and-utils.test.mjs}, and \texttt{npm run build} in \texttt{apps/web/}.
+    \item Ran an isolated \texttt{next start -p 3099} preview and captured 17 Chromium headless screenshots + DOM bounding-box metrics across \texttt{/login}, \texttt{/register}, \texttt{/}, \texttt{/documents}, \texttt{/requests}, \texttt{CitationDrawer}, and \texttt{UploadDocumentModal} at \texttt{1440x900} and \texttt{390x844}, comparing \texttt{/} side-by-side against \texttt{media\_1796943697666\_634e39cd.png}.
+\end{enumerate}
+
+\subsection{Verification \& Commands Run}
+\begin{lstlisting}
+# Build, TypeScript, ESLint, and SSE utility tests in apps/web/:
+cd /home/lucky/Downloads/team-Rag/apps/web && npx tsc --noEmit && npm run lint && node --test tests/sse-and-utils.test.mjs && npm run build
+# Observed result:
+# - tsc --noEmit: exit 0
+# - npm run lint: No ESLint warnings or errors
+# - node --test tests/sse-and-utils.test.mjs: 3/3 passed (0 failed)
+# - npm run build: Compiled successfully; 9/9 static pages generated
+
+# Isolated Next.js preview (PORT=3099) + Chromium headless CDP audit:
+# DOM & Viewport Checks (all 17 views + toastOverlap check):
+# - [login-desktop]              vw=1440, sw=1440, hasHOverflow=false, overflowCount=0
+# - [login-mobile]               vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+# - [register-desktop]           vw=1440, sw=1440, hasHOverflow=false, overflowCount=0
+# - [qa-empty-mobile]            vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+# - [qa-empty-desktop]           vw=1440, sw=1440, hasHOverflow=false, overflowCount=0
+# - [qa-answer-desktop]          vw=1440, sw=1440, hasHOverflow=false, overflowCount=0
+# - [toastOverlap-desktop]       toast={top:24,bottom:114}, form={top:505,bottom:553},
+#                                ask={top:511,bottom:547}
+# - [qa-toast-pending-desktop]   vw=1440, sw=1440, hasHOverflow=false, overflowCount=0
+# - [qa-citation-drawer-desktop] vw=1440, sw=1440, hasHOverflow=false, overflowCount=0
+# - [upload-modal-desktop]       vw=1440, sw=1440, hasHOverflow=false, overflowCount=0
+# - [qa-answer-mobile]           vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+# - [mobile-sidebar-open]        vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+# - [upload-modal-mobile]        vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+# - [documents-desktop]          vw=1440, sw=1440, hasHOverflow=false, overflowCount=0
+# - [documents-mobile]           vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+# - [requests-inbox-desktop]     vw=1440, sw=1440, hasHOverflow=false, overflowCount=0
+# - [requests-inbox-mobile]      vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+# - [requests-sent-mobile]       vw=390,  sw=390,  hasHOverflow=false, overflowCount=0
+
+# Inspected Soft-Glass Bento screenshots (in critic artifact brain dir):
+# - .../screenshots_bento_v1/qa-empty-desktop.png
+# - .../screenshots_bento_v1/qa-answer-desktop.png
+# - .../screenshots_bento_v1/qa-toast-pending-desktop.png
+# - .../screenshots_bento_v1/qa-citation-drawer-desktop.png
+# - .../screenshots_bento_v1/upload-modal-mobile.png
+# - .../screenshots_bento_v1/documents-desktop.png
+# - .../screenshots_bento_v1/requests-inbox-desktop.png
+\end{lstlisting}
+
+\subsection{Next Dependencies / Notes for Other Workers}
+\begin{itemize}[leftmargin=*]
+    \item \texttt{ui-ux-designer} is cleared to write \texttt{docs/swarm\_logs/entries/09\_ui\_ux\_designer\_soft\_bento.tex} and report to \texttt{@coordinator}.
+    \item Temporary port \texttt{3099} server and headless Chromium instances exited cleanly; port \texttt{3000} was not modified.
+\end{itemize}

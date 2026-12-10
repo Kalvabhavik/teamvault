@@ -10,19 +10,19 @@ import {
   ChevronDown,
   FileText,
   Inbox,
+  LayoutDashboard,
   LogOut,
   Menu,
-  MessageSquareText,
   Plus,
   ShieldCheck,
   Upload,
   UserPlus,
   Users,
   X,
+  Zap,
 } from "lucide-react";
 import { useWorkspace } from "@/contexts/workspace-context";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { AddMemberModal, CreateTeamModal } from "@/components/team-modals";
 import { UploadDocumentModal } from "@/components/upload-document-modal";
 import { cn } from "@/lib/utils";
@@ -96,10 +96,10 @@ export function WorkspaceShell({
 
   if (isHydrating || !user) {
     return (
-      <div className="bg-brutal-grid flex min-h-screen items-center justify-center px-4">
-        <div className="flex items-center gap-3 border-2 border-black bg-white px-5 py-3.5 shadow-[4px_4px_0px_0px_#000]">
-          <div className="h-4 w-4 animate-spin border-2 border-black border-t-transparent" />
-          <span className="font-mono text-xs font-bold uppercase tracking-wider text-black">
+      <div className="bg-stone-canvas flex min-h-screen items-center justify-center px-4">
+        <div className="flex items-center gap-3 rounded-full border border-white/70 bg-white/95 px-5 py-3 shadow-[0_16px_40px_-10px_rgba(0,0,0,0.2)]">
+          <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#E85D3F] border-t-transparent" />
+          <span className="text-sm font-medium text-[#141415]">
             Loading Team-RAG workspace...
           </span>
         </div>
@@ -110,8 +110,8 @@ export function WorkspaceShell({
   const navItems = [
     {
       href: "/",
-      label: "Q&A Chat",
-      icon: MessageSquareText,
+      label: "Dashboard",
+      icon: LayoutDashboard,
       active: pathname === "/" || pathname === "/chat",
     },
     {
@@ -122,18 +122,12 @@ export function WorkspaceShell({
     },
     {
       href: "/requests",
-      label: "Approvals Inbox",
+      label: "Approvals",
       icon: Inbox,
       active: pathname.startsWith("/requests"),
       badge: pendingInboxCount,
     },
   ];
-
-  const pageTitle = pathname.startsWith("/documents")
-    ? "Document Library"
-    : pathname.startsWith("/requests")
-      ? "Approvals Inbox"
-      : "Q&A Workspace";
 
   const triggerUpload = () => {
     setSidebarOpen(false);
@@ -145,392 +139,368 @@ export function WorkspaceShell({
   };
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-[#FFFDF7]">
-      {/* Brand Mark (single-line) */}
-      <div className="flex h-14 shrink-0 items-center justify-between border-b-2 border-black bg-white px-4">
-        <Link
-          href="/"
-          className="flex min-w-0 items-center gap-2 whitespace-nowrap"
-        >
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-black bg-[#FFE500] text-black shadow-[2px_2px_0px_0px_#000]">
-            <ShieldCheck className="h-4 w-4" />
-          </div>
-          <span className="text-sm font-black uppercase tracking-tight text-black">
-            Team-RAG
-          </span>
-          <span className="border-2 border-black bg-[#70E1FF] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-black">
-            CRAG
-          </span>
-        </Link>
-        <button
-          type="button"
-          onClick={() => setSidebarOpen(false)}
-          className="border-2 border-black bg-white p-1 text-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#FF6B6B] lg:hidden"
-          aria-label="Close navigation menu"
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
-
-      {/* Team Switcher + Actions */}
-      <div className="relative border-b-2 border-black p-3" ref={menuRef}>
-        <div className="mb-2 flex items-center justify-between">
-          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-600">
-            Workspace Team
-          </span>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setCreateTeamOpen(true)}
-              className="inline-flex items-center gap-0.5 border border-black bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-black transition-colors hover:bg-[#FFE500]"
-              title="Create new team"
-            >
-              <Plus className="h-3 w-3" />
-              New
-            </button>
-            {activeTeam && activeTeam.role === "admin" ? (
-              <button
-                type="button"
-                onClick={() => setAddMemberOpen(true)}
-                className="inline-flex items-center gap-0.5 border border-black bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-black transition-colors hover:bg-[#70E1FF]"
-                title={`Invite member to ${activeTeam.name}`}
-              >
-                <UserPlus className="h-3 w-3" />
-                Invite
-              </button>
-            ) : null}
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setTeamMenuOpen((v) => !v)}
-          className="flex w-full items-center justify-between gap-2 border-2 border-black bg-white px-3 py-2 text-left text-xs shadow-[3px_3px_0px_0px_#000] transition-all hover:bg-[#FFF9D6]"
-          aria-expanded={teamMenuOpen}
-          aria-label="Switch active team"
-        >
-          <div className="flex min-w-0 items-center gap-2">
-            <Building2 className="h-4 w-4 shrink-0 text-black" />
-            <span className="truncate font-bold text-black">
-              {activeTeam ? activeTeam.name : "Select Team"}
-            </span>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            {activeTeam ? (
-              <Badge
-                variant={activeTeam.role === "admin" ? "default" : "secondary"}
-                className="px-1.5 py-0 text-[9px]"
-              >
-                {activeTeam.role}
-              </Badge>
-            ) : null}
-            <ChevronDown className="h-3.5 w-3.5 text-black" />
-          </div>
-        </button>
-
-        {teamMenuOpen ? (
-          <div className="absolute left-3 right-3 z-40 mt-2 border-2 border-black bg-white p-1.5 shadow-[5px_5px_0px_0px_#000]">
-            <div className="px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-              Your Teams ({teams.length})
-            </div>
-            <div className="max-h-52 overflow-y-auto">
-              {teams.length === 0 ? (
-                <div className="px-2 py-3 text-xs font-medium text-neutral-600">
-                  No teams yet. Create one below.
-                </div>
-              ) : (
-                teams.map((team) => {
-                  const selected = activeTeam?.id === team.id;
-                  return (
-                    <button
-                      key={team.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveTeamId(team.id);
-                        setTeamMenuOpen(false);
-                      }}
-                      className={cn(
-                        "flex w-full items-center justify-between border-2 px-2.5 py-2 text-left text-xs transition-colors",
-                        selected
-                          ? "border-black bg-[#70E1FF] font-bold text-black"
-                          : "border-transparent text-black hover:border-black hover:bg-[#FFF9D6]",
-                      )}
-                    >
-                      <div className="min-w-0 pr-2">
-                        <div className="truncate font-bold">{team.name}</div>
-                        <div className="truncate font-mono text-[10px] text-neutral-700">
-                          @{team.slug}
-                        </div>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        <Badge
-                          variant={
-                            team.role === "admin" ? "default" : "outline"
-                          }
-                          className="px-1.5 py-0 text-[9px]"
-                        >
-                          {team.role}
-                        </Badge>
-                        {selected ? <Check className="h-3.5 w-3.5" /> : null}
-                      </div>
-                    </button>
-                  );
-                })
-              )}
-            </div>
-            <div className="my-1.5 border-t-2 border-black" />
-            <button
-              type="button"
-              onClick={() => {
-                setTeamMenuOpen(false);
-                setCreateTeamOpen(true);
-              }}
-              className="flex w-full items-center gap-2 px-2.5 py-2 text-xs font-bold text-black hover:bg-[#FFE500]"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Create New Team
-            </button>
-            {activeTeam && activeTeam.role === "admin" ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setTeamMenuOpen(false);
-                  setAddMemberOpen(true);
-                }}
-                className="flex w-full items-center gap-2 px-2.5 py-2 text-xs font-bold text-black hover:bg-[#70E1FF]"
-              >
-                <UserPlus className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">
-                  Add Member to {activeTeam.name}
-                </span>
-              </button>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
-
-      {/* Prominent Upload CTA */}
-      <div className="px-3 pt-3.5">
-        <Button
-          onClick={triggerUpload}
-          disabled={!activeTeam}
-          className="h-10 w-full justify-center gap-2 text-xs"
-        >
-          <Plus className="h-4 w-4" />
-          Upload Document
-        </Button>
-      </div>
-
-      {/* Primary Navigation */}
-      <nav
-        aria-label="Primary navigation"
-        className="flex-1 space-y-1.5 overflow-y-auto px-3 py-4"
-      >
-        <div className="mb-1.5 px-1 font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-          Navigation
-        </div>
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          return (
+    <div className="flex h-full flex-col justify-between gap-4">
+      <div className="space-y-5">
+        {/* Compact Brand + Team Switcher */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between px-1">
             <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "flex items-center justify-between whitespace-nowrap border-2 px-3 py-2.5 text-xs font-bold uppercase tracking-wide transition-all",
-                item.active
-                  ? "border-black bg-[#70E1FF] text-black shadow-[3px_3px_0px_0px_#000]"
-                  : "border-transparent text-neutral-800 hover:border-black hover:bg-white hover:shadow-[2px_2px_0px_0px_#000]",
-              )}
+              href="/"
+              className="flex min-w-0 items-center gap-2 whitespace-nowrap"
             >
-              <span className="flex items-center gap-2.5">
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#F26B48] to-[#D94E2E] text-white shadow-[0_6px_14px_-3px_rgba(232,93,63,0.6)]">
+                <ShieldCheck className="h-3.5 w-3.5" />
               </span>
-              {item.badge && item.badge > 0 ? (
-                <span className="inline-flex h-5 min-w-[20px] items-center justify-center border-2 border-black bg-[#FF6B6B] px-1.5 font-mono text-[10px] font-bold text-black">
-                  {item.badge > 99 ? "99+" : item.badge}
-                </span>
-              ) : null}
+              <span className="text-sm font-semibold tracking-tight text-white">
+                Team-RAG
+              </span>
             </Link>
-          );
-        })}
-      </nav>
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(false)}
+              className="rounded-full bg-white/10 p-1.5 text-white/80 hover:bg-white/20 lg:hidden"
+              aria-label="Close navigation menu"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
 
-      {/* Bottom Live Status & User Profile */}
-      <div className="shrink-0 space-y-2.5 border-t-2 border-black bg-white p-3">
-        <div
-          className="flex items-center justify-between border-2 border-black bg-[#FFFDF7] px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase text-black"
-          title={
-            sseConnected
-              ? "Connected to real-time SSE notifications"
-              : "Reconnecting to live notification stream"
-          }
-        >
-          <span className="flex items-center gap-2">
-            <span
-              className={cn(
-                "h-2.5 w-2.5 border border-black",
-                sseConnected ? "bg-[#7DF9AA]" : "bg-[#FFBE3B]",
-              )}
-            />
-            {sseConnected ? "Live SSE" : "Syncing SSE"}
-          </span>
-          <span className="bg-black px-1.5 py-0.5 text-[9px] text-[#FFE500]">
-            PEP ON
-          </span>
+          {/* Translucent Team Switcher Pill */}
+          <div className="relative" ref={menuRef}>
+            <button
+              type="button"
+              onClick={() => setTeamMenuOpen((v) => !v)}
+              className="flex w-full items-center justify-between gap-2 rounded-[16px] border border-white/15 bg-white/10 px-3 py-2 text-left text-xs text-white transition-colors hover:bg-white/15"
+              aria-expanded={teamMenuOpen}
+              aria-label="Switch active team"
+            >
+              <div className="flex min-w-0 items-center gap-2">
+                <Building2 className="h-3.5 w-3.5 shrink-0 text-[#F26B48]" />
+                <span className="truncate font-medium text-white">
+                  {activeTeam ? activeTeam.name : "Select Team"}
+                </span>
+              </div>
+              <ChevronDown className="h-3.5 w-3.5 shrink-0 text-white/60" />
+            </button>
+
+            {teamMenuOpen ? (
+              <div className="absolute left-0 right-0 z-50 mt-2 rounded-[20px] border border-white/15 bg-[#262628] p-1.5 text-white shadow-2xl">
+                <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/45">
+                  Teams ({teams.length})
+                </div>
+                <div className="max-h-48 overflow-y-auto">
+                  {teams.length === 0 ? (
+                    <div className="px-2.5 py-2 text-xs text-white/60">
+                      No teams yet.
+                    </div>
+                  ) : (
+                    teams.map((team) => {
+                      const selected = activeTeam?.id === team.id;
+                      return (
+                        <button
+                          key={team.id}
+                          type="button"
+                          onClick={() => {
+                            setActiveTeamId(team.id);
+                            setTeamMenuOpen(false);
+                          }}
+                          className={cn(
+                            "flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs transition-colors",
+                            selected
+                              ? "bg-white/15 font-semibold text-white"
+                              : "text-white/75 hover:bg-white/10 hover:text-white",
+                          )}
+                        >
+                          <div className="min-w-0 pr-2">
+                            <div className="truncate">{team.name}</div>
+                            <div className="truncate text-[10px] text-white/45">
+                              @{team.slug} · {team.role}
+                            </div>
+                          </div>
+                          {selected ? (
+                            <Check className="h-3.5 w-3.5 shrink-0 text-[#F26B48]" />
+                          ) : null}
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+                <div className="my-1 border-t border-white/10" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTeamMenuOpen(false);
+                    setCreateTeamOpen(true);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-[#F26B48] hover:bg-white/10"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Create New Team
+                </button>
+                {activeTeam && activeTeam.role === "admin" ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTeamMenuOpen(false);
+                      setAddMemberOpen(true);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-white/85 hover:bg-white/10"
+                  >
+                    <UserPlus className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">
+                      Add Member to {activeTeam.name}
+                    </span>
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2 border-2 border-black bg-[#FFFDF7] p-2 shadow-[2px_2px_0px_0px_#000]">
+        {/* Circular-Icon Navigation matching reference */}
+        <nav aria-label="Primary navigation" className="space-y-2.5 pt-1">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "group flex items-center justify-between gap-3 rounded-full py-1 pr-2 transition-colors",
+                  item.active
+                    ? "text-white"
+                    : "text-[#A1A1A6] hover:text-white",
+                )}
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  <span
+                    className={cn(
+                      "flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all",
+                      item.active
+                        ? "bg-white text-[#E85D3F] shadow-[0_6px_16px_-2px_rgba(0,0,0,0.35)]"
+                        : "bg-white/10 text-white/80 group-hover:bg-white/15 group-hover:text-white",
+                    )}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span
+                    className={cn(
+                      "truncate text-[13px]",
+                      item.active ? "font-semibold" : "font-medium",
+                    )}
+                  >
+                    {item.label}
+                  </span>
+                </span>
+                {item.badge && item.badge > 0 ? (
+                  <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#E85D3F] px-1.5 text-[10px] font-bold text-white shadow-sm">
+                    {item.badge > 99 ? "99+" : item.badge}
+                  </span>
+                ) : null}
+              </Link>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => setCreateTeamOpen(true)}
+            className="group flex w-full items-center gap-3 rounded-full py-1 pr-2 text-left text-[#A1A1A6] transition-colors hover:text-white"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors group-hover:bg-white/15 group-hover:text-white">
+              <Plus className="h-4 w-4" />
+            </span>
+            <span className="truncate text-[13px] font-medium">New Team</span>
+          </button>
+
+          {activeTeam && activeTeam.role === "admin" ? (
+            <button
+              type="button"
+              onClick={() => setAddMemberOpen(true)}
+              className="group flex w-full items-center gap-3 rounded-full py-1 pr-2 text-left text-[#A1A1A6] transition-colors hover:text-white"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors group-hover:bg-white/15 group-hover:text-white">
+                <UserPlus className="h-4 w-4" />
+              </span>
+              <span className="truncate text-[13px] font-medium">
+                Invite Member
+              </span>
+            </button>
+          ) : null}
+        </nav>
+      </div>
+
+      {/* Bottom Dark Promo Card + Compact Profile */}
+      <div className="space-y-3">
+        <div className="relative overflow-hidden rounded-[22px] border border-white/10 bg-[#242426]/95 p-4">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-8 -right-8 h-32 w-32 rounded-full"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(232,93,63,0.38) 0%, rgba(232,93,63,0) 70%)",
+            }}
+          />
+          <Zap
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-2 right-3 h-10 w-10 text-[#E85D3F]/30"
+          />
+          <div className="relative z-10">
+            <h3 className="text-sm font-semibold text-white">
+              Share team docs?
+            </h3>
+            <p className="mt-1 text-[11px] leading-relaxed text-[#A1A1A6]">
+              Upload files with Public or Private OpenFGA visibility controls.
+            </p>
+            <button
+              type="button"
+              onClick={triggerUpload}
+              disabled={!activeTeam}
+              className="mt-3.5 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#18181B] shadow-md transition-all hover:bg-neutral-100 active:scale-[0.98] disabled:opacity-50"
+            >
+              Upload Document
+            </button>
+          </div>
+        </div>
+
+        {/* User Profile + Sign Out */}
+        <div className="flex items-center justify-between gap-2 px-1 pt-0.5">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-black bg-[#FFE500] font-mono text-xs font-black text-black">
+            <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-semibold text-white">
               {getInitials(user.display_name)}
+              <span
+                title={
+                  sseConnected
+                    ? "Connected to real-time SSE notifications"
+                    : "Reconnecting SSE"
+                }
+                className={cn(
+                  "absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#29292B]",
+                  sseConnected ? "bg-emerald-400" : "bg-amber-400",
+                )}
+              />
             </div>
             <div className="min-w-0">
-              <div className="truncate text-xs font-bold text-black">
+              <div className="truncate text-xs font-medium text-white">
                 {user.display_name}
               </div>
-              <div className="truncate font-mono text-[10px] text-neutral-600">
+              <div className="truncate text-[10px] text-[#A1A1A6]">
                 {user.email}
               </div>
             </div>
           </div>
-          <Button
-            variant="outline"
-            size="icon"
+          <button
+            type="button"
             onClick={() => {
               logout();
               router.push("/login");
             }}
             title="Sign out"
             aria-label="Sign out"
-            className="h-8 w-8 shrink-0 shadow-[2px_2px_0px_0px_#000] hover:bg-[#FF6B6B]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-[#E85D3F] hover:text-white"
           >
             <LogOut className="h-3.5 w-3.5" />
-          </Button>
+          </button>
         </div>
       </div>
     </div>
   );
 
   return (
-    <div className="bg-brutal-grid flex min-h-screen">
-      {/* Desktop Fixed Sidebar (260px) */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-[260px] lg:border-r-2 lg:border-black lg:bg-[#FFFDF7]">
-        {sidebarContent}
-      </aside>
+    <div className="bg-stone-canvas flex min-h-screen items-stretch justify-center p-3 sm:p-5 lg:p-6">
+      <div className="mx-auto flex w-full max-w-[1340px] items-stretch gap-4 lg:gap-5">
+        {/* Desktop Floating Dark Charcoal Sidebar */}
+        <aside className="hidden lg:flex lg:w-[236px] lg:shrink-0 lg:flex-col lg:rounded-[28px] lg:border lg:border-white/15 lg:bg-gradient-to-b lg:from-[#4C4C4E] lg:via-[#3A3A3C] lg:to-[#29292B] lg:p-4 lg:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.35)]">
+          {sidebarContent}
+        </aside>
 
-      {/* Mobile Slide-Over Sidebar */}
-      {sidebarOpen ? (
-        <div className="fixed inset-0 z-[60] flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-black/55"
-            onClick={() => setSidebarOpen(false)}
-          />
-          <aside className="relative z-10 h-full w-[260px] max-w-[85vw] border-r-2 border-black bg-[#FFFDF7] shadow-[6px_0px_0px_0px_#000]">
-            {sidebarContent}
-          </aside>
-        </div>
-      ) : null}
-
-      {/* Main Content Column */}
-      <div className="flex min-w-0 flex-1 flex-col lg:pl-[260px]">
-        {/* Slim Contextual Top Bar */}
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-3 border-b-2 border-black bg-[#FFFDF7] px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setSidebarOpen(true)}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center border-2 border-black bg-white text-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#FFE500] lg:hidden"
-              aria-label="Open navigation menu"
-            >
-              <Menu className="h-4 w-4" />
-            </button>
-
-            <h2 className="truncate text-sm font-black uppercase tracking-tight text-black">
-              {pageTitle}
-            </h2>
-
-            {activeTeam ? (
-              <span className="hidden items-center gap-1.5 border-2 border-black bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-black sm:inline-flex">
-                <Building2 className="h-3 w-3 shrink-0" />
-                <span className="max-w-[180px] truncate">{activeTeam.name}</span>
-              </span>
-            ) : null}
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2">
-            {headerAction ? (
-              <div className="flex items-center gap-2">{headerAction}</div>
-            ) : (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={triggerUpload}
-                disabled={!activeTeam}
-                className="lg:hidden"
-              >
-                <Upload className="h-3.5 w-3.5" />
-                <span>Upload</span>
-              </Button>
-            )}
-
+        {/* Mobile Slide-Over Sidebar */}
+        {sidebarOpen ? (
+          <div className="fixed inset-0 z-[60] flex p-3 lg:hidden">
             <div
-              className={cn(
-                "hidden items-center gap-1.5 border-2 border-black px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-black sm:inline-flex",
-                sseConnected ? "bg-[#7DF9AA]" : "bg-[#FFBE3B]",
-              )}
-              title={
-                sseConnected
-                  ? "Connected to real-time SSE notifications"
-                  : "Reconnecting to live notification stream"
-              }
-            >
-              <span className="h-2 w-2 border border-black bg-black" />
-              <span>{sseConnected ? "Live" : "Syncing"}</span>
-            </div>
+              className="fixed inset-0 bg-black/45 backdrop-blur-sm"
+              onClick={() => setSidebarOpen(false)}
+            />
+            <aside className="relative z-10 flex h-full w-[256px] max-w-[85vw] flex-col rounded-[28px] border border-white/15 bg-gradient-to-b from-[#4C4C4E] via-[#3A3A3C] to-[#29292B] p-4 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.5)]">
+              {sidebarContent}
+            </aside>
+          </div>
+        ) : null}
 
-            <Link
-              href="/requests"
-              className="relative inline-flex h-9 w-9 items-center justify-center border-2 border-black bg-white text-black shadow-[2px_2px_0px_0px_#000] transition-all hover:bg-[#FFE500]"
-              aria-label={`Approvals Inbox (${pendingInboxCount} pending)`}
-              title="Approvals Inbox"
-            >
-              <Bell className="h-4 w-4" />
-              {pendingInboxCount > 0 ? (
-                <span className="absolute -right-1.5 -top-1.5 inline-flex h-4 min-w-[18px] items-center justify-center border-2 border-black bg-[#FF6B6B] px-1 font-mono text-[9px] font-bold text-black">
-                  {pendingInboxCount > 99 ? "99+" : pendingInboxCount}
+        {/* Right Floating Light Frosted Main Panel */}
+        <div className="flex min-w-0 flex-1 flex-col rounded-[28px] border border-white/80 bg-[#F3F3F4]/95 p-4 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.2)] sm:p-6 lg:p-7">
+          {/* Mobile / Tablet Contextual Top Strip */}
+          <div className="mb-4 flex items-center justify-between gap-2 lg:hidden">
+            <div className="flex min-w-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(true)}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#141415] shadow-sm"
+                aria-label="Open navigation menu"
+              >
+                <Menu className="h-4 w-4" />
+              </button>
+              {activeTeam ? (
+                <span className="truncate rounded-full bg-white/85 px-3 py-1 text-xs font-semibold text-[#141415] shadow-sm">
+                  {activeTeam.name}
                 </span>
               ) : null}
-            </Link>
-          </div>
-        </header>
-
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
-          {teams.length === 0 ? (
-            <div className="mx-auto mt-10 max-w-lg border-2 border-black bg-white p-8 text-center shadow-[6px_6px_0px_0px_#000]">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center border-2 border-black bg-[#FFE500] text-black shadow-[3px_3px_0px_0px_#000]">
-                <Users className="h-6 w-6" />
-              </div>
-              <h2 className="mt-5 text-lg font-black uppercase tracking-tight text-black">
-                Create your first team workspace
-              </h2>
-              <p className="mt-2 text-sm text-neutral-700">
-                Documents and Q&amp;A permissions are scoped per team. Create a
-                team to upload files, invite members, and ask grounded
-                questions.
-              </p>
-              <Button
-                className="mt-6"
-                onClick={() => setCreateTeamOpen(true)}
-              >
-                <Plus className="h-4 w-4" />
-                Create Team
-              </Button>
             </div>
-          ) : (
-            children
-          )}
-        </main>
+
+            <div className="flex shrink-0 items-center gap-2">
+              {headerAction ?? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={triggerUpload}
+                  disabled={!activeTeam}
+                >
+                  <Upload className="h-3.5 w-3.5" />
+                  <span>Upload</span>
+                </Button>
+              )}
+              <Link
+                href="/requests"
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#141415] shadow-sm"
+                aria-label={`Approvals Inbox (${pendingInboxCount} pending)`}
+              >
+                <Bell className="h-4 w-4" />
+                {pendingInboxCount > 0 ? (
+                  <span className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#E85D3F] px-1 text-[9px] font-bold text-white">
+                    {pendingInboxCount > 99 ? "99+" : pendingInboxCount}
+                  </span>
+                ) : null}
+              </Link>
+            </div>
+          </div>
+
+          {/* Main Content */}
+          <main className="flex flex-1 flex-col">
+            {teams.length === 0 ? (
+              <div className="mx-auto my-auto max-w-md rounded-[24px] bg-white p-8 text-center shadow-[0_12px_32px_-8px_rgba(0,0,0,0.08)]">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#F26B48] to-[#D94E2E] text-white shadow-[0_8px_18px_-4px_rgba(232,93,63,0.5)]">
+                  <Users className="h-6 w-6" />
+                </div>
+                <h2 className="mt-4 text-lg font-semibold text-[#141415]">
+                  Create your first team workspace
+                </h2>
+                <p className="mt-1.5 text-sm text-[#71717A]">
+                  Documents and Q&amp;A permissions are scoped per team. Create
+                  a team to upload files, invite members, and ask grounded
+                  questions.
+                </p>
+                <Button
+                  className="mt-5"
+                  onClick={() => setCreateTeamOpen(true)}
+                >
+                  <Plus className="h-4 w-4" />
+                  Create Team
+                </Button>
+              </div>
+            ) : (
+              children
+            )}
+          </main>
+        </div>
       </div>
 
       <CreateTeamModal

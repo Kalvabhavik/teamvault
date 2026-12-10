@@ -3,22 +3,22 @@
 @tailwind utilities;
 
 :root {
-  --background: #fffdf7;
-  --foreground: #0a0a0a;
+  --background: #b4b6b9;
+  --foreground: #141415;
   --card: #ffffff;
-  --card-foreground: #0a0a0a;
-  --muted: #f4f1ea;
-  --muted-foreground: #525252;
-  --border: #0a0a0a;
-  --primary: #ffe500;
-  --primary-foreground: #0a0a0a;
-  --secondary: #70e1ff;
-  --secondary-foreground: #0a0a0a;
-  --destructive: #ff6b6b;
-  --destructive-foreground: #0a0a0a;
-  --accent: #7df9aa;
-  --accent-foreground: #0a0a0a;
-  --radius: 0px;
+  --card-foreground: #141415;
+  --muted: #e7e7e9;
+  --muted-foreground: #71717a;
+  --border: rgba(20, 20, 21, 0.08);
+  --primary: #e85d3f;
+  --primary-foreground: #ffffff;
+  --secondary: #e9e9eb;
+  --secondary-foreground: #18181b;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --accent: #f3f3f4;
+  --accent-foreground: #141415;
+  --radius: 1.25rem;
 }
 
 * {
@@ -29,35 +29,31 @@
 html,
 body {
   min-height: 100%;
-  background-color: var(--background);
+  background: linear-gradient(135deg, #c9cbcd 0%, #b4b6b9 52%, #989a9d 100%);
   color: var(--foreground);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-.bg-brutal-grid {
-  background-color: #fffdf7;
-  background-image:
-    linear-gradient(to right, rgba(10, 10, 10, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(10, 10, 10, 0.055) 1px, transparent 1px);
-  background-size: 24px 24px;
+.bg-stone-canvas {
+  background: linear-gradient(135deg, #c9cbcd 0%, #b4b6b9 52%, #989a9d 100%);
 }
 
-/* Crisp brutalist scrollbars */
+/* Soft subtle scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f4f1ea;
-  border-left: 1px solid #0a0a0a;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #0a0a0a;
+  background: rgba(20, 20, 21, 0.18);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #333333;
+  background: rgba(20, 20, 21, 0.32);
 }

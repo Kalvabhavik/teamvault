@@ -168,12 +168,12 @@ export default function RequestsInboxPage() {
       <div className="space-y-5">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h1 className="text-2xl font-black uppercase tracking-tight text-black">
+            <h1 className="text-2xl font-semibold tracking-tight text-[#141415]">
               Owner Approvals Inbox
             </h1>
-            <p className="mt-0.5 text-xs font-medium text-neutral-700">
+            <p className="mt-0.5 text-xs text-[#71717A]">
               Review incoming private-document requests (writes OpenFGA{" "}
-              <code className="border border-black bg-[#FFE500]/60 px-1 py-0.5 font-mono text-[11px] font-bold text-black">
+              <code className="rounded-md bg-[#E7E7E9] px-1.5 py-0.5 font-mono text-[11px] text-[#141415]">
                 approved_viewer
               </code>{" "}
               grants) and track your sent requests.
@@ -193,11 +193,11 @@ export default function RequestsInboxPage() {
         </div>
 
         {/* Segmented Inbox / Sent Tabs & Status Filter */}
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-3 rounded-[22px] bg-[#E7E7E9] p-3.5 sm:flex-row sm:items-center">
           <div
             role="tablist"
             aria-label="Request view tabs"
-            className="inline-flex border-2 border-black bg-[#F4F1EA] p-1 shadow-[3px_3px_0px_0px_#000]"
+            className="inline-flex rounded-full bg-[#D8D8DC] p-1"
           >
             <button
               type="button"
@@ -205,16 +205,16 @@ export default function RequestsInboxPage() {
               aria-selected={tab === "inbox"}
               onClick={() => setTab("inbox")}
               className={cn(
-                "inline-flex items-center gap-2 px-3.5 py-1.5 font-mono text-xs font-bold uppercase transition-colors",
+                "inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all",
                 tab === "inbox"
-                  ? "border-2 border-black bg-[#FFE500] text-black shadow-[2px_2px_0px_0px_#000]"
-                  : "border-2 border-transparent text-neutral-700 hover:text-black",
+                  ? "bg-white text-[#141415] shadow-sm"
+                  : "text-[#52525B] hover:text-[#141415]",
               )}
             >
-              <Inbox className="h-3.5 w-3.5" />
+              <Inbox className="h-3.5 w-3.5 text-[#E85D3F]" />
               <span>Inbox</span>
               {pendingInbox > 0 ? (
-                <span className="border border-black bg-[#FF6B6B] px-1.5 py-0.5 font-mono text-[10px] font-bold text-black">
+                <span className="rounded-full bg-[#E85D3F] px-1.5 py-0.5 text-[10px] font-bold text-white">
                   {pendingInbox}
                 </span>
               ) : null}
@@ -225,13 +225,13 @@ export default function RequestsInboxPage() {
               aria-selected={tab === "sent"}
               onClick={() => setTab("sent")}
               className={cn(
-                "inline-flex items-center gap-2 px-3.5 py-1.5 font-mono text-xs font-bold uppercase transition-colors",
+                "inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all",
                 tab === "sent"
-                  ? "border-2 border-black bg-[#70E1FF] text-black shadow-[2px_2px_0px_0px_#000]"
-                  : "border-2 border-transparent text-neutral-700 hover:text-black",
+                  ? "bg-white text-[#141415] shadow-sm"
+                  : "text-[#52525B] hover:text-[#141415]",
               )}
             >
-              <Send className="h-3.5 w-3.5" />
+              <Send className="h-3.5 w-3.5 text-[#52525B]" />
               <span>Sent ({sentRequests.length})</span>
             </button>
           </div>
@@ -242,7 +242,7 @@ export default function RequestsInboxPage() {
               setStatusFilter(e.target.value as "ALL" | AccessRequestStatus)
             }
             aria-label="Filter requests by status"
-            className="h-10 border-2 border-black bg-white px-3 font-mono text-xs font-bold uppercase text-black shadow-[3px_3px_0px_0px_#000] focus:outline-none"
+            className="h-9 rounded-full border border-black/10 bg-white px-3.5 text-xs font-medium text-[#141415] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#E85D3F]/40"
           >
             <option value="ALL">All Statuses</option>
             <option value="PENDING">PENDING</option>
@@ -254,30 +254,28 @@ export default function RequestsInboxPage() {
         </div>
 
         {error ? (
-          <div className="border-2 border-black bg-[#FF6B6B] px-4 py-3 text-xs font-bold text-black shadow-[3px_3px_0px_0px_#000]">
+          <div className="rounded-[20px] bg-rose-500/12 px-4 py-3 text-xs font-medium text-rose-800">
             {error}
           </div>
         ) : null}
 
         {loading ? (
-          <div className="flex items-center justify-center border-2 border-black bg-white py-16 shadow-[4px_4px_0px_0px_#000]">
-            <Loader2 className="mr-2 h-5 w-5 animate-spin text-black" />
-            <span className="font-mono text-xs font-bold uppercase text-black">
-              Loading requests...
-            </span>
+          <div className="flex items-center justify-center rounded-[22px] bg-white py-16 shadow-sm">
+            <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#E85D3F]" />
+            <span className="text-sm text-[#71717A]">Loading requests...</span>
           </div>
         ) : activeList.length === 0 ? (
-          <Card className="border-dashed">
+          <Card>
             <CardContent className="flex flex-col items-center justify-center py-14 text-center">
-              <div className="flex h-12 w-12 items-center justify-center border-2 border-black bg-[#FFE500] text-black shadow-[3px_3px_0px_0px_#000]">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E85D3F]/12 text-[#E85D3F]">
                 <ShieldCheck className="h-5 w-5" />
               </div>
-              <h3 className="mt-4 text-sm font-black uppercase text-black">
+              <h3 className="mt-3 text-sm font-semibold text-[#141415]">
                 {tab === "inbox"
                   ? "No incoming access requests"
                   : "No sent access requests"}
               </h3>
-              <p className="mt-1.5 max-w-sm text-xs font-medium text-neutral-700">
+              <p className="mt-1 max-w-sm text-xs text-[#71717A]">
                 {tab === "inbox"
                   ? "When teammates request access to your locked private documents, they appear here in real time."
                   : "Requests you submit from locked Q&A cards appear here with live approval status."}
@@ -285,24 +283,27 @@ export default function RequestsInboxPage() {
             </CardContent>
           </Card>
         ) : (
-          <div className="space-y-3.5">
+          <div className="space-y-3">
             {activeList.map((req) => {
               const badge = STATUS_BADGE[req.status];
               const isDeciding = decidingId === req.id;
               const selectedDuration = durationMap[req.id] ?? "permanent";
 
               return (
-                <Card key={req.id}>
+                <Card
+                  key={req.id}
+                  className="transition-shadow hover:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.1)]"
+                >
                   <CardContent className="flex flex-col justify-between gap-4 p-4 lg:flex-row lg:items-center">
                     <div className="min-w-0 flex-1 space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-sm font-black text-black">
+                        <h3 className="text-sm font-semibold text-[#141415]">
                           {req.doc_title}
                         </h3>
                         <Badge variant={badge.variant}>{badge.label}</Badge>
                         {req.expires_at ? (
                           <Badge variant="outline">
-                            <Clock className="h-3 w-3" />
+                            <Clock className="h-3 w-3 text-[#71717A]" />
                             Expires {new Date(req.expires_at).toLocaleString()}
                           </Badge>
                         ) : req.status === "APPROVED" ? (
@@ -310,36 +311,36 @@ export default function RequestsInboxPage() {
                         ) : null}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-neutral-700">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#71717A]">
                         <span className="inline-flex items-center gap-1.5">
-                          <User className="h-3.5 w-3.5 text-black" />
+                          <User className="h-3.5 w-3.5 text-[#71717A]" />
                           {tab === "inbox" ? "Requester:" : "Owner:"}{" "}
-                          <span className="font-bold text-black">
+                          <span className="font-medium text-[#141415]">
                             {tab === "inbox"
                               ? req.requester_name
                               : req.owner_name}
                           </span>
                         </span>
-                        <span className="font-mono text-[11px]">
+                        <span>
                           Requested {formatRelativeTime(req.created_at)}
                         </span>
                         {req.decided_at ? (
-                          <span className="font-mono text-[11px]">
+                          <span>
                             Decided {formatRelativeTime(req.decided_at)}
                           </span>
                         ) : null}
                       </div>
 
                       {req.reason ? (
-                        <blockquote className="flex items-start gap-2 border-l-4 border-black bg-[#FFF9D6] px-3 py-2 text-xs font-medium text-black">
-                          <Quote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-black" />
+                        <blockquote className="flex items-start gap-2 rounded-2xl bg-[#F3F3F4] px-3.5 py-2.5 text-xs text-[#3F3F46]">
+                          <Quote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E85D3F]" />
                           <span>{req.reason}</span>
                         </blockquote>
                       ) : null}
                     </div>
 
                     {tab === "inbox" && req.status === "PENDING" ? (
-                      <div className="flex flex-wrap items-center gap-2 border-t-2 border-black pt-3 lg:border-t-0 lg:pt-0">
+                      <div className="flex flex-wrap items-center gap-2 border-t border-black/[0.06] pt-3 lg:border-t-0 lg:pt-0">
                         <select
                           value={selectedDuration}
                           onChange={(e) =>
@@ -350,7 +351,7 @@ export default function RequestsInboxPage() {
                           }
                           disabled={isDeciding}
                           aria-label={`Grant duration for ${req.doc_title}`}
-                          className="h-9 border-2 border-black bg-white px-2.5 font-mono text-xs font-bold uppercase text-black focus:shadow-[2px_2px_0px_0px_#000] focus:outline-none"
+                          className="h-9 rounded-full border border-black/10 bg-[#F3F3F4] px-3 text-xs font-medium text-[#141415] focus:outline-none focus:ring-2 focus:ring-[#E85D3F]/40"
                         >
                           {DURATION_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
