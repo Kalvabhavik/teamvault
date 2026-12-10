@@ -1,0 +1,32 @@
+\section{[00] Architecture Plan \& Swarm Logbook Setup --- Agent: \texttt{coordinator}}
+\label{sec:00_planning_setup}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Agent Role:} \texttt{coordinator} (Pre-Swarm Planning)
+    \item \textbf{Phase / Milestone:} Phase 0 --- System Design \& Logging Standard
+    \item \textbf{Status:} \textbf{COMPLETED}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+Before writing application code, we locked in an 8-branch production architecture combining \textbf{Distributed Systems} reliability (asynchronous queues, Transactional Outbox, OpenFGA authorization, OpenTelemetry tracing) with \textbf{Advanced AI Engineering} (Contextual Hybrid Search in Qdrant, Cross-Encoder Reranking, Corrective RAG / CRAG, and OpenFGA-filtered GraphRAG in Neo4j). We also created this modular LaTeX logbook system so parallel swarm workers write separate \texttt{.tex} entry files without causing Git merge conflicts.
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{5.5cm} p{3.5cm} p{6.0cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Sections} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+architecture\_plan.tex & Sections 1--6 & Full blueprint covering product flows, stack, ASCII architecture, SQL/Qdrant/Neo4j/OpenFGA schemas, and 6-phase roadmap. \\
+\midrule
+docs/swarm\_logs/log\_template.tex & Worker Template & Standardized LaTeX template each swarm worker fills out upon completing any task. \\
+\midrule
+docs/swarm\_logs/master\_logbook.tex & Master Document & Compiles all chronological worker \texttt{.tex} logs into one unified engineering notebook. \\
+\bottomrule
+\end{longtable}
+
+\subsection{How the Logging Workflow Operates During Swarm}
+\begin{enumerate}[leftmargin=*]
+    \item Each swarm worker works on its assigned milestone and verifies its code with real commands/tests.
+    \item Before reporting completion, the worker creates a new file \texttt{docs/swarm\_logs/entries/<NN>\_<worker>\_<task>.tex} following \texttt{log\_template.tex}.
+    \item The Coordinator merges/collects the worker's work and appends \texttt{\textbackslash input\{entries/<NN>\_<worker>\_<task>.tex\}} into \texttt{docs/swarm\_logs/master\_logbook.tex}.
+\end{enumerate}

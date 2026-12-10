@@ -1,0 +1,51 @@
+% Template for every Swarm Worker completion log.
+% Copy this file to: docs/swarm_logs/entries/<NN>_<worker_name>_<task_slug>.tex
+% Escape special LaTeX chars (\_ \& \% \# \$) in prose, or put paths in \texttt{...} with \_ .
+
+\section{[<NN>] <Task Title> --- Worker: \texttt{<worker\_name>}}
+\label{sec:<NN>_<task_slug>}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Worker Role:} \texttt{<worker\_name>}
+    \item \textbf{Phase / Milestone:} <e.g., Phase 1 --- Infrastructure \& Schemas>
+    \item \textbf{Timestamp / Status:} <YYYY-MM-DD HH:MM> --- \textbf{COMPLETED}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+% Explain in 3-5 simple sentences what you built, why the system needs it,
+% and which Distributed Systems / AI Engineering concept it demonstrates.
+<Write beginner-friendly explanation here.>
+
+\subsection{Detailed Implementation \& Code File References}
+% List EVERY file created or modified with exact repository-relative paths,
+% key functions/classes/tables, and how each file connects to the rest of the system.
+\begin{longtable}{>{\ttfamily\small}p{5.5cm} p{3.5cm} p{6.0cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Symbols / Tables} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+path/to/file.py & \texttt{ClassName}, \texttt{fn\_name()} & Explain responsibility and data flow. \\
+\bottomrule
+\end{longtable}
+
+\subsection{How It Works Step-by-Step}
+\begin{enumerate}[leftmargin=*]
+    \item <Step 1: Input / Trigger>
+    \item <Step 2: Processing / Security / DB interaction>
+    \item <Step 3: Output / Event emitted>
+\end{enumerate}
+
+\subsection{Verification \& Commands Run}
+% Only report exact commands actually run and their real observed output.
+\begin{lstlisting}
+# Command run:
+# <exact command>
+
+# Observed result:
+# <exact pass/fail summary>
+\end{lstlisting}
+
+\subsection{Next Dependencies / Notes for Other Workers}
+\begin{itemize}[leftmargin=*]
+    \item <What downstream workers (e.g. backend, frontend, verifier) need to know.>
+\end{itemize}

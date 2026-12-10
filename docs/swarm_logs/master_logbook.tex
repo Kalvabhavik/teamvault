@@ -1,0 +1,68 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+
+\definecolor{primary}{HTML}{1E3A8A}
+\definecolor{accent}{HTML}{0F766E}
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{bordergray}{HTML}{CBD5E1}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    urlcolor=accent,
+    pdftitle={Team-RAG Swarm Engineering Logbook},
+    pdfauthor={Team-RAG Swarm}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Team-RAG Swarm Engineering Logbook}
+\rhead{\small Detailed Worker Logs \& File References}
+\cfoot{\thepage}
+
+\titleformat{\section}{\Large\bfseries\color{primary}}{}{0em}{\thesection\quad}[\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection\quad}{0em}{}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{bordergray},
+    breaklines=true,
+    columns=fullflexible
+}
+
+\title{
+    \vspace{-1cm}
+    {\Huge\bfseries\color{primary} Team-RAG: Swarm Engineering Logbook}\\[0.4em]
+    {\Large Chronological Record of Worker Outputs, Code References \& Verification}
+}
+\author{Coordinated Multi-Agent Build Log}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+% --- Chronological Worker Entries ---
+\input{entries/00_planning_and_logging_setup.tex}
+
+% Coordinator appends new entries below as workers complete tasks:
+% \input{entries/01_infra_architect_phase1.tex}
+
+\end{document}

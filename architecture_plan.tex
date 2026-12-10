@@ -1,0 +1,271 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+
+\definecolor{primary}{HTML}{1E3A8A}
+\definecolor{accent}{HTML}{0F766E}
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{bordergray}{HTML}{CBD5E1}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    urlcolor=accent,
+    pdftitle={Team-RAG Production Architecture and Implementation Plan},
+    pdfauthor={Team-RAG Engineering Plan}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Team-RAG: Permission-Aware CRAG + GraphRAG Platform}
+\rhead{\small Production Architecture Plan}
+\cfoot{\thepage}
+
+\titleformat{\section}{\Large\bfseries\color{primary}}{}{0em}{\thesection\quad}[\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection\quad}{0em}{}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{bordergray},
+    breaklines=true,
+    columns=fullflexible
+}
+
+\title{
+    \vspace{-1cm}
+    {\Huge\bfseries\color{primary} Team-RAG: Production Architecture Plan}\\[0.4em]
+    {\Large Permission-Aware Corrective RAG (CRAG) \& Hybrid GraphRAG Platform for Colleges and Teams}
+}
+\author{Comprehensive Blueprint for Distributed Systems \& AI Engineering}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Executive Summary \& Product Flow}
+\textbf{Team-RAG} is a collaborative, multi-tenant document Q\&A platform built for colleges, departments, and engineering teams. Users upload documents (PDF, DOCX, Markdown, slides) and ask complex questions answered strictly from grounded sources with verifiable citations.
+
+What differentiates Team-RAG from standard RAG chatbots is \textbf{zero-leakage, permission-aware retrieval with an interactive owner-approval loop}:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Upload with Granular Visibility:} Upon upload, the owner chooses:
+    \begin{itemize}
+        \item \textbf{Public (Team/College-wide):} Any authenticated member of the workspace can retrieve chunks and generate cited answers.
+        \item \textbf{Private (Restricted):} Only the owner and explicitly approved viewers can access the document's content.
+        \item \textbf{Discoverable Flag (for Private files):} Controls whether unauthorized users can be told that a relevant private document exists (title + owner only, never content) or if the file must stay completely invisible (e.g., exam keys or confidential records).
+    \end{itemize}
+    \item \textbf{Secure Q\&A Execution:} When a user submits a question, the backend enforces permissions deterministically \emph{before} any text reaches the LLM:
+    \begin{itemize}
+        \item \textbf{Allowed Context:} Public and already-authorized private chunks are retrieved, reranked, graded by CRAG, and synthesized into a cited answer.
+        \item \textbf{Locked Discovery Metadata:} If high-relevance private documents (marked \texttt{discoverable=true}) exist, their text is discarded immediately at the backend Policy Enforcement Point (PEP). Only safe relational metadata (\texttt{doc\_id}, safe title, owner display name) is returned to render a \emph{Request Permission} card.
+    \end{itemize}
+    \item \textbf{Owner Approval \& Live Re-Run:} The requester clicks \emph{Request Access} (with an optional note). The owner receives a real-time notification and clicks \emph{Approve} (permanent or time-bounded TTL) or \emph{Deny}. Upon approval, the authorization tuple is written to OpenFGA, and the user's question automatically re-runs through live retrieval, reranking, and CRAG synthesis to reveal the complete answer.
+\end{enumerate}
+
+\section{Complete Tech Stack \& Tools Inventory}
+
+\begin{longtable}{>{\bfseries}p{3.2cm} p{4.2cm} p{7.6cm}}
+\toprule
+Layer & Tool / Technology & Why It Is Used (Production Rationale) \\
+\midrule
+\endhead
+Frontend & Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui & Modern SSR/CSR React UI, clean component primitives, and Server-Sent Events (SSE) / WebSockets for streaming AI answers and live approval alerts. \\
+\midrule
+API Gateway & FastAPI (Python 3.12+), Pydantic v2 & High-performance async Python API with strict schema validation, native ecosystem fit for AI/RAG, and OpenTelemetry instrumentation. \\
+\midrule
+Message Broker & Redis (Streams, ARQ, Pub/Sub) & Decouples slow PDF/AI ingestion from fast web requests; provides consumer groups, retries, Dead-Letter Queues (DLQ), rate limiting, and real-time notifications. \\
+\midrule
+Relational DB & PostgreSQL 16 & ACID source of truth for users, teams, documents, \texttt{access\_requests}, and the \texttt{outbox\_events} table. \\
+\midrule
+Object Storage & MinIO (S3-compatible) & Stores raw uploaded binary files (PDFs, DOCX) cheaply outside the database, using SHA-256 content hashes for deduplication. \\
+\midrule
+Vector + Lexical DB & Qdrant & Dedicated distributed vector search engine supporting native Hybrid Search (Dense embeddings + Sparse BM25), payload filtering, and tenant-scoped IDF. \\
+\midrule
+Knowledge Graph & Neo4j Community & Stores entities and multi-hop relationships extracted from documents, tagged with \texttt{doc\_id} and \texttt{visibility} for OpenFGA-filtered GraphRAG. \\
+\midrule
+Authorization Engine & OpenFGA (Zanzibar ReBAC) & Dedicated Policy Decision Point (PDP) modeling teams, folders, ownership, public inheritance, and time-expiring viewer grants in milliseconds. \\
+\midrule
+Document Parsing & Docling / PyMuPDF (fitz) & Extracts clean text, tables, headings, and exact PDF page numbers for accurate inline citations. \\
+\midrule
+AI Gateway & LiteLLM Proxy / SDK & Unified interface across Gemini, OpenAI, and Anthropic with automatic fallbacks, rate-limit backoff, and per-team token cost accounting. \\
+\midrule
+Embeddings \& Reranker & Dense + Sparse BM25 + Cross-Encoder (\texttt{bge-reranker-v2-m3} or Cohere) & Two-stage retrieval: fast candidate recall followed by high-precision cross-encoder reranking before LLM synthesis. \\
+\midrule
+Observability & OpenTelemetry + Langfuse & End-to-end distributed traces across API, Redis, OpenFGA, Qdrant, Neo4j, and LLM calls (latency, prompts, tokens, CRAG grades). \\
+\midrule
+AI Evaluation & RAGAS + Golden Test Suite & Automated quantitative scoring of Faithfulness, Context Precision, Answer Relevance, and zero-leakage security tests. \\
+\midrule
+DevOps \& Testing & Docker Compose, pytest, Playwright, GitHub Actions & Reproducible local multi-container environment, unit/integration security tests, and E2E browser verification. \\
+\bottomrule
+\end{longtable}
+
+\section{System Architecture \& Data Flows}
+
+\subsection{High-Level Distributed Topology}
+\begin{verbatim}
++-------------------------------------------------------------------+
+|                   User Browser (Next.js + SSE)                    |
+|  * Upload Modal (Public / Private / Discoverable)                 |
+|  * Q&A Chat (Cited Answer Card + Locked Access Request Card)      |
+|  * Owner Approvals Inbox (Real-Time Notifications)                |
++---------------------------------+---------------------------------+
+                                  | HTTPS / SSE
+                                  v
++-------------------------------------------------------------------+
+|          FastAPI Core API + Policy Enforcement Point (PEP)        |
+|  * Auth/Org Check  * Redis Rate Limit  * Idempotency  * OTel      |
++------+--------------------+----------------------+----------------+
+       |                    |                      |
+       | 1. Raw File        | 2. ACID + Outbox     | 3. AuthZ PDP
+       v                    v                      v
++-------------+    +-----------------+    +-------------------+
+| MinIO (S3)  |    |   PostgreSQL    |    |     OpenFGA       |
+| Raw PDFs    |    | * users / teams |    | (Zanzibar ReBAC)  |
++-------------+    | * documents     |    | * owner / viewer  |
+                   | * access_reqs   |    | * team / public   |
+                   | * outbox_events |    | * TTL conditions  |
+                   +--------+--------+    +---------+---------+
+                            |                       ^
+                    Outbox Relay                    |
+                            v                       |
+                   +-----------------+              |
+                   |      Redis      |              |
+                   | * Streams Queue |              |
+                   | * Dead-Letter Q |              |
+                   | * Pub/Sub (SSE) |              |
+                   +--------+--------+              |
+                            |                       |
+                            v                       |
+                   +--------------------------------+--------+
+                   |     Async Ingestion Worker Pool         |
+                   |  1. Parse PDF + Page Numbers            |
+                   |  2. Contextual Chunking + Embeddings    |
+                   |  3. Extract Graph Entities & Edges      |
+                   |  4. Idempotent Upserts + Status Event   |
+                   +-----------+----------------+------------+
+                               |                |
+                               v                v
+                        +------------+    +------------+
+                        |   Qdrant   |    |   Neo4j    |
+                        | Dense+BM25 |    | Knowledge  |
+                        |  Vectors   |    |   Graph    |
+                        +------------+    +------------+
+\end{verbatim}
+
+\subsection{Write Path: Upload \& Transactional Outbox Pattern}
+Because state lives across four stores (PostgreSQL, Qdrant, Neo4j, OpenFGA), naive sequential writes cause \emph{split-brain} corruption if one service crashes mid-upload. We prevent this using the \textbf{Transactional Outbox Pattern}:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Object Storage First:} FastAPI streams the file to MinIO and computes a SHA-256 checksum to prevent duplicate processing.
+    \item \textbf{Atomic Database Commit:} In a single PostgreSQL transaction, the API inserts the row into \texttt{documents} (\texttt{status='PENDING'}) and inserts a matching event into \texttt{outbox\_events} with an \texttt{idempotency\_key}.
+    \item \textbf{Outbox Relay to Redis:} A lightweight relay publishes pending outbox events to Redis Streams and marks them dispatched. Even if Redis restarts, no upload is ever lost.
+    \item \textbf{Idempotent Worker Execution:} A worker updates \texttt{status='INDEXING'}, writes the initial OpenFGA ownership/public tuple, parses the document, generates \textbf{Contextual Chunks} (prepending document/section context to each chunk), upserts Dense + Sparse BM25 vectors into Qdrant using deterministic UUIDs, extracts entity-relation triples into Neo4j tagged with \texttt{doc\_id} and \texttt{visibility}, and marks \texttt{status='READY'}.
+    \item \textbf{Failure Isolation (DLQ):} Transient API errors retry with exponential backoff; corrupted files failing 3 attempts move to a \textbf{Dead-Letter Queue (DLQ)} with \texttt{status='FAILED'} so other users' uploads remain unblocked.
+\end{enumerate}
+
+\subsection{Read Path: Secure CRAG + Permission-Aware GraphRAG}
+\begin{verbatim}
+Question -> Query Decomposer -> OpenFGA ListObjects (allowed_doc_ids)
+                 |
+                 +---> Path A (Allowed Retrieval):
+                 |       * Qdrant Hybrid (Dense + BM25) WHERE doc_id IN allowed_docs
+                 |       * Neo4j Cypher Traversal WHERE edge.doc_id IN allowed_docs
+                 |       * Cross-Encoder Reranker -> Top 6 chunks
+                 |       * CRAG Retrieval Grader:
+                 |           - CORRECT      -> LiteLLM streams Cited Answer
+                 |           - AMBIGUOUS    -> Rewrite query & re-search once
+                 |           - INSUFFICIENT -> State gap clearly (no hallucination)
+                 |
+                 +---> Path B (Locked Discovery Probe - Metadata Only):
+                         * Qdrant search WHERE visibility='private' AND discoverable=true
+                         * PEP Gate: Discard chunk text & scores immediately!
+                         * Return Postgres safe metadata: {doc_id, title, owner_name}
+\end{verbatim}
+
+\textbf{Critical Security Invariant (PEP vs. LLM):} Private chunk text is \emph{never} passed into the LLM prompt (not even to ask the model to refuse politely). Enforcement happens strictly in deterministic Python code before synthesis. Similarly, Neo4j graph nodes and edges are filtered per-document at query time; public and private facts are never pre-merged into shared GraphRAG community summaries.
+
+\subsection{Owner Approval \& Instant Re-Run Flow}
+\begin{enumerate}[leftmargin=*]
+    \item User clicks \textbf{Request Permission} on a locked document card, creating a \texttt{PENDING} row in \texttt{access\_requests} (deduplicated per \texttt{(doc\_id, requester\_id)}).
+    \item FastAPI publishes a notification via Redis Pub/Sub to the owner's SSE stream (and optional email alert).
+    \item Owner clicks \textbf{Approve} (forever or time-bounded, e.g., 7 days) or \textbf{Deny}.
+    \item Backend updates PostgreSQL and writes an OpenFGA tuple \texttt{(user:requester, viewer, document:id)} (with a temporal condition if expiring).
+    \item The requester's UI receives a live approval event and re-runs the original query. OpenFGA now includes the document in \texttt{allowed\_doc\_ids}, and the grounded answer streams cleanly.
+\end{enumerate}
+
+\section{Data \& Authorization Schema Blueprint}
+
+\subsection{Core PostgreSQL Tables}
+\begin{itemize}[leftmargin=*]
+    \item \texttt{users(id, email, display\_name, created\_at)}
+    \item \texttt{teams(id, name, slug, created\_at)} and \texttt{team\_memberships(team\_id, user\_id, role)}
+    \item \texttt{documents(id, team\_id, owner\_id, title, file\_key, sha256, visibility, discoverable, status, page\_count, created\_at)}
+    \item \texttt{access\_requests(id, doc\_id, requester\_id, owner\_id, reason, status, expires\_at, decided\_at, created\_at)}
+    \item \texttt{outbox\_events(id, aggregate\_id, event\_type, payload\_json, idempotency\_key, processed\_at, retry\_count)}
+\end{itemize}
+
+\subsection{Qdrant Payload \& Neo4j Tagging}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Qdrant Point Payload:} \texttt{\{doc\_id, team\_id, chunk\_id, page\_number, section\_title, visibility, discoverable, text, contextual\_header\}} with named vectors \texttt{dense} and \texttt{bm25\_sparse}.
+    \item \textbf{Neo4j Graph Model:} Nodes \texttt{(:Entity \{id, name, type, team\_id\})} connected by edges \texttt{[:RELATES\_TO \{type, doc\_id, team\_id, visibility\}]}. Cypher queries always include \texttt{WHERE r.doc\_id IN \$allowed\_doc\_ids}.
+\end{itemize}
+
+\subsection{OpenFGA Authorization Model}
+\begin{lstlisting}
+model
+  schema 1.1
+
+type user
+
+type team
+  relations
+    define admin: [user]
+    define member: [user] or admin
+
+type document
+  relations
+    define team: [team]
+    define owner: [user]
+    define public_viewer: [team#member]
+    define approved_viewer: [user, user with non_expired_grant]
+    define viewer: owner or public_viewer or approved_viewer
+
+condition non_expired_grant(current_time: timestamp, grant_expiry: timestamp) {
+  current_time < grant_expiry
+}
+\end{lstlisting}
+
+\section{Phased Implementation Roadmap}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Phase 1 --- Infrastructure \& Schemas:} Create Docker Compose stack (PostgreSQL, Redis, MinIO, Qdrant, Neo4j, OpenFGA, Langfuse), initialize SQL migrations, Qdrant collections, Neo4j constraints, and OpenFGA model.
+    \item \textbf{Phase 2 --- Auth, Teams \& Outbox Upload Pipeline:} Build Next.js workspace auth, upload endpoint to MinIO, atomic Postgres + Outbox insert, and Redis Streams outbox relay.
+    \item \textbf{Phase 3 --- Contextual Hybrid + Graph Ingestion Workers:} Implement Docling/PyMuPDF parser, contextual chunking, dense+BM25 Qdrant upserts, Neo4j entity/relation extraction, idempotency guards, and DLQ handling.
+    \item \textbf{Phase 4 --- Zero-Leakage CRAG + GraphRAG Engine:} Implement Query Decomposer, OpenFGA PEP filtering, parallel Qdrant + Neo4j retrieval, Cross-Encoder Reranker, CRAG Grader, locked-document discovery probe, and SSE citation streaming.
+    \item \textbf{Phase 5 --- Collaborative UI \& Real-Time Approval Loop:} Build Next.js Q\&A Chat (Answer Card + Request Access Card), Owner Approvals Inbox, Redis Pub/Sub live notifications, and auto re-run upon approval.
+    \item \textbf{Phase 6 --- Hardening, Security Tests \& RAGAS Evals:} Write adversarial prompt-injection and leakage tests (asserting locked text never reaches the LLM), configure OpenTelemetry/Langfuse dashboards, and run RAGAS benchmarks.
+\end{enumerate}
+
+\section{Distributed Systems \& AI Engineering Learning Outcomes}
+Completing this project provides direct, production-level mastery of:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Distributed Systems:} Asynchronous job queues, backpressure, Transactional Outbox consistency across heterogeneous databases, idempotent retries, Dead-Letter Queues, circuit breakers, Redis rate limiting, and ReBAC/Zanzibar authorization boundaries (PDP vs. PEP).
+    \item \textbf{AI Engineering:} Structure-aware document parsing, Contextual Retrieval, Hybrid Dense+BM25 search with tenant-scoped statistics, Cross-Encoder reranking, Corrective RAG (CRAG) grading and query rewriting, permission-safe GraphRAG, LiteLLM model routing, and RAGAS + Langfuse observability.
+\end{itemize}
+
+\end{document}
