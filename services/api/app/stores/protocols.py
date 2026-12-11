@@ -136,6 +136,32 @@ class PostgresStoreProtocol(Protocol):
         body: str,
         parent_comment_id: UUID | None = None,
     ) -> dict[str, Any] | None: ...
+    async def list_conversations(
+        self, *, team_id: UUID, user_id: UUID
+    ) -> list[dict[str, Any]]: ...
+    async def create_conversation(
+        self, *, team_id: UUID, user_id: UUID, title: str
+    ) -> dict[str, Any]: ...
+    async def get_conversation_by_id(
+        self, conv_id: UUID
+    ) -> dict[str, Any] | None: ...
+    async def rename_conversation(
+        self, *, conv_id: UUID, title: str
+    ) -> dict[str, Any] | None: ...
+    async def delete_conversation(self, *, conv_id: UUID) -> None: ...
+    async def list_conversation_messages(
+        self, *, conversation_id: UUID
+    ) -> list[dict[str, Any]]: ...
+    async def append_conversation_message(
+        self,
+        *,
+        conversation_id: UUID,
+        role: str,
+        content: str,
+        citations_json: list[dict[str, Any]],
+        locked_docs_json: list[dict[str, Any]],
+        crag_meta_json: dict[str, Any] | None,
+    ) -> dict[str, Any]: ...
 
 
 class OpenFGAStoreProtocol(Protocol):

@@ -25,8 +25,8 @@ class PostgresStore:
         if self._pool is None:
             self._pool = AsyncConnectionPool(
                 conninfo=self._database_url,
-                min_size=1,
-                max_size=10,
+                min_size=10,
+                max_size=50,
                 open=False,
                 kwargs={"row_factory": dict_row},
             )
@@ -940,4 +940,118 @@ class PostgresStore:
             author_row = await author_cur.fetchone()
             await conn.commit()
             row["author_name"] = author_row["display_name"] if author_row else ""
+            return row
+
+    async def list_conversations(
+        self, *, team_id: UUID, user_id: UUID
+    ) -> list[dict[str, Any]]:
+        async with self._get_pool().connection() as conn:
+            cur = await conn.execute(
+                """
+                SELECT * FROM conversations
+                WHERE team_id = %s AND user_id = %s
+                ORDER BY updated_at DESC
+                LIMIT 100
+                """,
+                (team_id, user_id),
+            )
+            return list(await cur.fetchall())
+
+    async def create_conversation(
+        self, *, team_id: UUID, user_id: UUID, title: str
+    ) -> dict[str, Any]:
+        async with self._get_pool().connection() as conn:
+            cur = await conn.execute(
+                """
+                INSERT INTO conversations (team_id, user_id, title)
+                VALUES (%s, %s, %s)
+                RETURNING *
+                """,
+                (team_id, user_id, title),
+            )
+            row = await cur.fetchone()
+            await conn.commit()
+            assert row is not None
+            return row
+
+    async def get_conversation_by_id(
+        self, conv_id: UUID
+    ) -> dict[str, Any] | None:
+        async with self._get_pool().connection() as conn:
+            cur = await conn.execute(
+                "SELECT * FROM conversations WHERE id = %s", (conv_id,)
+            )
+            return await cur.fetchone()
+
+    async def rename_conversation(
+        self, *, conv_id: UUID, title: str
+    ) -> dict[str, Any] | None:
+        async with self._get_pool().connection() as conn:
+            cur = await conn.execute(
+                """
+                UPDATE conversations
+                SET title = %s, updated_at = NOW()
+                WHERE id = %s
+                RETURNING *
+                """,
+                (title, conv_id),
+            )
+            row = await cur.fetchone()
+            await conn.commit()
+            return row
+
+    async def delete_conversation(self, *, conv_id: UUID) -> None:
+        async with self._get_pool().connection() as conn:
+            await conn.execute("DELETE FROM conversations WHERE id = %s", (conv_id,))
+            await conn.commit()
+
+    async def list_conversation_messages(
+        self, *, conversation_id: UUID
+    ) -> list[dict[str, Any]]:
+        async with self._get_pool().connection() as conn:
+            cur = await conn.execute(
+                """
+                SELECT * FROM conversation_messages
+                WHERE conversation_id = %s
+                ORDER BY created_at ASC
+                """,
+                (conversation_id,),
+            )
+            return list(await cur.fetchall())
+
+    async def append_conversation_message(
+        self,
+        *,
+        conversation_id: UUID,
+        role: str,
+        content: str,
+        citations_json: list[dict[str, Any]],
+        locked_docs_json: list[dict[str, Any]],
+        crag_meta_json: dict[str, Any] | None,
+    ) -> dict[str, Any]:
+        async with self._get_pool().connection() as conn:
+            cur = await conn.execute(
+                """
+                INSERT INTO conversation_messages (
+                    conversation_id, role, content, citations_json, locked_docs_json, crag_meta_json
+                )
+                VALUES (%s, %s, %s, %s::jsonb, %s::jsonb, %s::jsonb)
+                RETURNING *
+                """,
+                (
+                    conversation_id,
+                    role,
+                    content,
+                    json.dumps(citations_json, default=str),
+                    json.dumps(locked_docs_json, default=str),
+                    json.dumps(crag_meta_json, default=str) if crag_meta_json is not None else None,
+                ),
+            )
+            row = await cur.fetchone()
+            await conn.execute(
+                "UPDATE conversations SET updated_at = NOW() WHERE id = %s",
+                (conversation_id,),
+            )
+            await conn.commit()
+            assert row is not None
             return row

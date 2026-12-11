@@ -27,7 +27,6 @@ export function QAWorkspace() {
     activeTeam,
     pendingInboxCount,
     sseConnected,
-    openChatbot,
     subscribeNotifications,
   } = useWorkspace();
 
@@ -128,7 +127,7 @@ export function QAWorkspace() {
                 <div className="hidden items-center gap-2 lg:flex">
                   <button
                     type="button"
-                    onClick={() => openChatbot()}
+                    onClick={() => router.push("/chat")}
                     disabled={!activeTeam}
                     className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gradient-to-r from-[#F06846] to-[#DF5230] px-4 text-xs font-semibold text-white shadow-[0_8px_20px_-4px_rgba(232,93,63,0.45)] transition-all hover:brightness-105 disabled:opacity-50"
                   >
@@ -202,7 +201,7 @@ export function QAWorkspace() {
                 {
                   label: "Ask AI",
                   icon: Sparkles,
-                  onClick: () => openChatbot(),
+                  onClick: () => router.push("/chat"),
                 },
                 {
                   label: "Upload",

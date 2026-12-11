@@ -1,8 +1,49 @@
 "use client";
 
 import * as React from "react";
+import { Check, Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { CitationItem } from "@/types/api";
+
+function CodeBlockCard({ lang, code }: { lang: string; code: string }) {
+  const [copied, setCopied] = React.useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
+
+  return (
+    <div className="overflow-hidden rounded-2xl bg-[#29292B] text-white">
+      <div className="flex items-center justify-between border-b border-white/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-white/65">
+        <span>{lang || "code"}</span>
+        <button
+          type="button"
+          onClick={() => void handleCopy()}
+          className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-medium normal-case text-white/85 transition-colors hover:bg-white/20"
+        >
+          {copied ? (
+            <>
+              <Check className="h-3 w-3 text-emerald-400" /> Copied
+            </>
+          ) : (
+            <>
+              <Copy className="h-3 w-3" /> Copy
+            </>
+          )}
+        </button>
+      </div>
+      <pre className="overflow-x-auto p-3 font-mono text-[11px] leading-relaxed">
+        <code>{code}</code>
+      </pre>
+    </div>
+  );
+}
 
 interface MarkdownAnswerProps {
   text: string;
@@ -344,21 +385,7 @@ export function MarkdownAnswer({
         }
 
         if (block.type === "code") {
-          return (
-            <div
-              key={idx}
-              className="overflow-hidden rounded-2xl bg-[#29292B] text-white"
-            >
-              {block.lang ? (
-                <div className="border-b border-white/10 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-white/60">
-                  {block.lang}
-                </div>
-              ) : null}
-              <pre className="overflow-x-auto p-3 font-mono text-[11px] leading-relaxed">
-                <code>{block.code}</code>
-              </pre>
-            </div>
-          );
+          return <CodeBlockCard key={idx} lang={block.lang} code={block.code} />;
         }
 
         if (block.type === "hr") {

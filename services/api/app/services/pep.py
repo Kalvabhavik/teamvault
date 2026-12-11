@@ -7,6 +7,7 @@ from typing import Any
 from uuid import UUID
 
 from app.core.errors import AppError, ErrorCode
+from app.core.scale_guards import PermissionAndQueryCache
 from app.schemas.qa import LockedDocumentOut, LockedRequestStatus
 from app.stores.protocols import OpenFGAStoreProtocol, PostgresStoreProtocol
 
@@ -21,9 +22,11 @@ class PolicyEnforcementPoint:
         *,
         postgres: PostgresStoreProtocol,
         openfga: OpenFGAStoreProtocol,
+        perm_cache: PermissionAndQueryCache | None = None,
     ) -> None:
         self._postgres = postgres
         self._openfga = openfga
+        self._perm_cache = perm_cache
 
     async def require_team_member(self, *, team_id: UUID, user_id: UUID) -> dict[str, Any]:
         """Verify active Postgres team membership (raises 403 FORBIDDEN if removed/absent)."""
@@ -41,6 +44,13 @@ class PolicyEnforcementPoint:
     ) -> list[UUID]:
         """Return READY document IDs in `team_id` authorized for `user_id` by OpenFGA."""
         await self.require_team_member(team_id=team_id, user_id=user_id)
+        if at_time is None and self._perm_cache is not None:
+            cached = await self._perm_cache.get_cached_allowed_docs(
+                team_id=team_id, user_id=user_id
+            )
+            if cached is not None:
+                return cached
+
         now = at_time or datetime.now(UTC)
         ready_team_docs = await self._postgres.get_ready_team_doc_ids(team_id)
         if not ready_team_docs:
@@ -49,6 +59,10 @@ class PolicyEnforcementPoint:
             user_id=user_id, at_time=now
         )
         allowed = sorted(ready_team_docs & fga_viewable, key=str)
+        if at_time is None and self._perm_cache is not None:
+            await self._perm_cache.set_cached_allowed_docs(
+                team_id=team_id, user_id=user_id, doc_ids=allowed, ttl_seconds=15
+            )
         return allowed
 
     async def verify_retrieved_chunks(

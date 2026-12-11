@@ -65,11 +65,6 @@ interface WorkspaceContextValue {
   setTheme: (theme: ThemeOption) => void;
   setFontSize: (fontSize: FontSizeOption) => void;
   resetAppearance: () => void;
-  chatbotOpen: boolean;
-  pendingChatbotPrompt: string | null;
-  openChatbot: (initialPrompt?: string) => void;
-  closeChatbot: () => void;
-  clearPendingChatbotPrompt: () => void;
   dismissToast: (id: string) => void;
   pushToast: (toast: Omit<ToastNotice, "id">) => void;
   setActiveTeamId: (teamId: string) => void;
@@ -103,7 +98,6 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = React.useState<ToastNotice[]>([]);
   const [theme, setThemeState] = React.useState<ThemeOption>("stone");
   const [fontSize, setFontSizeState] = React.useState<FontSizeOption>("md");
-  const [chatbotOpen, setChatbotOpen] = React.useState(false);
 
   React.useEffect(() => {
     try {
@@ -158,24 +152,6 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const resetAppearance = React.useCallback(() => {
     setThemeState("stone");
     setFontSizeState("md");
-  }, []);
-  const [pendingChatbotPrompt, setPendingChatbotPrompt] = React.useState<
-    string | null
-  >(null);
-
-  const openChatbot = React.useCallback((initialPrompt?: string) => {
-    if (initialPrompt && initialPrompt.trim()) {
-      setPendingChatbotPrompt(initialPrompt.trim());
-    }
-    setChatbotOpen(true);
-  }, []);
-
-  const closeChatbot = React.useCallback(() => {
-    setChatbotOpen(false);
-  }, []);
-
-  const clearPendingChatbotPrompt = React.useCallback(() => {
-    setPendingChatbotPrompt(null);
   }, []);
 
   const listenersRef = React.useRef<Set<NotificationListener>>(new Set());
@@ -517,11 +493,6 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       setTheme,
       setFontSize,
       resetAppearance,
-      chatbotOpen,
-      pendingChatbotPrompt,
-      openChatbot,
-      closeChatbot,
-      clearPendingChatbotPrompt,
       dismissToast,
       pushToast,
       setActiveTeamId,
@@ -548,11 +519,6 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       setTheme,
       setFontSize,
       resetAppearance,
-      chatbotOpen,
-      pendingChatbotPrompt,
-      openChatbot,
-      closeChatbot,
-      clearPendingChatbotPrompt,
       dismissToast,
       pushToast,
       setActiveTeamId,

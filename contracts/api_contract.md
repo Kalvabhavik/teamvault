@@ -135,7 +135,9 @@ Response (`201 Created`):
   {
     "team_id": "uuid",
     "query": "What is our database failover RTO and escalation contact?",
-    "top_k": 6
+    "top_k": 6,
+    "conversation_id": "uuid | null",
+    "history": [{"role": "user", "content": "..."}]
   }
   ```
 - Response: `200 OK`, `Content-Type: text/event-stream; charset=utf-8`
@@ -262,3 +264,28 @@ Response (`201 Created`):
 ### `POST /api/v1/feed/posts/{id}/comments` (201)
 - Request: `{"body": "Great architecture!", "parent_comment_id": null}`
 - Response (`201 Created`): `FeedCommentOut`.
+
+---
+
+## 7. Persistent ChatGPT-Style Conversations
+
+### `GET /api/v1/conversations` (200)
+- Query params: `team_id` (UUID, required).
+- Response (`200 OK`): `{"conversations": [ConversationOut]}`.
+
+### `POST /api/v1/conversations` (201)
+- Request: `{"team_id": "uuid", "title": "New Chat"}`
+- Response (`201 Created`): `ConversationOut`.
+
+### `GET /api/v1/conversations/{id}` (200)
+- Response (`200 OK`): `{"conversation": ConversationOut, "messages": [ConversationMessageOut]}`.
+
+### `PATCH /api/v1/conversations/{id}` (200)
+- Request: `{"title": "Renamed Chat"}`
+- Response (`200 OK`): `ConversationOut`.
+
+### `DELETE /api/v1/conversations/{id}` (204)
+- Deletes conversation owned by caller.
+
+### `POST /api/v1/conversations/{id}/messages` (201)
+- Persists a user or assistant turn (`role`, `content`, `citations`, `locked_documents`, `crag_meta`).

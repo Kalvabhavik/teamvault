@@ -35,6 +35,8 @@ class FakePostgresStore:
         self.feed_posts: dict[UUID, dict[str, Any]] = {}
         self.feed_likes: set[tuple[UUID, UUID]] = set()
         self.feed_comments: list[dict[str, Any]] = []
+        self.conversations: dict[UUID, dict[str, Any]] = {}
+        self.conversation_messages: list[dict[str, Any]] = []
 
     async def get_user_by_email(self, email: str) -> dict[str, Any] | None:
         lower = email.lower()
@@ -660,6 +662,92 @@ class FakePostgresStore:
         p["comment_count"] = int(p.get("comment_count") or 0) + 1
         author = self.users.get(author_id, {})
         return {**row, "author_name": author.get("display_name", "")}
+
+    async def list_conversations(
+        self, *, team_id: UUID, user_id: UUID
+    ) -> list[dict[str, Any]]:
+        rows = [
+            dict(c)
+            for c in self.conversations.values()
+            if c["team_id"] == team_id and c["user_id"] == user_id
+        ]
+        rows.sort(key=lambda x: x["updated_at"], reverse=True)
+        return rows
+
+    async def create_conversation(
+        self, *, team_id: UUID, user_id: UUID, title: str
+    ) -> dict[str, Any]:
+        now = datetime.now(UTC)
+        cid = uuid4()
+        row = {
+            "id": cid,
+            "team_id": team_id,
+            "user_id": user_id,
+            "title": title,
+            "created_at": now,
+            "updated_at": now,
+        }
+        self.conversations[cid] = row
+        return dict(row)
+
+    async def get_conversation_by_id(
+        self, conv_id: UUID
+    ) -> dict[str, Any] | None:
+        c = self.conversations.get(conv_id)
+        return dict(c) if c else None
+
+    async def rename_conversation(
+        self, *, conv_id: UUID, title: str
+    ) -> dict[str, Any] | None:
+        c = self.conversations.get(conv_id)
+        if c is None:
+            return None
+        c["title"] = title
+        c["updated_at"] = datetime.now(UTC)
+        return dict(c)
+
+    async def delete_conversation(self, *, conv_id: UUID) -> None:
+        self.conversations.pop(conv_id, None)
+        self.conversation_messages = [
+            m for m in self.conversation_messages if m["conversation_id"] != conv_id
+        ]
+
+    async def list_conversation_messages(
+        self, *, conversation_id: UUID
+    ) -> list[dict[str, Any]]:
+        rows = [
+            dict(m)
+            for m in self.conversation_messages
+            if m["conversation_id"] == conversation_id
+        ]
+        rows.sort(key=lambda x: x["created_at"])
+        return rows
+
+    async def append_conversation_message(
+        self,
+        *,
+        conversation_id: UUID,
+        role: str,
+        content: str,
+        citations_json: list[dict[str, Any]],
+        locked_docs_json: list[dict[str, Any]],
+        crag_meta_json: dict[str, Any] | None,
+    ) -> dict[str, Any]:
+        now = datetime.now(UTC)
+        row = {
+            "id": uuid4(),
+            "conversation_id": conversation_id,
+            "role": role,
+            "content": content,
+            "citations_json": list(citations_json),
+            "locked_docs_json": list(locked_docs_json),
+            "crag_meta_json": crag_meta_json,
+            "created_at": now,
+        }
+        self.conversation_messages.append(row)
+        if conversation_id in self.conversations:
+            self.conversations[conversation_id]["updated_at"] = now
+        return dict(row)
 
 
 class FakeOpenFGAStore:

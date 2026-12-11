@@ -183,6 +183,9 @@ async def decide_access_request(
             user_id=req["requester_id"],
             expires_at=expires_at,
         )
+        await container.perm_cache.invalidate_team_user(
+            team_id=req["team_id"], user_id=req["requester_id"]
+        )
 
     await container.redis.publish_notification(
         user_id=req["requester_id"],

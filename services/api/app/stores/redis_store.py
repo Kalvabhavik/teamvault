@@ -84,3 +84,23 @@ class RedisStore:
         return await redis_sliding_window_check(
             client, key=key, limit=limit, window_seconds=window_seconds
         )
+
+    async def get_json(self, key: str) -> Any | None:
+        client = self._get_client()
+        raw = await client.get(key)
+        if not raw:
+            return None
+        try:
+            return json.loads(raw)
+        except json.JSONDecodeError:
+            return None
+
+    async def set_json(self, key: str, value: Any, *, ttl_seconds: int) -> None:
+        client = self._get_client()
+        await client.set(key, json.dumps(value, default=str), ex=ttl_seconds)
+
+    async def delete_prefix(self, prefix: str) -> None:
+        client = self._get_client()
+        keys = [k async for k in client.scan_iter(match=f"{prefix}*")]
+        if keys:
+            await client.delete(*keys)

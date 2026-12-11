@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 from uuid import UUID
 
@@ -11,6 +11,7 @@ from fastapi import Depends, Header, Query, Request
 from app.core.config import Settings
 from app.core.errors import AppError, ErrorCode
 from app.core.rate_limit import SlidingWindowRateLimiter
+from app.core.scale_guards import LLMConcurrencyLimiter, PermissionAndQueryCache
 from app.core.security import decode_access_token
 from app.core.telemetry import LangfuseTracker
 from app.stores.protocols import (
@@ -36,6 +37,8 @@ class ServiceContainer:
     redis: RedisStoreProtocol
     rate_limiter: SlidingWindowRateLimiter
     langfuse: LangfuseTracker
+    perm_cache: PermissionAndQueryCache = field(default_factory=PermissionAndQueryCache)
+    llm_limiter: LLMConcurrencyLimiter = field(default_factory=LLMConcurrencyLimiter)
 
 
 def get_container(request: Request) -> ServiceContainer:

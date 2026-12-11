@@ -27,7 +27,6 @@ import { useWorkspace } from "@/contexts/workspace-context";
 import { Button } from "@/components/ui/button";
 import { AppearanceModal } from "@/components/appearance-modal";
 import { AddMemberModal, CreateTeamModal } from "@/components/team-modals";
-import { ChatbotDrawer } from "@/components/chatbot-drawer";
 import { UploadDocumentModal } from "@/components/upload-document-modal";
 import { cn } from "@/lib/utils";
 
@@ -59,8 +58,6 @@ export function WorkspaceShell({
     setActiveTeamId,
     pendingInboxCount,
     sseConnected,
-    chatbotOpen,
-    openChatbot,
     logout,
   } = useWorkspace();
 
@@ -119,7 +116,13 @@ export function WorkspaceShell({
       href: "/",
       label: "Dashboard",
       icon: LayoutDashboard,
-      active: pathname === "/" || pathname === "/chat",
+      active: pathname === "/",
+    },
+    {
+      href: "/chat",
+      label: "AI Chatbot",
+      icon: Sparkles,
+      active: pathname.startsWith("/chat"),
     },
     {
       href: "/documents",
@@ -310,30 +313,6 @@ export function WorkspaceShell({
 
           <button
             type="button"
-            onClick={() => {
-              setSidebarOpen(false);
-              openChatbot();
-            }}
-            className={cn(
-              "group flex w-full items-center gap-3 rounded-full py-1 pr-2 text-left transition-colors",
-              chatbotOpen ? "text-white" : "text-[#A1A1A6] hover:text-white",
-            )}
-          >
-            <span
-              className={cn(
-                "flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all",
-                chatbotOpen
-                  ? "bg-white text-[#E85D3F] shadow-[0_6px_16px_-2px_rgba(0,0,0,0.35)]"
-                  : "bg-[#E85D3F]/20 text-[#F26B48] group-hover:bg-[#E85D3F] group-hover:text-white",
-              )}
-            >
-              <Sparkles className="h-4 w-4" />
-            </span>
-            <span className="truncate text-[13px] font-medium">AI Chatbot</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => setCreateTeamOpen(true)}
             className="group flex w-full items-center gap-3 rounded-full py-1 pr-2 text-left text-[#A1A1A6] transition-colors hover:text-white"
           >
@@ -503,15 +482,13 @@ export function WorkspaceShell({
               >
                 <Palette className="h-4 w-4 text-[#E85D3F]" />
               </button>
-              <button
-                type="button"
-                onClick={() => openChatbot()}
-                disabled={!activeTeam}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gradient-to-r from-[#F06846] to-[#DF5230] px-3.5 text-xs font-semibold text-white shadow-[0_6px_18px_-4px_rgba(232,93,63,0.45)] transition-all hover:brightness-105 disabled:opacity-50"
+              <Link
+                href="/chat"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gradient-to-r from-[#F06846] to-[#DF5230] px-3.5 text-xs font-semibold text-white shadow-[0_6px_18px_-4px_rgba(232,93,63,0.45)] transition-all hover:brightness-105"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>AI Chatbot</span>
-              </button>
+              </Link>
               {headerAction ?? (
                 <Button
                   size="sm"
@@ -580,7 +557,6 @@ export function WorkspaceShell({
           onOpenChange={setInternalUploadOpen}
         />
       ) : null}
-      <ChatbotDrawer />
     </div>
   );
 }

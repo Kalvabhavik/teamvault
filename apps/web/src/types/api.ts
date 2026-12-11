@@ -130,10 +130,17 @@ export type CRAGGrade = "CORRECT" | "AMBIGUOUS" | "INSUFFICIENT";
 
 export type LockedRequestStatus = "NONE" | "PENDING" | "APPROVED" | "DENIED";
 
+export interface ChatHistoryTurn {
+  role: "user" | "assistant";
+  content: string;
+}
+
 export interface QAQueryRequest {
   team_id: string;
   query: string;
   top_k?: number;
+  conversation_id?: string | null;
+  history?: ChatHistoryTurn[];
 }
 
 export interface QAStatusEvent {
@@ -358,4 +365,50 @@ export interface FeedPostAdoptedEvent {
   adopted_doc_id: string;
   target_team_id: string;
   adopter_name: string;
+}
+
+export interface CreateConversationRequest {
+  team_id: string;
+  title?: string;
+}
+
+export interface RenameConversationRequest {
+  title: string;
+}
+
+export interface ConversationOut {
+  id: string;
+  team_id: string;
+  user_id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ConversationListResponse {
+  conversations: ConversationOut[];
+}
+
+export interface AppendConversationMessageRequest {
+  role: "user" | "assistant";
+  content: string;
+  citations?: CitationItem[];
+  locked_documents?: LockedDocumentItem[];
+  crag_meta?: QACragMetaEvent | null;
+}
+
+export interface ConversationMessageOut {
+  id: string;
+  conversation_id: string;
+  role: "user" | "assistant";
+  content: string;
+  citations: CitationItem[];
+  locked_documents: LockedDocumentItem[];
+  crag_meta: QACragMetaEvent | null;
+  created_at: string;
+}
+
+export interface ConversationDetailResponse {
+  conversation: ConversationOut;
+  messages: ConversationMessageOut[];
 }

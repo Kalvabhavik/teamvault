@@ -158,6 +158,8 @@ def require_backend_app(prompt_spy: PromptSpy | None = None):
         for req in container.postgres.access_requests.values():
             if req.get("expires_at") is not None:
                 req["expires_at"] = req["expires_at"] - delta
+        container.perm_cache._mem_perms.clear()
+        container.perm_cache._mem_qa.clear()
 
     app._test_advance_hours = _advance_hours  # type: ignore[attr-defined]
     app._test_container = container  # type: ignore[attr-defined]

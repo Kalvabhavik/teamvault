@@ -213,6 +213,7 @@ async def update_visibility(
         doc_id=id,
         visibility=body.visibility,
     )
+    await container.perm_cache.invalidate_team_user(team_id=doc["team_id"])
     return _to_document_out(updated)
 
 

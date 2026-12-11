@@ -1,0 +1,68 @@
+\section{[14] Dedicated ChatGPT-Style \texttt{/chat} Workspace \& 200+ User High-Concurrency Scale Architecture --- Agent: \texttt{coordinator}}
+\label{sec:14_dedicated_chat_scale}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Agent Role:} \texttt{coordinator}
+    \item \textbf{Phase / Milestone:} Feature \& Scalability Upgrade --- Dedicated \texttt{/chat} Page, Persistent Conversation History \& 200+ Concurrent Member Architecture
+    \item \textbf{Timestamp / Status:} 2026-12-11 11:16 UTC --- \textbf{COMPLETED}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+Previously, the AI Assistant opened as a slide-over pop-up drawer, which cramped long code blocks, citations, and multi-turn research. We replaced that pop-up with a dedicated \textbf{ChatGPT-style \texttt{/chat} page} featuring a persistent left-hand \textbf{Conversation History sidebar} (with search, \texttt{+ New}, rename, and delete) and a full-height right-hand AI workspace supporting multi-turn conversation memory, Web Speech API \textbf{Voice Microphone} input, Stop Generating, Copy answer, Copy code block, Edit prompt, Regenerate, \texttt{[1]} Citation Drawer, and zero-leakage Locked Private Document ``Request Access'' cards.
+
+To ensure the system handles \textbf{at least 200 concurrent members} smoothly, we upgraded \texttt{architecture\_plan.tex}, infrastructure, and the FastAPI backend: added \textbf{PgBouncer} transaction pooling (\texttt{MAX\_CLIENT\_CONN=500}, \texttt{DEFAULT\_POOL\_SIZE=40}) and an unbuffered \textbf{Nginx SSE} gateway in Docker Compose, enlarged the \texttt{asyncpg} pool (\texttt{min\_size=10, max\_size=50}), introduced a 15-second \texttt{PermissionAndQueryCache} (automatically invalidated on OpenFGA/document/team mutations) plus an \texttt{LLMConcurrencyLimiter} (\texttt{asyncio.Semaphore(64)} with a circuit breaker), and fixed an HTTP \texttt{204 No Content} JSON-parsing bug in the frontend API client when deleting conversations.
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{5.8cm} p{3.5cm} p{5.7cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Symbols / Tables} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+architecture\_plan.tex & Dedicated \texttt{/chat}, Scale Architecture & Documented the dedicated \texttt{/chat} architecture, 6-point 200+ user concurrency upgrades, conversation schema, and updated Phase 7 roadmap. \\
+\midrule
+infra/postgres/migrations/003\_conversations\_and\_scale.sql & \texttt{conversations}, \texttt{conversation\_messages}, \texttt{idx\_documents\_team\_ready} & Persistent per-user conversation threads, message turns with citation/locked JSONB, and hot-path ready-document index. \\
+\midrule
+docker-compose.yml, infra/nginx/nginx.conf & \texttt{pgbouncer}, \texttt{nginx}, \texttt{api\_cluster}, \texttt{web\_cluster} & Added PgBouncer transaction pooler (500 clients -> 40 DB connections) and unbuffered Nginx SSE gateway. \\
+\midrule
+services/api/app/core/scale\_guards.py & \texttt{PermissionAndQueryCache}, \texttt{LLMConcurrencyLimiter} & 15s TTL permission \& Q\&A cache with explicit invalidation, plus \texttt{Semaphore(64)} LLM admission guard \& circuit breaker. \\
+\midrule
+services/api/app/schemas/conversations.py, services/api/app/routers/conversations.py, services/api/app/schemas/qa.py & \texttt{list\_conversations()}, \texttt{\_require\_owned\_conversation()}, \texttt{QAQueryRequest} & User-isolated CRUD for \texttt{/api/v1/conversations} and multi-turn \texttt{conversation\_id} / \texttt{history} fields on \texttt{QAQueryRequest}. \\
+\midrule
+services/api/app/services/pep.py, synthesizer.py, qa\_pipeline.py, routers/access\_requests.py, documents.py, teams.py, stores/postgres.py, redis\_store.py & \texttt{stream\_answer\_tokens()}, cache invalidation & Wired pool sizing (\texttt{10..50}), Redis cache helpers, multi-turn synthesis under \texttt{LLMConcurrencyLimiter}, and instant cache invalidation on permission changes. \\
+\midrule
+services/api/app/local\_demo.py, tests/\_harness.py & \texttt{\_advance\_hours()}, \texttt{fitz} path & Exposed worker PyMuPDF site-packages to local demo PDF uploads and cleared in-memory permission cache on simulated TTL clock advances. \\
+\midrule
+contracts/api\_contract.md, contracts/openapi\_contract.yaml & \texttt{/api/v1/conversations} & Updated REST + SSE API contracts with conversation history CRUD and multi-turn Q\&A fields. \\
+\midrule
+apps/web/src/app/chat/page.tsx, apps/web/src/components/chat-page-workspace.tsx, workspace-shell.tsx, qa-workspace.tsx, innovation-feed-panel.tsx, markdown-answer.tsx, contexts/workspace-context.tsx, types/api.ts & \texttt{ChatPageWorkspace}, \texttt{CodeBlockCard} & Replaced drawer with dedicated ChatGPT-style \texttt{/chat} UI, persistent left history sidebar, Web Speech API mic, Edit/Regenerate/Copy/Stop buttons, and \texttt{Copy code} button; removed \texttt{chatbot-drawer.tsx}. \\
+\midrule
+apps/web/src/lib/api.ts & \texttt{apiFetch()}, \texttt{conversationsApi.remove()} & Guarded \texttt{apiFetch} against HTTP \texttt{204}/\texttt{205} or empty response bodies so \texttt{DELETE /api/v1/conversations/\{id\}} succeeds cleanly. \\
+\bottomrule
+\end{longtable}
+
+\subsection{How It Works Step-by-Step}
+\begin{enumerate}[leftmargin=*]
+    \item Opening \texttt{/chat} or clicking \textbf{AI Chatbot} anywhere in the workspace navigates to the dedicated route backed by \texttt{GET /api/v1/conversations}.
+    \item Submitting a typed or voice-dictated prompt creates or appends to the active conversation, sends recent \texttt{history} plus \texttt{team\_id} to \texttt{POST /api/v1/qa/query}, and passes through the cached OpenFGA \texttt{PermissionAndQueryCache} and \texttt{LLMConcurrencyLimiter}.
+    \item Streaming SSE tokens update the response live with \texttt{[1]} citation badges, code-block copy actions, Stop/Regenerate/Edit controls, and separate metadata-only Locked Document cards for private documents; deleting a conversation returns HTTP \texttt{204} and updates the sidebar immediately.
+\end{enumerate}
+
+\subsection{Verification \& Commands Run}
+\begin{lstlisting}
+python3 /home/lucky/Downloads/team-Rag/scripts/verify_infra.py
+# Observed: Summary: 8 passed, 1 skipped, 0 failed. (Docker & live services skipped offline: /var/run/docker.sock missing)
+
+cd /home/lucky/Downloads/team-Rag/services/api && .venv/bin/ruff check app tests && .venv/bin/pytest -v
+# Observed: All checks passed! (ruff); 12 passed in 5.89s (including test_conversations_crud_and_cross_user_isolation, test_scale_guards_cache_invalidation_and_circuit_breaker, test_200_concurrent_users_burst)
+
+cd /home/lucky/Downloads/team-Rag && /home/lucky/Downloads/team-Rag/services/api/.venv/bin/pytest -c tests/pytest.ini tests/ -v
+# Observed: 21 passed in 11.68s (zero-leakage security, approval TTL, outbox DLQ, offline RAGAS)
+
+cd /home/lucky/Downloads/team-Rag/apps/web && npx tsc --noEmit && npm run lint && node --test tests/sse-and-utils.test.mjs && npm run build
+# Observed: tsc exit 0; ESLint: No warnings or errors; node --test: 3 passed, 0 failed; next build: 9/9 static pages (including /chat)
+
+# Live Browser Verification (http://localhost:3000/chat):
+# Verified starter prompt streaming + citations, Copy -> Copied, Regenerate, Edit prompt, + New Chat,
+# private locked card without leaking DIST-2026-WAIVER, conversation switching, Rename, Voice Mic toggle,
+# and clean DELETE conversation removal ("Conversation deleted" toast, persisted empty after reload, zero console/HTTP>=400 errors).
+\end{lstlisting}

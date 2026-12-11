@@ -8,6 +8,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+from app.schemas.conversations import ChatHistoryTurn
+
 QAStage = Literal[
     "decomposing",
     "authorizing",
@@ -25,6 +27,8 @@ class QAQueryRequest(BaseModel):
     team_id: UUID
     query: str = Field(min_length=1, max_length=4000)
     top_k: int = Field(default=6, ge=1, le=20)
+    conversation_id: UUID | None = None
+    history: list[ChatHistoryTurn] = Field(default_factory=list, max_length=20)
 
 
 class StatusEventPayload(BaseModel):

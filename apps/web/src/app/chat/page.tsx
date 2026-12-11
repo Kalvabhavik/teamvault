@@ -1,5 +1,5 @@
-import { QAWorkspace } from "@/components/qa-workspace";
+import { ChatPageWorkspace } from "@/components/chat-page-workspace";
 
 export default function ChatPage() {
-  return <QAWorkspace />;
+  return <ChatPageWorkspace />;
 }

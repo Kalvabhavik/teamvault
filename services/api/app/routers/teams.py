@@ -126,6 +126,9 @@ async def add_team_member(
         user_id=target_user["id"],
         role=body.role,
     )
+    await container.perm_cache.invalidate_team_user(
+        team_id=id, user_id=target_user["id"]
+    )
     return TeamMemberOut(
         team_id=member_row["team_id"],
         user_id=member_row["user_id"],

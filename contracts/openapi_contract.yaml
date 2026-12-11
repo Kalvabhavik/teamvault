@@ -558,6 +558,101 @@ paths:
         "404":
           $ref: "#/components/responses/NotFoundError"
 
+  /api/v1/conversations:
+    get:
+      tags: [conversations]
+      summary: List caller's persisted chat conversations in active team
+      parameters:
+        - name: team_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Conversations ordered by latest activity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversationListResponse"
+    post:
+      tags: [conversations]
+      summary: Create a new conversation thread
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateConversationRequest"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversationOut"
+
+  /api/v1/conversations/{id}:
+    get:
+      tags: [conversations]
+      summary: Get conversation metadata and all persisted messages
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "200":
+          description: Conversation detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversationDetailResponse"
+    patch:
+      tags: [conversations]
+      summary: Rename conversation title
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenameConversationRequest"
+      responses:
+        "200":
+          description: Updated conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversationOut"
+    delete:
+      tags: [conversations]
+      summary: Delete conversation owned by caller
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "204":
+          description: Deleted
+
+  /api/v1/conversations/{id}/messages:
+    post:
+      tags: [conversations]
+      summary: Append a persisted user or assistant message turn
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppendConversationMessageRequest"
+      responses:
+        "201":
+          description: Saved message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversationMessageOut"
+
 components:
   securitySchemes:
     BearerAuth:
@@ -887,6 +982,137 @@ components:
           minimum: 1
           maximum: 20
           default: 6
+        conversation_id:
+          type: [string, "null"]
+          format: uuid
+        history:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatHistoryTurn"
+          default: []
+
+    ChatHistoryTurn:
+      type: object
+      required: [role, content]
+      properties:
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+
+    CreateConversationRequest:
+      type: object
+      required: [team_id]
+      properties:
+        team_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          default: New Chat
+
+    RenameConversationRequest:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+
+    ConversationOut:
+      type: object
+      required: [id, team_id, user_id, title, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        team_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ConversationListResponse:
+      type: object
+      required: [conversations]
+      properties:
+        conversations:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConversationOut"
+
+    AppendConversationMessageRequest:
+      type: object
+      required: [role, content]
+      properties:
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+        citations:
+          type: array
+          items:
+            type: object
+          default: []
+        locked_documents:
+          type: array
+          items:
+            type: object
+          default: []
+        crag_meta:
+          type: [object, "null"]
+
+    ConversationMessageOut:
+      type: object
+      required: [id, conversation_id, role, content, citations, locked_documents, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        conversation_id:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+        citations:
+          type: array
+          items:
+            type: object
+        locked_documents:
+          type: array
+          items:
+            type: object
+        crag_meta:
+          type: [object, "null"]
+        created_at:
+          type: string
+          format: date-time
+
+    ConversationDetailResponse:
+      type: object
+      required: [conversation, messages]
+      properties:
+        conversation:
+          $ref: "#/components/schemas/ConversationOut"
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConversationMessageOut"
 
     CreateAccessRequest:
       type: object

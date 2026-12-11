@@ -41,8 +41,13 @@ from tests.fakes import (
     InMemoryRateLimiterBackend,
 )
 
+_WORKER_SITE = (
+    _WORKER_ROOT / ".venv" / "lib" / "python3.12" / "site-packages"
+)
 if str(_WORKER_ROOT) not in sys.path:
     sys.path.append(str(_WORKER_ROOT))
+if _WORKER_SITE.exists() and str(_WORKER_SITE) not in sys.path:
+    sys.path.append(str(_WORKER_SITE))
 
 from worker.pipeline.chunker import build_contextual_chunks
 from worker.pipeline.graph_extractor import _heuristic_extract
@@ -184,6 +189,7 @@ async def _ingest_document_from_event(
         doc_row["chunk_count"] = chunk_count
         doc_row["error_message"] = None
         doc_row["updated_at"] = datetime.now(UTC)
+        await container.perm_cache.invalidate_team_user(team_id=team_id)
 
         await redis.publish_notification(
             user_id=owner_id,

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import {
   Check,
   Database,
@@ -38,7 +39,8 @@ interface InnovationFeedPanelProps {
 export function InnovationFeedPanel({
   onDocumentAdopted,
 }: InnovationFeedPanelProps) {
-  const { activeTeam, openChatbot, subscribeNotifications, pushToast } =
+  const router = useRouter();
+  const { activeTeam, subscribeNotifications, pushToast } =
     useWorkspace();
 
   const [posts, setPosts] = React.useState<FeedPostOut[]>([]);
@@ -555,13 +557,12 @@ export function InnovationFeedPanel({
 
                     <button
                       type="button"
-                      onClick={() =>
-                        openChatbot(
-                          post.source_doc_title
-                            ? `Summarize "${post.source_doc_title}" and key takeaways from "${post.title}".`
-                            : `Tell me what our team docs say related to: ${post.title}`,
-                        )
-                      }
+                      onClick={() => {
+                        const prompt = post.source_doc_title
+                          ? `Summarize "${post.source_doc_title}" and key takeaways from "${post.title}".`
+                          : `Tell me what our team docs say related to: ${post.title}`;
+                        router.push(`/chat?prompt=${encodeURIComponent(prompt)}`);
+                      }}
                       className="inline-flex items-center gap-1 rounded-full bg-[#F3F3F4] px-3 py-1 text-[11px] font-semibold text-[#18181B] transition-colors hover:bg-[#E85D3F] hover:text-white"
                     >
                       <Sparkles className="h-3 w-3" />

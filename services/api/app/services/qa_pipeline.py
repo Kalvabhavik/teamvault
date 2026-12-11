@@ -99,7 +99,11 @@ async def run_qa_sse_pipeline(
     user_id: UUID = user["id"]
     team_id: UUID = request_body.team_id
     settings = container.settings
-    pep = PolicyEnforcementPoint(postgres=container.postgres, openfga=container.openfga)
+    pep = PolicyEnforcementPoint(
+        postgres=container.postgres,
+        openfga=container.openfga,
+        perm_cache=container.perm_cache,
+    )
 
     with container.langfuse.trace_qa(
         trace_id=trace_id,
@@ -253,6 +257,8 @@ async def run_qa_sse_pipeline(
                 grade=grade,
                 locked_count=len(locked_docs),
                 settings=settings,
+                history=request_body.history,
+                llm_limiter=container.llm_limiter,
             ):
                 yield (
                     "token",

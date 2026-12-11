@@ -8,6 +8,8 @@ from collections.abc import AsyncIterator
 from typing import Any
 
 from app.core.config import Settings
+from app.core.scale_guards import LLMConcurrencyLimiter
+from app.schemas.conversations import ChatHistoryTurn
 from app.schemas.qa import CRAGGrade
 
 logger = logging.getLogger("teamrag.synthesizer")
@@ -72,6 +74,8 @@ async def stream_answer_tokens(
     grade: CRAGGrade,
     locked_count: int,
     settings: Settings,
+    history: list[ChatHistoryTurn] | None = None,
+    llm_limiter: LLMConcurrencyLimiter | None = None,
 ) -> AsyncIterator[str]:
     """Stream grounded synthesis tokens strictly from PEP-verified chunks."""
     if grade == "INSUFFICIENT" or not chunks:
@@ -82,7 +86,7 @@ async def stream_answer_tokens(
             yield part
         return
 
-    if _has_llm_key(settings):
+    if _has_llm_key(settings) and not (llm_limiter and llm_limiter.is_circuit_open()):
         try:
             import litellm
 
@@ -96,25 +100,43 @@ async def stream_answer_tokens(
                 "using ONLY the authorized context excerpts below. Cite sources inline as [1], [2], etc. "
                 "If the excerpts do not fully answer the question, state the gap explicitly."
             )
+            messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
+            if history:
+                for turn in history[-8:]:
+                    messages.append({"role": turn.role, "content": turn.content[:2000]})
             user_prompt = f"Question: {query}\n\nAuthorized Context:\n{context_blocks}"
-            stream = await litellm.acompletion(
-                model=settings.litellm_model,
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
-                ],
-                temperature=0.1,
-                stream=True,
-            )
+            messages.append({"role": "user", "content": user_prompt})
+
+            async def _run_completion() -> AsyncIterator[str]:
+                stream = await litellm.acompletion(
+                    model=settings.litellm_model,
+                    messages=messages,
+                    temperature=0.1,
+                    stream=True,
+                )
+                async for part in stream:
+                    delta = part.choices[0].delta.content if part.choices else None
+                    if delta:
+                        yield str(delta)
+
             emitted = False
-            async for part in stream:
-                delta = part.choices[0].delta.content if part.choices else None
-                if delta:
+            if llm_limiter is not None:
+                async with llm_limiter.semaphore:
+                    async for delta in _run_completion():
+                        emitted = True
+                        yield delta
+                if emitted:
+                    llm_limiter.record_success()
+                    return
+            else:
+                async for delta in _run_completion():
                     emitted = True
-                    yield str(delta)
-            if emitted:
-                return
+                    yield delta
+                if emitted:
+                    return
         except Exception as exc:  # noqa: BLE001
+            if llm_limiter is not None:
+                llm_limiter.record_failure()
             logger.debug("LiteLLM streaming fallback activated: %s", exc)
 
     offline = _build_offline_answer(
