@@ -233,35 +233,7 @@ teamvault/
 
 ---
 
-## Verification Status (Verified & Observed)
 
-| Suite | Command Run | Observed Result | Scope Note |
-| :--- | :--- | :--- | :--- |
-| **Infra & Manifests** | `python3 scripts/verify_infra.py` | **8 passed, 1 skipped, 0 failed** | Validates `docker-compose.yml`, SQL `001`–`003`, `model.fga`, Cypher constraints, `80` Python AST compiles; live Docker check skipped when Docker daemon is absent on host |
-| **API Lint & Tests** | `ruff check` + `pytest -q services/api/tests` | **All lint clean; 15 passed (`7.36s`)** | Auth, teams, doc visibility, Q&A PEP isolation, SSE approvals, conversations CRUD, 200-user burst concurrency, Groq config, HTTP + stdio MCP |
-| **Worker Pipeline** | `pytest -q services/worker/tests` | **5 passed (`2.97s`)** | Ingestion idempotency, 3-retry poison-pill DLQ, outbox relay recovery, PDF/DOCX/MD parsing |
-| **Phase 6 Security & RAGAS** | `pytest -q tests` | **21 passed (`16.73s`)** | Prompt injection leakage resistance, hidden doc `404` masking, expiring TTL grants, DLQ, offline RAGAS metrics |
-| **Frontend Build & Checks** | `tsc --noEmit`, `npm run lint`, `node --test`, `npm run build` | **0 TS/ESLint errors; 3/3 unit tests; 9/9 Next.js pages built** | Verified production bundle across all App Router pages |
-
-> **Honesty & Live Environment Note:** Backend, worker, and Phase-6 tests above verify security boundaries and pipeline contracts against deterministic in-memory protocol stores (`FakePostgresStore`, `FakeOpenFGAStore`, `FakeQdrantStore`, `FakeNeo4jStore`) because Docker Engine was not installed on the build host. Running end-to-end checks against the live 15-container Docker Compose stack is Step 1 of the P0 Production Checklist below.
 
 ---
 
-## Production Readiness Roadmap
-
-Full operational details are documented in [docs/TEAMVAULT_FINAL_REPORT_AND_ROADMAP.md](docs/TEAMVAULT_FINAL_REPORT_AND_ROADMAP.md) and [docs/teamvault_final_report.tex](docs/teamvault_final_report.tex).
-
-- **P0 — Before Opening to Real Users**
-  1. Provision a Linux VPS (`>= 4 vCPU`, `8–16 GB RAM`, `60 GB SSD`) with Docker Engine + Compose v2.
-  2. Create `.env`, rotate all dev secrets (`JWT_SECRET_KEY`, Postgres/MinIO/Neo4j/Langfuse credentials), configure `GROQ_API_KEY`, `FRONTEND_URL`, and `CORS_ORIGINS`.
-  3. Boot `docker compose up --build -d`, confirm `teamvault-infra-init` exits `0`, and run `python3 scripts/verify_infra.py --require-live` plus Playwright E2E against live containers.
-  4. Place **Caddy, Certbot + Nginx, or Cloudflare TLS** in front of port `8088` (`https://`) — HTTPS is mandatory in browsers for **Voice Microphone** (`Web Speech API`), SSE streams, and JWT security.
-  5. Schedule encrypted daily backups for `teamvault` + `openfga` PostgreSQL databases, Qdrant snapshots, Neo4j dumps, and MinIO objects.
-- **P1 — Short-Term Hardening:** Enable true semantic vectors (`OPENAI_API_KEY` or internal `1536`-dim embedding service), transactional email verification/invites, Langfuse keys + Sentry + DLQ alerts, GitHub Actions CI, and live `tests/ragas/eval_ragas.py --live` threshold tuning.
-- **P2 — V2 Expansion:** Campus/Enterprise SSO (Google/Microsoft/OIDC -> OpenFGA group mapping), Slack/Discord/Teams approval bots, document version diffs with Drive/Notion connectors, and compliance audit exports.
-
----
-
-## Engineering Logbook
-
-Every milestone of TeamVault (infrastructure, PEP, worker pipeline, Soft-Glass Bento redesign, Innovation Feed, `/chat` scaling, Groq + MCP integration, video pipeline, and A/V sync) is documented step-by-step in beginner-friendly LaTeX under [docs/swarm_logs/master_logbook.tex](docs/swarm_logs/master_logbook.tex).
