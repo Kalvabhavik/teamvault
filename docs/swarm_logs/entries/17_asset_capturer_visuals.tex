@@ -1,0 +1,67 @@
+% Asset Capturer completion log for Team-RAG Launch Video Phase 2 Visual Assets.
+
+\section{[17] Phase 2 Visual Assets: Live UI Captures \& Glassmorphic Backdrops --- Worker: \texttt{asset-capturer}}
+\label{sec:17_asset_capturer_visuals}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Worker Role:} \texttt{asset-capturer}
+    \item \textbf{Phase / Milestone:} Phase 2 --- Visual Assets (\texttt{docs/marketing/assets/})
+    \item \textbf{Timestamp / Status:} 2026-12-11 17:58 --- \textbf{COMPLETED}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+To build a credible product launch film, every software screen shown on camera must come from the real, running application rather than mockups. Using headless Chromium driven over the Chrome DevTools Protocol (CDP) against the live Next.js (\texttt{http://localhost:3000}) and FastAPI (\texttt{http://127.0.0.1:8000}) stack, we captured 11 crisp \texttt{1440x900} screenshots demonstrating real user flows---including Bob Student hitting a zero-leakage locked card, Prof. Alice Rao approving access in real time, and the unlocked answer revealing \texttt{DIST-2026-WAIVER} with citations. Alongside these live captures, we synthesized 3 bespoke \texttt{1920x1080} dark obsidian (\texttt{\#0F1115}) and Coral Glow (\texttt{\#E85D3F}) glassmorphic backdrops with zero garbled text to anchor Acts I, II, IV, and V.
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{6.2cm} p{2.5cm} p{6.0cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Dimensions} & \textbf{What It Shows \& Storyboard Mapping} \\
+\midrule
+\endhead
+docs/marketing/assets/ui\_upload\_visibility.png & \texttt{1440x900} & Upload Document modal with Public/Private cards and \textit{Discoverable when locked} toggle (Act II, 2.1). \\
+docs/marketing/assets/ui\_locked\_request\_card.png & \texttt{1440x900} & Bob Student \texttt{/chat} showing locked \textit{Prof. Rao Private Grading Rubric} card with zero secret leaked (Act II, 2.2). \\
+docs/marketing/assets/ui\_approvals\_inbox.png & \texttt{1440x900} & Prof. Alice Rao \texttt{/requests} inbox with pending request, duration selector, \textit{Approve} and \textit{Deny} buttons (Act II, 2.3). \\
+docs/marketing/assets/ui\_approved\_rerun\_answer.png & \texttt{1440x900} & Bob Student \texttt{/chat} post-approval revealing \texttt{DIST-2026-WAIVER}, \texttt{CRAG: CORRECT}, and \texttt{[1]--[4]} source cards (Act II, 2.3). \\
+docs/marketing/assets/ui\_dashboard\_feed\_stone.png & \texttt{1440x900} & Soft Stone Dashboard and Innovation Feed with cross-team posts and \textit{Save to Vector DB} CTA (Act III, 3.1). \\
+docs/marketing/assets/ui\_dashboard\_feed\_midnight.png & \texttt{1440x900} & Midnight Dark Dashboard and Innovation Feed showcasing dark obsidian Soft-Glass Bento cards (Act III, 3.3). \\
+docs/marketing/assets/ui\_chat\_streaming\_stone.png & \texttt{1440x900} & Dedicated \texttt{/chat} workspace in \texttt{AI-402 Systems Lab} showing \texttt{920ms -> 185ms} caching answer, citations, and Voice Mic (Act III, 3.2). \\
+docs/marketing/assets/ui\_chat\_paper.png & \texttt{1440x900} & Dedicated \texttt{/chat} workspace rendered in Warm Paper editorial theme (Act III, 3.3). \\
+docs/marketing/assets/ui\_appearance\_modal.png & \texttt{1440x900} & Theme \& Typography modal displaying Soft Stone, Midnight Dark, Warm Paper cards and 14px/16px/18px scales (Act III, 3.3). \\
+docs/marketing/assets/ui\_mcp\_remote.png & \texttt{1440x900} & Connect MCP Server modal on \textit{Remote HTTP (OpenAI / Claude Web)} tab with \texttt{/mcp} URL and OpenAI snippet (Act IV, 4.2). \\
+docs/marketing/assets/ui\_mcp\_stdio.png & \texttt{1440x900} & Connect MCP Server modal on \textit{Claude Desktop / Cursor (stdio)} tab showing \texttt{claude\_desktop\_config.json} (Act IV, 4.2). \\
+docs/marketing/assets/bg\_act1\_obsidian\_fracture.png & \texttt{1920x1080} & Synthesized obsidian \texttt{\#0F1115} fractured 3D glass security vault shards with Coral Glow and crimson refraction (Act I). \\
+docs/marketing/assets/bg\_act2\_vault\_graph.png & \texttt{1920x1080} & Synthesized Soft-Glass vector graph lattice with depth-of-field bokeh and Coral Glow threads (Acts II \& IV). \\
+docs/marketing/assets/bg\_act5\_finale\_bento.png & \texttt{1920x1080} & Synthesized architectural obsidian stage with radial Coral Glow aurora halo and frosted glass shelves (Act V). \\
+\bottomrule
+\end{longtable}
+
+\subsection{How It Works Step-by-Step}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Dual-Context CDP Capture:} Launched headless \texttt{/usr/bin/chromium} (\texttt{1440x900}, \texttt{deviceScaleFactor=1}) with isolated browser contexts via \texttt{Target.createBrowserContext} for Bob Student (\texttt{bob@college.edu}) and Prof. Alice Rao (\texttt{alice@college.edu}).
+    \item \textbf{Live Zero-Leakage \& Auto Re-Run Proof:} Bob queried the private grading rubric and captured \texttt{ui\_locked\_request\_card.png} after verifying \texttt{DIST-2026-WAIVER} was absent from the DOM, then submitted an access request. Alice captured \texttt{ui\_approvals\_inbox.png} and approved the grant, unlocking Bob's \texttt{/chat} answer with inline citations (\texttt{ui\_approved\_rerun\_answer.png}).
+    \item \textbf{Themes, Feed, \& MCP Dialogs:} Alice switched across Soft Stone, Midnight Dark, and Warm Paper themes, switched to \texttt{AI-402 Systems Lab} to capture the \texttt{920ms -> 185ms} caching benchmark answer, and captured both Remote HTTP and stdio tabs of the Connect MCP modal.
+    \item \textbf{Procedural Glassmorphic Backdrops:} Rendered the 3 \texttt{1920x1080} backdrops via Python (\texttt{numpy} + \texttt{Pillow}) using radial falloff lighting, Gaussian-blurred glass depth planes, specular rim highlights, and subtle film grain with zero text.
+    \item \textbf{Visual \& Dimension Audit:} Every PNG was inspected visually with \texttt{read\_file} and verified programmatically via PIL for exact resolution (\texttt{1440x900} / \texttt{1920x1080}) and RGB format.
+\end{enumerate}
+
+\subsection{Verification \& Commands Run}
+\begin{lstlisting}
+# UI Capture & Backdrop Generation:
+# node .../scratch/capture_ui.mjs
+# node .../scratch/capture_fix_and_mcp.mjs
+# node .../scratch/recapture_rerun.mjs
+# python3 .../scratch/generate_backdrops.py
+
+# Dimension & Integrity Verification (PIL):
+# python3 verification check across all 14 files in docs/marketing/assets/
+# Observed result:
+#   11 UI screenshots: (1440, 900) RGB, 178KB - 300KB each
+#   3 Backdrops:       (1920, 1080) RGB, 2.74MB - 2.82MB each
+#   ALL 14 ASSETS VERIFIED AND 6 MILESTONES COPIED.
+\end{lstlisting}
+
+\subsection{Next Dependencies / Notes for Other Workers}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Share Workspace Path:} All 14 PNGs and this log entry live in \texttt{/home/lucky/.gemini/antigravity/worktrees/a0e136e9-0242-4b9c-baff-12b66d6eab2e/swarm-asset-capturer-f6bdaee4} for \texttt{@coordinator} to land into the main workspace before Phase 3 (\texttt{@motion-engineer}) renders.
+    \item \textbf{Exact Manifest Alignment:} All filenames and resolutions match \texttt{assetManifest} in \texttt{docs/marketing/storyboard.json} 1:1.
+\end{itemize}

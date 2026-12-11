@@ -1,0 +1,59 @@
+\section{[16] Launch Video Storyboard, Script, Captions \& Host Tool Audit --- Worker: \texttt{creative-director}}
+\label{sec:16_creative_director_storyboard}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Worker Role:} \texttt{creative-director}
+    \item \textbf{Phase / Milestone:} Phase 1 --- Marketing Video Creative Direction, Storyboard \& Host Capabilities Audit
+    \item \textbf{Timestamp / Status:} 2026-12-11 12:12 UTC --- \textbf{COMPLETED}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+Before capturing UI screenshots, synthesizing audio, or rendering 60fps video, a video production pipeline needs an exact blueprint so every team works from the same clock and technical facts. We designed a 75-second (4,500-frame at 60fps) 5-Act storyboard covering both 16:9 widescreen (\texttt{1920x1080}) and 9:16 vertical (\texttt{1080x1920}) cuts, grounded directly in Team-RAG's shipped architecture (\texttt{architecture\_plan.tex} and Swarm Logs 13--15). We also audited the host machine's installed compilers, browsers, Python packages, and live servers so downstream capture, audio, and rendering agents know exact executable paths and offline constraints.
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{5.5cm} p{3.5cm} p{6.0cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Symbols / Tables} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+docs/marketing/storyboard.json & \texttt{acts}, \texttt{scenes}, \texttt{assetManifest}, \texttt{audioPlan}, \texttt{hostToolAudit} & Machine-readable 75s / 4,500-frame @ 60fps production spec with exact frame ranges, 16:9 \& 9:16 framing, SFX cues, UI asset IDs, and verified tool audit. \\
+\midrule
+docs/marketing/script.md & Acts I--V Shot List & Editorial voiceover script, on-screen kinetic titles, architectural fact sheet, and music/SFX timing guide. \\
+\midrule
+docs/marketing/captions.srt & SubRip cues 1--13 (\texttt{00:00:00}--\texttt{00:01:15}) & Time-aligned kinetic subtitles (1--2 concise lines per cue) synchronized to \texttt{storyboard.json} scenes. \\
+\midrule
+docs/swarm\_logs/entries/16\_creative\_director\_storyboard.tex & \texttt{sec:16\_creative\_director\_storyboard} & Phase 1 completion report and downstream handoff notes. \\
+\bottomrule
+\end{longtable}
+
+\subsection{How It Works Step-by-Step}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Architecture \& UI Grounding:} Audited \texttt{architecture\_plan.tex}, \texttt{apps/web/src/app/globals.css}, \texttt{services/api/app/mcp\_server.py}, \texttt{services/api/app/local\_demo.py}, and Swarm Logs 13--15 so every metric (\texttt{200+} concurrent users, \texttt{500 -> 40} PgBouncer pool, \texttt{<20ms} cache hits, \texttt{920ms -> 185ms} benchmark, \texttt{groq/llama-3.3-70b-versatile}, \texttt{/mcp} JSON-RPC \texttt{2025-03-26}) and theme palette (\texttt{\#0F1115} Obsidian, \texttt{\#E85D3F} Coral Glow, Soft Stone, Midnight Dark, Warm Paper) is accurate.
+    \item \textbf{Host Tool Audit:} Verified \texttt{/usr/bin/ffmpeg} (\texttt{n9.0.2}, \texttt{libx264} + \texttt{aac} + \texttt{loudnorm}), \texttt{/usr/bin/ffprobe} (\texttt{n9.0.2}), \texttt{/usr/bin/node} (\texttt{v26.13.1}), \texttt{/usr/bin/npm} (\texttt{12.2.2}), \texttt{/usr/bin/chromium} (\texttt{157.0.8103.38}), \texttt{/usr/bin/google-chrome-stable}, and \texttt{/usr/bin/python3} (\texttt{3.14.10} with \texttt{numpy 2.5.4}, \texttt{wave}, \texttt{PIL 13.0.0}). Confirmed local TTS binaries (\texttt{espeak}, \texttt{espeak-ng}, \texttt{piper}, \texttt{kokoro}) and Python TTS/Playwright packages are absent, while \texttt{http://localhost:3000}, \texttt{http://127.0.0.1:8000/health}, and \texttt{https://registry.npmjs.org/remotion} all return HTTP \texttt{200} when executed outside the network sandbox.
+    \item \textbf{5-Act Storyboard Authoring:} Structured Acts I--V across \texttt{0--15s}, \texttt{15--32s}, \texttt{32--48s}, \texttt{48--63s}, and \texttt{63--75s} with 11 named \texttt{1440x900} UI screenshot targets and 3 generated \texttt{1920x1080} glassmorphic backdrops.
+\end{enumerate}
+
+\subsection{Verification \& Commands Run}
+\begin{lstlisting}
+# Host tool & package audit:
+which ffmpeg ffprobe node npm npx python3 chromium google-chrome-stable
+ffmpeg -version | head -n 2
+node -v && npm -v && python3 --version
+# Observed: ffmpeg n9.0.2 (libx264, aac, loudnorm), ffprobe n9.0.2,
+# Node v26.13.1, npm 12.2.2, Python 3.14.10 (numpy 2.5.4, wave, PIL 13.0.0),
+# /usr/bin/chromium (157.0.8103.38), /usr/bin/google-chrome-stable.
+# Absent: espeak, espeak-ng, piper, kokoro, scipy, pydub, edge_tts, playwright.
+
+# Live server & npm registry check (outside sandbox):
+curl -s -o /dev/null -w "frontend_3000:%{http_code}\n" http://localhost:3000
+curl -s -o /dev/null -w "backend_8000:%{http_code}\n" http://127.0.0.1:8000/health
+curl -s -o /dev/null -w "npm_registry:%{http_code}\n" https://registry.npmjs.org/remotion
+# Observed: frontend_3000:200, backend_8000:200, npm_registry:200
+\end{lstlisting}
+
+\subsection{Next Dependencies / Notes for Other Workers}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{\texttt{@asset-capturer}:} Follow \texttt{assetManifest} in \texttt{docs/marketing/storyboard.json} (11 \texttt{1440x900} live UI captures + 3 \texttt{1920x1080} backdrops). Use \texttt{/usr/bin/chromium} or browser subagent against \texttt{http://localhost:3000} (note: localhost requires unsandboxed execution).
+    \item \textbf{\texttt{@audio-engineer}:} Follow \texttt{audioPlan} and scene timecodes in \texttt{docs/marketing/storyboard.json} and \texttt{docs/marketing/script.md}. Note that local CLI/Python TTS engines (\texttt{espeak-ng}, \texttt{piper}, \texttt{edge\_tts}) are not pre-installed, whereas \texttt{numpy 2.5.4}, \texttt{wave}, and \texttt{ffmpeg n9.0.2} (\texttt{loudnorm}, \texttt{amix}) are ready for 48kHz stereo synthesis to \texttt{-14 LUFS}.
+    \item \textbf{\texttt{@motion-engineer}:} Both \texttt{node v26.13.1}, \texttt{/usr/bin/chromium}, \texttt{ffmpeg n9.0.2}, and \texttt{registry.npmjs.org} (outside sandbox) are available; configure Remotion or Playwright-core to point to \texttt{/usr/bin/chromium} to avoid redundant browser downloads.
+\end{itemize}

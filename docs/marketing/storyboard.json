@@ -1,0 +1,537 @@
+{
+  "project": "Team-RAG Launch Film",
+  "version": "1.0.0",
+  "meta": {
+    "durationSeconds": 75,
+    "fps": 60,
+    "totalFrames": 4500,
+    "formats": [
+      {
+        "id": "landscape_1080p",
+        "width": 1920,
+        "height": 1080,
+        "aspectRatio": "16:9",
+        "outputPath": "docs/marketing/team_rag_launch_1080p.mp4"
+      },
+      {
+        "id": "vertical_9x16",
+        "width": 1080,
+        "height": 1920,
+        "aspectRatio": "9:16",
+        "outputPath": "docs/marketing/team_rag_launch_vertical_9x16.mp4"
+      }
+    ],
+    "brandPalette": {
+      "obsidian": "#0F1115",
+      "midnightCard": "#1E2028",
+      "coralGlow": "#E85D3F",
+      "softStone": "#B4B6B9",
+      "softStonePanel": "#F3F3F4",
+      "warmPaper": "#EBE5D8",
+      "inkDark": "#141415",
+      "inkLight": "#F4F4F5",
+      "alertRed": "#DC2626",
+      "emeraldVerified": "#10B981"
+    },
+    "typography": {
+      "displaySans": "Inter / DejaVu Sans",
+      "mono": "Fira Code / DejaVu Sans Mono",
+      "captionStyle": "Kinetic center-lower pill on obsidian backdrop; bold Coral Glow (#E85D3F) keyword emphasis"
+    },
+    "liveAppContext": {
+      "frontendUrl": "http://localhost:3000",
+      "backendUrl": "http://127.0.0.1:8000",
+      "seededAccount": {
+        "email": "alice@college.edu",
+        "password": "password123",
+        "displayName": "Prof. Alice Rao",
+        "secondaryUser": "bob@college.edu (Bob Student)"
+      },
+      "seededTeams": [
+        "CS-301 Distributed Systems",
+        "AI-402 Systems Lab"
+      ],
+      "seededDocs": [
+        "CS301_Public_Syllabus.md (public)",
+        "Prof_Rao_Private_Grading_Rubric.md (private, discoverable=true, secret=DIST-2026-WAIVER)",
+        "Hybrid_CRAG_Caching_Benchmarks.md (public, AI-402 Systems Lab, 920ms -> 185ms)"
+      ]
+    }
+  },
+  "hostToolAudit": {
+    "auditedAt": "2026-12-11T12:11:00Z",
+    "ffmpeg": {
+      "path": "/usr/bin/ffmpeg",
+      "version": "n9.0.2",
+      "encoders": ["libx264", "aac"],
+      "filters": ["loudnorm", "amix", "drawtext", "subtitles", "ass"]
+    },
+    "ffprobe": {
+      "path": "/usr/bin/ffprobe",
+      "version": "n9.0.2"
+    },
+    "node": {
+      "nodePath": "/usr/bin/node",
+      "nodeVersion": "v26.13.1",
+      "npmVersion": "12.2.2",
+      "npxVersion": "12.2.2",
+      "remotionInstalledLocally": false,
+      "npmRegistryReachableOutsideSandbox": true
+    },
+    "browsers": {
+      "chromium": "/usr/bin/chromium (157.0.8103.38 Arch Linux)",
+      "googleChrome": "/usr/bin/google-chrome-stable",
+      "playwrightPreinstalled": false,
+      "msPlaywrightCachePresent": false,
+      "noteForDownstream": "Install playwright-core pointing executablePath to /usr/bin/chromium (or /usr/bin/google-chrome-stable) outside sandbox, or use Remotion with local Chromium executable."
+    },
+    "python": {
+      "path": "/usr/bin/python3",
+      "version": "3.14.10",
+      "availablePackages": ["numpy 2.5.4", "wave (stdlib)", "PIL 13.0.0"],
+      "missingAudioPackages": ["scipy", "pydub", "soundfile", "librosa", "edge_tts", "gtts", "pyttsx3"],
+      "missingCliTtsBinaries": ["espeak", "espeak-ng", "piper", "kokoro", "festival", "flite"]
+    },
+    "fonts": ["DejaVu Sans", "DejaVu Sans Mono", "DejaVu Serif", "Fira Code", "FiraCode Nerd Font"],
+    "liveServers": {
+      "frontend3000": "HTTP 200 (reachable outside sandbox)",
+      "backend8000": "HTTP 200 on /health (reachable outside sandbox)"
+    }
+  },
+  "acts": [
+    {
+      "actNumber": 1,
+      "id": "act1_problem",
+      "title": "The Problem",
+      "headline": "Your Team's AI Has a Trust Problem",
+      "startSec": 0,
+      "endSec": 15,
+      "startFrame": 0,
+      "endFrame": 900,
+      "mood": "Tense obsidian, high-contrast red security warning glitches, kinetic urgency",
+      "scenes": [
+        {
+          "id": "1.1_hook_leak",
+          "startSec": 0,
+          "endSec": 5,
+          "startFrame": 0,
+          "endFrame": 300,
+          "onScreenTitle": "Your Team's AI Has a Trust Problem",
+          "onScreenBadge": "PROMPT INJECTION RISK",
+          "narration": "Standard team chatbots force an ugly choice: lock everything in silos, or risk leaking private secrets to the wrong prompt.",
+          "visualDirection16x9": "Obsidian #0F1115 backdrop with generated 3D fractured glass vault (bg_act1_obsidian_fracture.png). Kinetic red alert scanline pulses as a naive RAG prompt extracts a blurred secret token ('DIST-2026-WAIVER') before slamming shut with a Coral Glow lock.",
+          "visualDirection9x16": "Vertical stacked layout: upper 45% obsidian 3D vault graphic, center kinetic headline 'Your Team's AI Has a Trust Problem', lower simulated prompt-injection terminal flash.",
+          "requiredAssets": ["bg_act1_obsidian_fracture"],
+          "motionEffects": ["kinetic_word_stagger", "chromatic_glitch_pulse", "red_scanline_sweep"],
+          "sfxCues": [
+            { "timeSec": 0.0, "type": "sub_bass_impact" },
+            { "timeSec": 2.2, "type": "glitch_alert_chirp" }
+          ]
+        },
+        {
+          "id": "1.2_silo_trap",
+          "startSec": 5,
+          "endSec": 10,
+          "startFrame": 300,
+          "endFrame": 600,
+          "onScreenTitle": "Siloed Docs. Fragile Prompts.",
+          "onScreenBadge": "NO DETERMINISTIC BOUNDARY",
+          "narration": "When you rely on LLM instructions to guard sensitive files, one clever query breaks the wall.",
+          "visualDirection16x9": "Split Soft-Glass Bento cards drifting apart in 3D perspective: left card shows isolated PDF silos; right card shows an unguarded LLM prompt window flashing 'POLICY BYPASSED' in #DC2626.",
+          "visualDirection9x16": "Vertical card stack zooming inward: siloed folder icons above, 'POLICY BYPASSED' warning pill pulsing at center.",
+          "requiredAssets": ["bg_act1_obsidian_fracture"],
+          "motionEffects": ["3d_card_drift", "alert_pulse"],
+          "sfxCues": [
+            { "timeSec": 5.2, "type": "whoosh_tight" }
+          ]
+        },
+        {
+          "id": "1.3_shift_to_teamrag",
+          "startSec": 10,
+          "endSec": 15,
+          "startFrame": 600,
+          "endFrame": 900,
+          "onScreenTitle": "Enforce Access Before the LLM.",
+          "onScreenBadge": "TEAM-RAG SECURITY BOUNDARY",
+          "narration": "Team-RAG enforces document permissions deterministically in code before a single token ever reaches the model.",
+          "visualDirection16x9": "Red static snaps into a crisp Coral Glow (#E85D3F) geometric shield line bisecting the frame. Soft Stone light sweeps across the screen at 14.5s leading into the Act II drop.",
+          "visualDirection9x16": "Horizontal Coral Glow shield beam sweeps upward across vertical canvas, clearing the red glitch into Soft-Glass Bento daylight.",
+          "requiredAssets": ["bg_act1_obsidian_fracture"],
+          "motionEffects": ["coral_beam_wipe", "tension_riser_zoom"],
+          "sfxCues": [
+            { "timeSec": 13.8, "type": "riser_sweep" },
+            { "timeSec": 15.0, "type": "beat_drop_chime" }
+          ]
+        }
+      ]
+    },
+    {
+      "actNumber": 2,
+      "id": "act2_zero_leakage",
+      "title": "Zero-Leakage Architecture",
+      "headline": "Ask Freely. Share Safely.",
+      "startSec": 15,
+      "endSec": 32,
+      "startFrame": 900,
+      "endFrame": 1920,
+      "mood": "Clean Soft Stone daylight clarity, authoritative precision, gratifying unlock climax",
+      "scenes": [
+        {
+          "id": "2.1_upload_outbox",
+          "startSec": 15,
+          "endSec": 20,
+          "startFrame": 900,
+          "endFrame": 1200,
+          "onScreenTitle": "Ask Freely. Share Safely.",
+          "onScreenBadge": "PUBLIC · PRIVATE · HIDDEN",
+          "narration": "Upload files as Public, Private, or Hidden. A Transactional Outbox indexes every chunk across Qdrant Hybrid search, Neo4j GraphRAG, and OpenFGA.",
+          "visualDirection16x9": "3D tilted Soft-Glass Bento frame showing real UI capture of Upload visibility toggles (ui_upload_visibility.png), flanked by animated floating tech pills: 'Transactional Outbox', 'Qdrant Dense + BM25', 'Neo4j GraphRAG', 'OpenFGA ReBAC'.",
+          "visualDirection9x16": "Upper frame displays real Upload visibility modal capture; lower third animates 4 stacked architecture pills pulsing in Coral Glow.",
+          "requiredAssets": ["ui_upload_visibility", "bg_act2_vault_graph"],
+          "motionEffects": ["3d_bento_tilt", "spotlight_cursor_click", "staggered_pill_pop"],
+          "sfxCues": [
+            { "timeSec": 16.0, "type": "soft_ui_click" },
+            { "timeSec": 17.5, "type": "soft_ui_click" }
+          ]
+        },
+        {
+          "id": "2.2_locked_discovery",
+          "startSec": 20,
+          "endSec": 26,
+          "startFrame": 1200,
+          "endFrame": 1560,
+          "onScreenTitle": "Zero-Leakage Discovery.",
+          "onScreenBadge": "PEP BLOCKS LOCKED CHUNKS",
+          "narration": "Ask a sensitive question: CRAG grades public context while the Policy Enforcement Point strips restricted text, surfacing only a safe Request Access card.",
+          "visualDirection16x9": "Real screenshot of locked 'Prof. Rao Private Grading Rubric' Request Access card (ui_locked_request_card.png) in Soft-Glass 3D frame. Animated Coral Glow callout highlights: 'Zero private text sent to LLM — Title & Owner only'.",
+          "visualDirection9x16": "Zoomed crop of Request Access card centered at 50% height with Coral Glow badge '0 BYTES LEAKED' above it.",
+          "requiredAssets": ["ui_locked_request_card", "bg_act2_vault_graph"],
+          "motionEffects": ["spotlight_cursor_hover", "pep_shield_highlight"],
+          "sfxCues": [
+            { "timeSec": 22.8, "type": "lock_click_soft" }
+          ]
+        },
+        {
+          "id": "2.3_approve_rerun",
+          "startSec": 26,
+          "endSec": 32,
+          "startFrame": 1560,
+          "endFrame": 1920,
+          "onScreenTitle": "One Approval. Instant Re-Run.",
+          "onScreenBadge": "OPENFGA TUPLE -> LIVE REVEAL",
+          "narration": "Once the owner approves—permanently or with an expiring grant—OpenFGA unlocks the tuple and automatically re-runs the query with full citations.",
+          "visualDirection16x9": "Cursor clicks 'Approve' in real Approvals notification view, triggering an emerald/coral chime ripple that transitions cleanly into the unlocked cited answer screenshot (ui_approved_rerun_answer.png) with [1] inline badges.",
+          "visualDirection9x16": "Top half shows 'Approve' tap pulse; bottom half cross-fades to the unlocked cited answer card.",
+          "requiredAssets": ["ui_approvals_inbox", "ui_approved_rerun_answer"],
+          "motionEffects": ["cursor_approve_tap", "ripple_unlock_wipe", "citation_badge_glow"],
+          "sfxCues": [
+            { "timeSec": 27.2, "type": "approval_chime_hero" },
+            { "timeSec": 29.0, "type": "whoosh_clean" }
+          ]
+        }
+      ]
+    },
+    {
+      "actNumber": 3,
+      "id": "act3_innovation_chat",
+      "title": "Cross-Team Innovation & Dedicated /chat",
+      "headline": "Stop Reinventing. Start Compounding.",
+      "startSec": 32,
+      "endSec": 48,
+      "startFrame": 1920,
+      "endFrame": 2880,
+      "mood": "Collaborative momentum, fluid workspace transitions, tactile UI craft",
+      "scenes": [
+        {
+          "id": "3.1_innovation_feed",
+          "startSec": 32,
+          "endSec": 39,
+          "startFrame": 1920,
+          "endFrame": 2340,
+          "onScreenTitle": "Stop Reinventing. Start Compounding.",
+          "onScreenBadge": "INNOVATION FEED · 1-CLICK ADOPT",
+          "narration": "Teams share breakthroughs on the Innovation Feed. Like, comment, and adopt another lab's benchmarks straight into your Vector DB in one click—isolated via Copy-on-Adopt.",
+          "visualDirection16x9": "Real Dashboard Innovation Feed screenshot (ui_dashboard_feed_stone.png) showcasing 'Hybrid CRAG Caching Benchmarks (920ms -> 185ms)'. Spotlight cursor clicks Like, opens thread, and clicks 'Save to My Vector DB' with an animated Outbox clone badge.",
+          "visualDirection9x16": "Centered Innovation Feed post card with zoomed focus on the 'Save to My Vector DB' Coral Glow button.",
+          "requiredAssets": ["ui_dashboard_feed_stone"],
+          "motionEffects": ["pan_and_zoom_card", "cursor_adopt_click", "counter_increment"],
+          "sfxCues": [
+            { "timeSec": 34.5, "type": "soft_ui_click" },
+            { "timeSec": 36.8, "type": "adopt_success_chime" }
+          ]
+        },
+        {
+          "id": "3.2_dedicated_chat",
+          "startSec": 39,
+          "endSec": 44,
+          "startFrame": 2340,
+          "endFrame": 2640,
+          "onScreenTitle": "Dedicated /chat Workspace.",
+          "onScreenBadge": "HISTORY · VOICE MIC · CODE COPY",
+          "narration": "Switch to the full-screen /chat workspace with persistent history, Voice Mic dictation, Edit and Regenerate, and one-click code copy.",
+          "visualDirection16x9": "Real /chat screenshot (ui_chat_streaming_stone.png) showing left Conversation History sidebar, active Voice Mic pulse, streaming answer with [1] citations, and CodeBlockCard 'Copy code' interaction.",
+          "visualDirection9x16": "Pan across left history drawer into main streaming response + Voice Mic pill.",
+          "requiredAssets": ["ui_chat_streaming_stone"],
+          "motionEffects": ["bento_parallax_pan", "mic_waveform_pulse"],
+          "sfxCues": [
+            { "timeSec": 40.5, "type": "mic_activate_pop" }
+          ]
+        },
+        {
+          "id": "3.3_theme_morph",
+          "startSec": 44,
+          "endSec": 48,
+          "startFrame": 2640,
+          "endFrame": 2880,
+          "onScreenTitle": "Three Themes. Your Focus.",
+          "onScreenBadge": "SOFT STONE · MIDNIGHT DARK · WARM PAPER",
+          "narration": "Shift effortlessly between Soft Stone, Midnight Dark, and Warm Paper with custom SoftSelect controls.",
+          "visualDirection16x9": "Smooth diagonal wipe morphing the live UI across Soft Stone (ui_dashboard_feed_stone.png) -> Warm Paper (ui_appearance_paper.png) -> Midnight Dark (ui_dashboard_feed_midnight.png) alongside the AppearanceModal theme cards.",
+          "visualDirection9x16": "Three horizontal theme slices sliding in sync: Soft Stone, Warm Paper, Midnight Dark.",
+          "requiredAssets": ["ui_appearance_modal", "ui_dashboard_feed_midnight", "ui_chat_paper"],
+          "motionEffects": ["diagonal_theme_wipe", "ui_modal_pop"],
+          "sfxCues": [
+            { "timeSec": 45.0, "type": "theme_switch_whoosh" },
+            { "timeSec": 46.5, "type": "theme_switch_whoosh" }
+          ]
+        }
+      ]
+    },
+    {
+      "actNumber": 4,
+      "id": "act4_scale_and_mcp",
+      "title": "Built for Scale & Every AI Client",
+      "headline": "200+ Members. Groq Speed. Your Favorite Chatbot.",
+      "startSec": 48,
+      "endSec": 63,
+      "startFrame": 2880,
+      "endFrame": 3780,
+      "mood": "High-velocity engineering confidence, crisp telemetry, seamless MCP integration",
+      "scenes": [
+        {
+          "id": "4.1_200_user_scale",
+          "startSec": 48,
+          "endSec": 55,
+          "startFrame": 2880,
+          "endFrame": 3300,
+          "onScreenTitle": "200+ Members. Groq Speed.",
+          "onScreenBadge": "PGBOUNCER · REDIS · NGINX SSE · GROQ 70B",
+          "narration": "Built for 200+ concurrent members with PgBouncer pooling, Redis permission caching, unbuffered Nginx SSE, and Groq Llama 3.3 70B inference.",
+          "visualDirection16x9": "Midnight Dark architectural bento grid (over bg_act2_vault_graph.png): animated metric cards counting up cleanly — '200+ Concurrent Users', '500 -> 40 PgBouncer Pool', '<20ms Redis Cache Hit', 'Groq Llama 3.3 70B'.",
+          "visualDirection9x16": "2x2 Soft-Glass Midnight Dark telemetry grid centered in frame with animated progress bars.",
+          "requiredAssets": ["bg_act2_vault_graph"],
+          "motionEffects": ["metric_count_up", "sse_stream_particles", "midnight_bento_stagger"],
+          "sfxCues": [
+            { "timeSec": 48.2, "type": "whoosh_clean" },
+            { "timeSec": 51.0, "type": "telemetry_tick" }
+          ]
+        },
+        {
+          "id": "4.2_connect_mcp",
+          "startSec": 55,
+          "endSec": 63,
+          "startFrame": 3300,
+          "endFrame": 3780,
+          "onScreenTitle": "Your Favorite Chatbot. Zero Leakage.",
+          "onScreenBadge": "CONNECT MCP · CLAUDE & OPENAI",
+          "narration": "Click Connect MCP to plug Team-RAG straight into Claude Desktop via stdio or OpenAI and Claude Web over Streamable HTTP—with the exact same zero-leakage guarantees.",
+          "visualDirection16x9": "Dual tilted 3D cards showing real Connect MCP modal screenshots: Remote HTTP (/mcp + OpenAI Responses API snippet, ui_mcp_remote.png) shifting to Claude Desktop stdio tab (ui_mcp_stdio.png) with Coral Glow 'Same OpenFGA PEP Boundary' badge.",
+          "visualDirection9x16": "Vertical stacked showcase of ui_mcp_remote.png transitioning into ui_mcp_stdio.png with glowing '/mcp' URL pill.",
+          "requiredAssets": ["ui_mcp_remote", "ui_mcp_stdio"],
+          "motionEffects": ["dual_card_tab_flip", "code_highlight_sweep"],
+          "sfxCues": [
+            { "timeSec": 55.2, "type": "soft_ui_click" },
+            { "timeSec": 58.8, "type": "mcp_connect_chime" }
+          ]
+        }
+      ]
+    },
+    {
+      "actNumber": 5,
+      "id": "act5_finale_cta",
+      "title": "Hero Finale & CTA",
+      "headline": "Team-RAG — Collaborate Without Compromise.",
+      "startSec": 63,
+      "endSec": 75,
+      "startFrame": 3780,
+      "endFrame": 4500,
+      "mood": "Triumphant harmonic peak, Apple Keynote bento mosaic lockup, crisp closing resolve",
+      "scenes": [
+        {
+          "id": "5.1_bento_mosaic",
+          "startSec": 63,
+          "endSec": 69,
+          "startFrame": 3780,
+          "endFrame": 4140,
+          "onScreenTitle": "Permission-Aware CRAG + GraphRAG",
+          "onScreenBadge": "DOCKER COMPOSE TURNKEY STACK",
+          "narration": "One Docker Compose stack. Hybrid Qdrant and Neo4j retrieval, OpenFGA security, Innovation Feed, and MCP.",
+          "visualDirection16x9": "Pull-back Soft-Glass Bento mosaic floating over bg_act5_finale_bento.png: 5 crisp UI tiles (Feed, /chat, Request Access, Appearance, Connect MCP) orbiting smoothly with floating Coral Glow metric pills.",
+          "visualDirection9x16": "Vertical cascade of 4 tilted Soft-Glass UI tiles zooming back into a centered emblem.",
+          "requiredAssets": [
+            "bg_act5_finale_bento",
+            "ui_dashboard_feed_stone",
+            "ui_chat_streaming_stone",
+            "ui_locked_request_card",
+            "ui_mcp_remote"
+          ],
+          "motionEffects": ["3d_mosaic_pullback", "glass_shimmer"],
+          "sfxCues": [
+            { "timeSec": 63.0, "type": "whoosh_cinematic" }
+          ]
+        },
+        {
+          "id": "5.2_hero_lockup",
+          "startSec": 69,
+          "endSec": 75,
+          "startFrame": 4140,
+          "endFrame": 4500,
+          "onScreenTitle": "Team-RAG",
+          "onScreenSubtitle": "Collaborate Without Compromise.",
+          "onScreenBadge": "OpenFGA · Qdrant · Neo4j · Groq · /mcp",
+          "narration": "Team-RAG. Collaborate without compromise.",
+          "visualDirection16x9": "Mosaic dissolves cleanly into centered obsidian + Coral Glow logo mark: 'Team-RAG' in crisp display sans, subtitle 'Collaborate Without Compromise.', and bottom pill bar 'OpenFGA ReBAC · Qdrant + Neo4j · Groq 70B · Streamable MCP'. Clean fade-hold on final 1.5s.",
+          "visualDirection9x16": "Centered vertical hero lockup with Coral Glow emblem, large stacked title, and bottom tech-stack pill grid.",
+          "requiredAssets": ["bg_act5_finale_bento"],
+          "motionEffects": ["hero_logo_resolve", "ambient_glow_breathe"],
+          "sfxCues": [
+            { "timeSec": 69.5, "type": "finale_chord_resolve" }
+          ]
+        }
+      ]
+    }
+  ],
+  "assetManifest": {
+    "uiScreenshots": [
+      {
+        "id": "ui_upload_visibility",
+        "filename": "docs/marketing/assets/ui_upload_visibility.png",
+        "resolution": "1440x900",
+        "route": "/documents",
+        "theme": "stone",
+        "description": "Upload Document modal/form showing Public / Private / Discoverable visibility toggles and SoftSelect dropdown."
+      },
+      {
+        "id": "ui_locked_request_card",
+        "filename": "docs/marketing/assets/ui_locked_request_card.png",
+        "resolution": "1440x900",
+        "route": "/chat",
+        "theme": "stone",
+        "description": "Bob Student or unauthorized query showing Locked Private Document 'Prof. Rao Private Grading Rubric' Request Access card with zero secret leaked."
+      },
+      {
+        "id": "ui_approvals_inbox",
+        "filename": "docs/marketing/assets/ui_approvals_inbox.png",
+        "resolution": "1440x900",
+        "route": "/requests",
+        "theme": "stone",
+        "description": "Owner Approvals Inbox showing pending access request with Approve (forever or TTL) and Deny controls."
+      },
+      {
+        "id": "ui_approved_rerun_answer",
+        "filename": "docs/marketing/assets/ui_approved_rerun_answer.png",
+        "resolution": "1440x900",
+        "route": "/chat",
+        "theme": "stone",
+        "description": "Auto re-run revealed answer with inline [1] citation badges and verifiable source drawer."
+      },
+      {
+        "id": "ui_dashboard_feed_stone",
+        "filename": "docs/marketing/assets/ui_dashboard_feed_stone.png",
+        "resolution": "1440x900",
+        "route": "/",
+        "theme": "stone",
+        "description": "Soft Stone Dashboard + Innovation Feed showing cross-team posts, likes, comments, and Save to My Vector DB button."
+      },
+      {
+        "id": "ui_dashboard_feed_midnight",
+        "filename": "docs/marketing/assets/ui_dashboard_feed_midnight.png",
+        "resolution": "1440x900",
+        "route": "/",
+        "theme": "midnight",
+        "description": "Midnight Dark Dashboard + Innovation Feed showcasing dark obsidian Bento cards."
+      },
+      {
+        "id": "ui_chat_streaming_stone",
+        "filename": "docs/marketing/assets/ui_chat_streaming_stone.png",
+        "resolution": "1440x900",
+        "route": "/chat",
+        "theme": "stone",
+        "description": "Dedicated ChatGPT-style /chat workspace with left Conversation History sidebar, Voice Mic button, citations, and Copy code button."
+      },
+      {
+        "id": "ui_chat_paper",
+        "filename": "docs/marketing/assets/ui_chat_paper.png",
+        "resolution": "1440x900",
+        "route": "/chat",
+        "theme": "paper",
+        "description": "Dedicated /chat workspace rendered in Warm Paper theme."
+      },
+      {
+        "id": "ui_appearance_modal",
+        "filename": "docs/marketing/assets/ui_appearance_modal.png",
+        "resolution": "1440x900",
+        "route": "/chat",
+        "theme": "stone",
+        "description": "Appearance Settings modal showing Soft Stone, Midnight Dark, Warm Paper theme cards and 14px/16px/18px font scale pills."
+      },
+      {
+        "id": "ui_mcp_remote",
+        "filename": "docs/marketing/assets/ui_mcp_remote.png",
+        "resolution": "1440x900",
+        "route": "/chat",
+        "theme": "stone",
+        "description": "Connect MCP Server dialog on Remote HTTP (OpenAI / Claude Web) tab showing /mcp URL, JWT controls, and OpenAI Responses snippet."
+      },
+      {
+        "id": "ui_mcp_stdio",
+        "filename": "docs/marketing/assets/ui_mcp_stdio.png",
+        "resolution": "1440x900",
+        "route": "/chat",
+        "theme": "stone",
+        "description": "Connect MCP Server dialog on Claude Desktop / Cursor (stdio) tab showing claude_desktop_config.json."
+      }
+    ],
+    "generatedBackdrops": [
+      {
+        "id": "bg_act1_obsidian_fracture",
+        "filename": "docs/marketing/assets/bg_act1_obsidian_fracture.png",
+        "resolution": "1920x1080",
+        "promptDirection": "Abstract dark obsidian #0F1115 glassmorphic 3D security vault shards with subtle Coral Glow #E85D3F rim light and faint crimson warning refraction, minimal studio Apple Keynote aesthetic, zero text."
+      },
+      {
+        "id": "bg_act2_vault_graph",
+        "filename": "docs/marketing/assets/bg_act2_vault_graph.png",
+        "resolution": "1920x1080",
+        "promptDirection": "Abstract translucent Soft-Glass geometric vector graph nodes and dark obsidian #0F1115 lattice connected by fine Coral Glow #E85D3F light threads, depth-of-field bokeh, zero text."
+      },
+      {
+        "id": "bg_act5_finale_bento",
+        "filename": "docs/marketing/assets/bg_act5_finale_bento.png",
+        "resolution": "1920x1080",
+        "promptDirection": "Sleek architectural obsidian #0F1115 stage with soft radial Coral Glow #E85D3F aurora halo and subtle frosted glass depth planes, zero text."
+      }
+    ]
+  },
+  "audioPlan": {
+    "targetSampleRateHz": 48000,
+    "targetChannels": 2,
+    "targetLoudnessLUFS": -14.0,
+    "truePeakCeilingDb": -1.0,
+    "bpm": 108,
+    "key": "D minor -> F major lift at Act II (15.0s)",
+    "stems": [
+      "docs/marketing/audio/music_bed.wav",
+      "docs/marketing/audio/sfx_track.wav",
+      "docs/marketing/audio/voiceover_track.wav",
+      "docs/marketing/audio/master_mix_75s.wav"
+    ],
+    "acts": [
+      { "act": 1, "window": "0:00-0:15", "direction": "Low-pass filtered obsidian sub-bass pulse + minimal percussive clock tick; tension riser 13.5-15.0s." },
+      { "act": 2, "window": "0:15-0:32", "direction": "Crisp beat drop at 15.0s into warm harmonic synth chords; bright crystalline approval chime at 27.2s." },
+      { "act": 3, "window": "0:32-0:48", "direction": "Forward-driving electronic arpeggio + subtle UI clicks, mic pop at 40.5s, smooth filter sweeps at 45.0s & 46.5s." },
+      { "act": 4, "window": "0:48-0:63", "direction": "Energetic high-precision rhythmic pulse with layered pads and MCP connect chime at 58.8s." },
+      { "act": 5, "window": "0:63-0:75", "direction": "Full warm harmonic peak at 63-69s, resolving into sustained clean chord tail and soft fade at 74.5-75.0s." }
+    ]
+  }
+}

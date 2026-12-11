@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team-RAG Launch Film — Interactive Showcase Player</title>
+  <style>
+    :root {
+      --obsidian: #0F1115;
+      --midnight: #181B22;
+      --card: rgba(24, 27, 34, 0.85);
+      --border: rgba(255, 255, 255, 0.12);
+      --coral: #E85D3F;
+      --coral-glow: rgba(232, 93, 63, 0.25);
+      --ink: #F4F4F5;
+      --muted: #A1A1AA;
+      --emerald: #10B981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(232, 93, 63, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.08), transparent 45%),
+        var(--obsidian);
+      color: var(--ink);
+      font-family: "Adwaita Sans", "Inter", system-ui, -apple-system, sans-serif;
+      padding: 28px 24px 48px;
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FF7A59, #E85D3F);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      color: #fff;
+      box-shadow: 0 8px 24px var(--coral-glow);
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .cut-toggle {
+      display: inline-flex;
+      background: rgba(15, 17, 21, 0.9);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 14px;
+      gap: 4px;
+    }
+
+    .cut-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cut-btn.active {
+      background: var(--coral);
+      color: #fff;
+      box-shadow: 0 4px 16px var(--coral-glow);
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .stage-grid { grid-template-columns: 1fr; }
+    }
+
+    .player-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5);
+    }
+
+    .video-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      background: #08090C;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    video {
+      display: block;
+      width: 100%;
+      max-height: 640px;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+
+    video.portrait-mode {
+      width: auto;
+      max-width: 380px;
+      aspect-ratio: 9 / 16;
+      max-height: 680px;
+    }
+
+    .player-meta {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meta-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      font-family: "Fira Code", monospace;
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .chapters-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chapters-panel h2 {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .chapter-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(15, 17, 21, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chapter-btn:hover {
+      border-color: rgba(232, 93, 63, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .chapter-btn.active {
+      background: rgba(232, 93, 63, 0.14);
+      border-color: var(--coral);
+    }
+
+    .chapter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-family: "Fira Code", monospace;
+      color: var(--coral);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .chapter-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .chapter-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .download-links {
+      margin-top: 6px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dl-link {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .dl-link:hover {
+      border-color: var(--coral);
+      color: #FF8B70;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">TR</div>
+        <div>
+          <h1>Team-RAG Launch Film — Preview &amp; Chapter Player</h1>
+          <p>75s · 60fps · H.264 + 48kHz Stereo AAC (-14 LUFS Master Mix)</p>
+        </div>
+      </div>
+      <div class="cut-toggle" role="tablist" aria-label="Aspect Ratio Cut">
+        <button id="btn-16x9" class="cut-btn active" type="button">16:9 Landscape (1080p)</button>
+        <button id="btn-9x16" class="cut-btn" type="button">9:16 Vertical Social</button>
+      </div>
+    </header>
+
+    <div class="stage-grid">
+      <section class="player-card">
+        <div class="video-wrap">
+          <video id="player" controls preload="metadata" playsinline>
+            <source id="video-source" src="./team_rag_launch_1080p.mp4" type="video/mp4" />
+            <track kind="captions" src="./captions.srt" srclang="en" label="English" />
+          </video>
+        </div>
+        <div class="player-meta">
+          <div class="pill-row">
+            <span id="cut-badge" class="meta-pill">1920x1080 · 60fps</span>
+            <span class="meta-pill">Audio: master_mix_75s.wav</span>
+            <span id="time-readout" class="meta-pill">00:00.0 / 01:15.0</span>
+          </div>
+          <span id="active-act-label" style="color:#FF8B70;font-weight:700">Act I — The Problem</span>
+        </div>
+      </section>
+
+      <aside class="chapters-panel">
+        <h2>5-Act Storyboard Chapters</h2>
+        <div id="chapter-list" style="display:flex;flex-direction:column;gap:10px"></div>
+        <div class="download-links">
+          <a class="dl-link" href="./team_rag_launch_1080p.mp4" download>Download 16:9 MP4</a>
+          <a class="dl-link" href="./team_rag_launch_vertical_9x16.mp4" download>Download 9:16 MP4</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const CHAPTERS = [
+      { act: 'ACT I', start: 0, end: 15, time: '0:00 – 0:15', title: 'The Problem — Trust & Leakage', desc: 'Prompt injection leak risk, fragile silos, and deterministic PEP enforcement before the LLM.' },
+      { act: 'ACT II', start: 15, end: 32, time: '0:15 – 0:32', title: 'Zero-Leakage Architecture', desc: 'Outbox indexing (Qdrant + Neo4j + OpenFGA), Request Access card with 0 bytes leaked, and instant live re-run.' },
+      { act: 'ACT III', start: 32, end: 48, time: '0:32 – 0:48', title: 'Innovation Feed & /chat', desc: '1-click Copy-on-Adopt (920ms -> 185ms), Voice Mic /chat workspace, and live 3-theme switching.' },
+      { act: 'ACT IV', start: 48, end: 63, time: '0:48 – 1:03', title: '200+ Scale & Connect MCP', desc: 'PgBouncer pooling, <20ms Redis cache, Groq Llama 3.3 70B, and Streamable HTTP + stdio MCP.' },
+      { act: 'ACT V', start: 63, end: 75, time: '1:03 – 1:15', title: 'Hero Finale & CTA', desc: 'Docker Compose turnkey stack mosaic and Team-RAG brand lockup.' },
+    ];
+
+    const player = document.getElementById('player');
+    const sourceEl = document.getElementById('video-source');
+    const btn16 = document.getElementById('btn-16x9');
+    const btn9 = document.getElementById('btn-9x16');
+    const cutBadge = document.getElementById('cut-badge');
+    const timeReadout = document.getElementById('time-readout');
+    const activeActLabel = document.getElementById('active-act-label');
+    const chapterList = document.getElementById('chapter-list');
+
+    CHAPTERS.forEach((ch, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chapter-btn' + (idx === 0 ? ' active' : '');
+      btn.dataset.idx = String(idx);
+      btn.innerHTML = `
+        <div class="chapter-head"><span>${ch.act}</span><span>${ch.time}</span></div>
+        <div class="chapter-title">${ch.title}</div>
+        <div class="chapter-desc">${ch.desc}</div>
+      `;
+      btn.addEventListener('click', () => {
+        player.currentTime = ch.start;
+        player.play().catch(() => {});
+      });
+      chapterList.appendChild(btn);
+    });
+
+    function switchCut(mode) {
+      const t = player.currentTime || 0;
+      const wasPlaying = !player.paused;
+      if (mode === '9:16') {
+        sourceEl.src = './team_rag_launch_vertical_9x16.mp4';
+        player.classList.add('portrait-mode');
+        btn9.classList.add('active');
+        btn16.classList.remove('active');
+        cutBadge.textContent = '1080x1920 · 60fps';
+      } else {
+        sourceEl.src = './team_rag_launch_1080p.mp4';
+        player.classList.remove('portrait-mode');
+        btn16.classList.add('active');
+        btn9.classList.remove('active');
+        cutBadge.textContent = '1920x1080 · 60fps';
+      }
+      player.load();
+      player.addEventListener('loadedmetadata', () => {
+        player.currentTime = t;
+        if (wasPlaying) player.play().catch(() => {});
+      }, { once: true });
+    }
+
+    btn16.addEventListener('click', () => switchCut('16:9'));
+    btn9.addEventListener('click', () => switchCut('9:16'));
+
+    player.addEventListener('timeupdate', () => {
+      const cur = player.currentTime || 0;
+      const mins = String(Math.floor(cur / 60)).padStart(2, '0');
+      const secs = (cur % 60).toFixed(1).padStart(4, '0');
+      timeReadout.textContent = `${mins}:${secs} / 01:15.0`;
+
+      const activeIdx = CHAPTERS.findIndex(c => cur >= c.start && cur < c.end);
+      const idx = activeIdx === -1 ? CHAPTERS.length - 1 : activeIdx;
+      activeActLabel.textContent = `${CHAPTERS[idx].act} — ${CHAPTERS[idx].title}`;
+      document.querySelectorAll('.chapter-btn').forEach((el, i) => {
+        el.classList.toggle('active', i === idx);
+      });
+    });
+  </script>
+</body>
+</html>

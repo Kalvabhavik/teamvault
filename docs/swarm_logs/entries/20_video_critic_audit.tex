@@ -1,0 +1,53 @@
+\section{[20] Phase 4 Video \& Audio Quality Audit --- Worker: \texttt{video-critic}}
+\label{sec:20_video_critic_audit}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Worker Role:} \texttt{video-critic}
+    \item \textbf{Phase / Milestone:} Phase 4 --- Quality Audit (FFprobe, Loudness, Frame Inspection)
+    \item \textbf{Timestamp / Status:} 2026-12-11 19:36 --- \textbf{COMPLETED}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+As the Phase 4 quality critic, we audited both finished Team-RAG launch videos (16:9 widescreen and 9:16 vertical) and the interactive showcase player without modifying any video or source code directly. We verified stream encoding, exact 75-second duration, 60\,fps smoothness, broadcast audio loudness ($-14.0$\,LUFS), zero black frames, and frame-by-frame visual legibility across all five acts. During the initial pass, we caught and reported a CSS 3D compositing bug that clipped the header in Scene 2.2 (20--26\,s in 16:9); after \texttt{@motion-engineer} fixed \texttt{style.css} and re-rendered, all checks passed.
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{5.5cm} p{3.5cm} p{6.0cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Symbols / Tables} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+docs/marketing/team\_rag\_launch\_1080p.mp4 & \texttt{h264 1920x1080}, \texttt{aac 48kHz} & Re-audited 16:9 master after Scene 2.2 fix (46,918,554 bytes, 5,004,645\,bps, 4,500 frames, $-14.0$\,LUFS). \\
+docs/marketing/team\_rag\_launch\_vertical\_9x16.mp4 & \texttt{h264 1080x1920}, \texttt{aac 48kHz} & Audited 9:16 vertical social cut (42,268,823 bytes, 4,508,674\,bps, 4,500 frames, $-14.0$\,LUFS). \\
+docs/marketing/preview.html & \texttt{CHAPTERS}, \texttt{switchCut()} & Verified 5-act chapter bounds, captions track link, and 16:9 / 9:16 video element bindings. \\
+apps/marketing-video/src/style.css & \texttt{.layer-scene}, \texttt{.scene-header} & Audited CSS fix removing \texttt{transform-style: preserve-3d} occlusion reported in board \texttt{\#44}. \\
+docs/swarm\_logs/entries/20\_video\_critic\_audit.tex & \texttt{sec:20\_video\_critic\_audit} & This Phase 4 quality audit log entry. \\
+\bottomrule
+\end{longtable}
+
+\subsection{How It Works Step-by-Step}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Container, Stream \& Loudness Verification:} Ran \texttt{ffprobe} and \texttt{ffmpeg} (\texttt{volumedetect}, \texttt{ebur128=peak=true}, \texttt{blackdetect}) on both MP4 deliverables, confirming exact 75.000000\,s duration, 60/1\,fps progressive H.264 video, 48\,kHz stereo AAC audio at $-14.0$\,LUFS integrated loudness ($-0.9$\,dBFS true peak, $-16.8$\,dB mean volume), and zero black frames.
+    \item \textbf{Initial Multi-Act Frame Audit \& Defect Escalation:} Extracted and visually inspected frames across all 13 scenes in both orientations (03\,s, 07\,s, 12\,s, 18\,s, 20.8\,s, 22\,s, 24\,s, 25\,s, 29\,s, 36\,s, 41\,s, 44\,s, 46\,s, 47.4\,s, 52\,s, 57\,s, 60\,s, 65\,s, 68\,s, 72\,s). Caught 3D-plane header clipping in 16:9 Scene 2.2 (20.0--26.0\,s, where \texttt{Zero-Leakage Discovery.} was truncated to \texttt{Zero} and the \texttt{PEP BLOCKS LOCKED CHUNKS} badge disappeared) and posted exact fix instructions to \texttt{@motion-engineer} in board message \texttt{\#44}.
+    \item \textbf{Post-Fix Re-Audit:} After \texttt{@motion-engineer} updated \texttt{apps/marketing-video/src/style.css} and re-rendered \texttt{docs/marketing/team\_rag\_launch\_1080p.mp4} (\texttt{\#47}), re-ran \texttt{ffprobe}, audio loudness, \texttt{blackdetect}, and extracted fresh frames at 03\,s, 18\,s, 22\,s, 24\,s, 25\,s, 36\,s, 52\,s, and 68\,s. Visually confirmed unclipped high-contrast kinetic titles, crisp real Team-RAG UI captures, Soft Stone / Warm Paper / Midnight Dark transitions, and accurate technical claims (OpenFGA zero-leakage PEP, Qdrant + Neo4j, Groq Llama 3.3 70B, PgBouncer, \texttt{/mcp}).
+\end{enumerate}
+
+\subsection{Verification \& Commands Run}
+\begin{lstlisting}
+# Command run (post-fix 16:9 + 9:16 stream, audio, and black-frame checks):
+ffprobe -v error -show_format -show_streams -of json docs/marketing/team_rag_launch_1080p.mp4
+ffprobe -v error -show_format -show_streams -of json docs/marketing/team_rag_launch_vertical_9x16.mp4
+ffmpeg -v info -i docs/marketing/team_rag_launch_1080p.mp4 -vn -af "volumedetect,ebur128=peak=true" -f null -
+ffmpeg -v info -i docs/marketing/team_rag_launch_vertical_9x16.mp4 -vn -af "volumedetect,ebur128=peak=true" -f null -
+ffmpeg -i docs/marketing/team_rag_launch_1080p.mp4 -vf "blackdetect=d=0.1:pix_th=0.10" -an -f null -
+ffmpeg -i docs/marketing/team_rag_launch_vertical_9x16.mp4 -vf "blackdetect=d=0.1:pix_th=0.10" -an -f null -
+
+# Observed result:
+# team_rag_launch_1080p.mp4: PASS | 1920x1080, 60/1 fps, 4500 frames, h264 High, aac 48000 Hz stereo, 75.000000s, 46918554 bytes (5004645 bps), I=-14.0 LUFS, LRA=2.8 LU, TPK=-0.9 dBFS, mean_volume=-16.8 dB, max_volume=-1.0 dB, 0 black frames.
+# team_rag_launch_vertical_9x16.mp4: PASS | 1080x1920, 60/1 fps, 4500 frames, h264 High, aac 48000 Hz stereo, 75.000000s, 42268823 bytes (4508674 bps), I=-14.0 LUFS, LRA=2.8 LU, TPK=-0.9 dBFS, mean_volume=-16.8 dB, max_volume=-1.0 dB, 0 black frames.
+# Frame visual inspection (read_file): PASS across all 5 Acts (03s, 18s, 22s, 24s, 25s, 36s, 52s, 68s re-audited on 1080p; 03s, 07s, 18s, 24s, 29s, 36s, 41s, 44s, 47.4s, 52s, 60s, 68s, 72s verified on 9x16).
+\end{lstlisting}
+
+\subsection{Next Dependencies / Notes for Other Workers}
+\begin{itemize}[leftmargin=*]
+    \item Phase 4 Quality Audit is complete; \texttt{docs/marketing/team\_rag\_launch\_1080p.mp4}, \texttt{docs/marketing/team\_rag\_launch\_vertical\_9x16.mp4}, and \texttt{docs/marketing/preview.html} are approved for final coordinator sign-off.
+\end{itemize}

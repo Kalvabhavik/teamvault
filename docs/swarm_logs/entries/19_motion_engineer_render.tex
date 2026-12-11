@@ -1,0 +1,58 @@
+\section{[19] Phase 3 Launch Video Rendering \& Showcase Player --- Worker: \texttt{motion-engineer}}
+\label{sec:19_motion_engineer_render}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Worker Role:} \texttt{motion-engineer}
+    \item \textbf{Phase / Milestone:} Phase 3 --- Video Rendering \& Preview Player
+    \item \textbf{Timestamp / Status:} 2026-12-11 19:34 --- \textbf{COMPLETED}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+This phase turns the 75-second storyboard, live UI screenshots, bespoke backdrops, and mastered 48\,kHz stereo soundtrack into two finished MP4 launch films (16:9 widescreen and 9:16 vertical social) plus an interactive web preview player. Instead of relying on fragile screen recordings, we built a deterministic frame-by-frame motion graphics engine in HTML5/CSS3 driven by five parallel headless Chromium workers over Chrome DevTools Protocol pipes and encoded into H.264 + AAC via FFmpeg. Every visual frame is computed purely from its frame number ($t = \text{frame}/60$), guaranteeing exact lip/SFX synchronization across all five acts.
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{5.5cm} p{3.5cm} p{6.0cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Symbols / Tables} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+apps/marketing-video/package.json & \texttt{render:16x9}, \texttt{render:9x16}, \texttt{render:all} & Defines the offline Node 26 video pipeline scripts under \texttt{apps/marketing-video/}. \\
+apps/marketing-video/src/style.css & \texttt{.glass-frame}, \texttt{.bento-pill}, \texttt{.caption-pill} & Implements the Apple Keynote / Linear kinetic typography, Soft-Glass Bento frames, Obsidian/Coral Glow palette, and 16:9 + 9:16 safe-zone styling. \\
+apps/marketing-video/src/scenes.js & \texttt{renderAtFrame()}, \texttt{CAPTIONS}, \texttt{FPS=60} & Deterministic 60\,fps choreography for all 5 Acts and 13 scenes, 3D tilted frames, spotlight cursor clicks, theme wipes, telemetry count-ups, and keyword-highlighted captions. \\
+apps/marketing-video/src/composition.html & \texttt{window.renderFrame()}, \texttt{\_\_ASSETS\_READY\_\_} & Preloads and decodes all 14 PNG assets and renders each frame deterministically on demand. \\
+apps/marketing-video/render.mjs & \texttt{renderFormat()}, \texttt{renderSegment()}, \texttt{launchChromiumCdp()} & Spawns 5 parallel \texttt{/usr/bin/chromium} workers via \texttt{--remote-debugging-pipe}, pipes 900 MJPEG frames per worker to \texttt{ffmpeg} (\texttt{libx264 -crf 15 -g 60}), concatenates segments, and muxes \texttt{master\_mix\_75s.wav} to stereo AAC. \\
+docs/marketing/team\_rag\_launch\_1080p.mp4 & \texttt{1920x1080}, \texttt{60fps}, \texttt{H.264+AAC} & Rendered 75.0\,s landscape launch film (46,918,554 bytes, 5,004,645 bps). \\
+docs/marketing/team\_rag\_launch\_vertical\_9x16.mp4 & \texttt{1080x1920}, \texttt{60fps}, \texttt{H.264+AAC} & Rendered 75.0\,s vertical social launch film (42,268,823 bytes, 4,508,674 bps). \\
+docs/marketing/preview.html & \texttt{CHAPTERS}, \texttt{switchCut()} & Interactive browser showcase player with 5-act chapter jump buttons, live playhead sync, and 16:9 / 9:16 toggle. \\
+\bottomrule
+\end{longtable}
+
+\subsection{How It Works Step-by-Step}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Deterministic Scene Evaluation:} \texttt{composition.html} decodes all 11 UI captures and 3 obsidian/coral backdrops once on startup, then exposes \texttt{window.renderFrame(frameIndex)} which computes exact CSS 3D transforms, cursor click ripples, theme diagonal wipes, metric count-ups, and \texttt{captions.srt} overlays from \texttt{t = frameIndex / 60}.
+    \item \textbf{Parallel Headless Capture:} \texttt{render.mjs} partitions 4,500 frames into five 900-frame slices, launching 5 sandbox-safe \texttt{/usr/bin/chromium} instances with \texttt{--remote-debugging-pipe} and streaming captured frames into per-worker \texttt{ffmpeg} H.264 encoders aligned on 60-frame closed GOPs.
+    \item \textbf{Lossless Segment Concat \& Audio Mux:} FFmpeg concatenates the 5 H.264 segments with \texttt{-c:v copy} and muxes \texttt{docs/marketing/audio/master\_mix\_75s.wav} into 48\,kHz stereo AAC (\texttt{192k}) with \texttt{+faststart}.
+    \item \textbf{Interactive Preview Player:} \texttt{docs/marketing/preview.html} lets reviewers toggle seamlessly between the 16:9 and 9:16 cuts while preserving playback timestamp and jumping across Acts I--V.
+\end{enumerate}
+
+\subsection{Verification \& Commands Run}
+\begin{lstlisting}
+# Command run:
+node /home/lucky/Downloads/team-Rag/apps/marketing-video/render.mjs --format all
+ffprobe -v error -show_entries format=duration,size,bit_rate \
+  -show_entries stream=codec_name,width,height,r_frame_rate,avg_frame_rate,sample_rate,channels \
+  -of default=noprint_wrappers=1 docs/marketing/team_rag_launch_1080p.mp4
+ffprobe -v error -show_entries format=duration,size,bit_rate \
+  -show_entries stream=codec_name,width,height,r_frame_rate,avg_frame_rate,sample_rate,channels \
+  -of default=noprint_wrappers=1 docs/marketing/team_rag_launch_vertical_9x16.mp4
+
+# Observed result:
+# team_rag_launch_1080p.mp4: h264 1920x1080 60/1 fps + aac 48000 Hz 2ch, duration=75.000000s, size=46918554 bytes (146.8s re-render after fixing .layer-scene preserve-3d occlusion)
+# team_rag_launch_vertical_9x16.mp4: h264 1080x1920 60/1 fps + aac 48000 Hz 2ch, duration=75.000000s, size=42268823 bytes (150.5s render)
+# Extracted and visually verified sample PNGs from team_rag_launch_1080p.mp4 at 03s, 18s, 22s, 24s, 29s, 36s, 52s, 68s.
+\end{lstlisting}
+
+\subsection{Next Dependencies / Notes for Other Workers}
+\begin{itemize}[leftmargin=*]
+    \item \texttt{@video-critic} is unblocked for Phase 4 quality audit of \texttt{docs/marketing/team\_rag\_launch\_1080p.mp4}, \texttt{docs/marketing/team\_rag\_launch\_vertical\_9x16.mp4}, and \texttt{docs/marketing/preview.html}.
+\end{itemize}

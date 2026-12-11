@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Team-RAG Launch Video Composition</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="stage">
+    <div id="layer-bg" class="layer-bg"></div>
+    <div id="layer-scene" class="layer-scene"></div>
+    <div id="layer-overlay"></div>
+  </div>
+  <script src="./scenes.js"></script>
+  <script>
+    const ASSETS = [
+      'bg_act1_obsidian_fracture.png',
+      'bg_act2_vault_graph.png',
+      'bg_act5_finale_bento.png',
+      'ui_upload_visibility.png',
+      'ui_locked_request_card.png',
+      'ui_approvals_inbox.png',
+      'ui_approved_rerun_answer.png',
+      'ui_dashboard_feed_stone.png',
+      'ui_dashboard_feed_midnight.png',
+      'ui_chat_streaming_stone.png',
+      'ui_chat_paper.png',
+      'ui_appearance_modal.png',
+      'ui_mcp_remote.png',
+      'ui_mcp_stdio.png'
+    ];
+
+    const params = new URLSearchParams(location.search);
+    const MODE = params.get('mode') === '9:16' ? '9:16' : '16:9';
+    const stageEl = document.getElementById('stage');
+    if (MODE === '9:16') stageEl.classList.add('portrait');
+
+    const bgEl = document.getElementById('layer-bg');
+    const sceneEl = document.getElementById('layer-scene');
+    const overlayEl = document.getElementById('layer-overlay');
+
+    window.__ASSETS_READY__ = Promise.all(
+      ASSETS.map(name => new Promise(resolve => {
+        const img = new Image();
+        img.onload = async () => {
+          try { if (img.decode) await img.decode(); } catch (_) {}
+          resolve(true);
+        };
+        img.onerror = () => resolve(false);
+        img.src = '../../../docs/marketing/assets/' + name;
+      }))
+    );
+
+    window.renderFrame = function (frameIndex) {
+      const { bg, scene, overlay } = globalThis.TeamRagScenes.renderAtFrame(frameIndex, MODE);
+      bgEl.innerHTML = bg;
+      sceneEl.innerHTML = scene;
+      overlayEl.innerHTML = overlay;
+      return frameIndex;
+    };
+
+    const initialFrame = Number(params.get('frame') || '0');
+    window.__ASSETS_READY__.then(() => window.renderFrame(initialFrame));
+  </script>
+</body>
+</html>

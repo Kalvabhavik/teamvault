@@ -1,0 +1,12 @@
+{
+  "name": "team-rag-marketing-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Deterministic 60fps HTML5/CSS3/Chromium CDP + FFmpeg launch video pipeline for Team-RAG",
+  "type": "module",
+  "scripts": {
+    "render:16x9": "node render.mjs --format 16x9",
+    "render:9x16": "node render.mjs --format 9x16",
+    "render:all": "node render.mjs --format all"
+  }
+}
