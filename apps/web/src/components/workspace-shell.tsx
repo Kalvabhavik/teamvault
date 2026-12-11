@@ -406,10 +406,10 @@ export function WorkspaceShell({
   );
 
   return (
-    <div className="bg-stone-canvas flex min-h-screen items-stretch justify-center p-3 sm:p-5 lg:p-6">
-      <div className="mx-auto flex w-full max-w-[1340px] items-stretch gap-4 lg:gap-5">
+    <div className="bg-stone-canvas flex min-h-screen items-stretch p-2.5 sm:p-4 lg:p-5">
+      <div className="flex w-full items-stretch gap-3 lg:gap-5">
         {/* Desktop Floating Dark Charcoal Sidebar */}
-        <aside className="hidden lg:flex lg:w-[236px] lg:shrink-0 lg:flex-col lg:rounded-[28px] lg:border lg:border-white/15 lg:bg-gradient-to-b lg:from-[#4C4C4E] lg:via-[#3A3A3C] lg:to-[#29292B] lg:p-4 lg:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.35)]">
+        <aside className="hidden lg:flex lg:w-[244px] xl:w-[260px] lg:shrink-0 lg:flex-col lg:rounded-[28px] lg:border lg:border-white/15 lg:bg-gradient-to-b lg:from-[#4C4C4E] lg:via-[#3A3A3C] lg:to-[#29292B] lg:p-4 lg:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.35)]">
           {sidebarContent}
         </aside>
 

@@ -1,0 +1,39 @@
+\section{[11] Responsive Layout Fix \& Full Interactive Button Audit --- Agent: \texttt{coordinator}}
+\label{sec:11_responsive_button_audit}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Agent Role:} \texttt{coordinator}
+    \item \textbf{Phase / Milestone:} Responsive Full-Width Polish \& Live Interactive Button Verification
+    \item \textbf{Timestamp / Status:} 2026-12-11 09:02 UTC --- \textbf{COMPLETED}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+On wide monitors (\texttt{1920x1080}), a fixed \texttt{max-w-[1340px]} wrapper left large empty grey margins on both sides of the app, and a fixed height on the right-hand \texttt{AI Chatbot} card left vertical dead space. We removed the rigid max-width constraint so the floating sidebar and frosted main panel scale smoothly across ultrawide, laptop, tablet, and mobile viewports, and allowed the \texttt{AI Chatbot} panel and top Bento grid to flex vertically. We then rebuilt Next.js and ran a live browser audit testing every sidebar button, modal, quick-action tile, Summary tab, citation drawer, and the full Bob $\rightarrow$ Alice $\rightarrow$ Bob private approval flow against the running FastAPI backend.
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{5.8cm} p{3.5cm} p{5.7cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Symbols} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+apps/web/src/components/workspace-shell.tsx & \texttt{WorkspaceShell} & Removed \texttt{max-w-[1340px]} and balanced outer padding (\texttt{p-2.5 sm:p-4 lg:p-5}) so the dual floating panels fill wide screens with clean outer framing. \\
+\midrule
+apps/web/src/components/qa-workspace.tsx & \texttt{QAWorkspace} & Added \texttt{flex-1} to the top Bento grid, made the \texttt{AI Chatbot} panel height fluid (\texttt{lg:h-full lg:min-h-[480px] lg:max-h-[680px]}), and dimmed non-selected visibility rows inside Summary Card 1 when clicking \texttt{All}/\texttt{Public}/\texttt{Private}. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Verification \& Commands Run}
+\begin{lstlisting}
+# 1. Typecheck, lint, unit tests, and production build inside apps/web/:
+cd /home/lucky/Downloads/team-Rag/apps/web && npx tsc --noEmit && npm run lint && node --test tests/sse-and-utils.test.mjs && npm run build
+# Observed: tsc exit 0; ESLint: No warnings or errors; node --test: 3 passed, 0 failed; next build: 9/9 static pages.
+
+# 2. Live Browser Interactive Audit (http://localhost:3000 -> http://127.0.0.1:8000):
+# - 1920x1080: sidebar (w=260), main panel (w=1542.4), body width 1920 (no horizontal overflow)
+# - 1280x800: clean 2-col Bento layout, body width 1280 (no horizontal overflow)
+# - 390x844: body width 384.8 (<= 390), mobile hamburger drawer opens/closes cleanly
+# - All buttons verified: Login quick-fill, Team Switcher, New Team modal, Invite Member modal,
+#   Upload Document modal, Summary All/Public/Private tabs, 5 quick-action tiles, Ask AI & Ask submit,
+#   CitationDrawer open/close, Request Access -> PENDING, Alice Approve -> APPROVED,
+#   Bob re-query -> DIST-2026-WAIVER & 8842 unlocked with 4 citations and 0 HTTP >= 400 errors.
+\end{lstlisting}

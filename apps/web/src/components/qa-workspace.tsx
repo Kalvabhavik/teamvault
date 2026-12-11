@@ -491,11 +491,11 @@ export function QAWorkspace() {
 
   return (
     <WorkspaceShell onUploadClick={() => setUploadOpen(true)}>
-      <div className="flex flex-1 flex-col justify-between gap-6">
+      <div className="flex flex-1 flex-col justify-between gap-5 lg:gap-6">
         {/* TOP BENTO GRID: Left Hero + Actions | Right AI Chatbot */}
-        <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-[1.08fr_0.92fr] lg:gap-6">
+        <div className="grid flex-1 grid-cols-1 items-stretch gap-5 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6">
           {/* Left Column */}
-          <div className="flex flex-col justify-between gap-5">
+          <div className="flex flex-col justify-between gap-4 sm:gap-5">
             {/* Top Status Strip + Hero Headline */}
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
@@ -572,7 +572,7 @@ export function QAWorkspace() {
             </div>
 
             {/* 5 Circular Quick-Action Pill Tiles */}
-            <div className="grid grid-cols-5 gap-2 sm:gap-2.5">
+            <div className="grid grid-cols-5 gap-1.5 sm:gap-2.5">
               {[
                 {
                   label: "Ask AI",
@@ -621,7 +621,7 @@ export function QAWorkspace() {
           </div>
 
           {/* Right Column — Dedicated Frosted AI Chatbot Panel */}
-          <div className="relative flex min-h-[450px] flex-col justify-between overflow-hidden rounded-[26px] bg-gradient-to-b from-[#DFD7D4] via-[#E5E5E7] to-[#DEDEE1] p-4 shadow-[0_12px_30px_-10px_rgba(0,0,0,0.08)] sm:p-5 lg:h-[520px]">
+          <div className="relative flex min-h-[430px] flex-col justify-between overflow-hidden rounded-[26px] bg-gradient-to-b from-[#DFD7D4] via-[#E5E5E7] to-[#DEDEE1] p-4 shadow-[0_12px_30px_-10px_rgba(0,0,0,0.08)] sm:p-5 lg:h-full lg:min-h-[480px] lg:max-h-[680px]">
             {/* Top Coral Radial Glow */}
             <div
               aria-hidden="true"
@@ -1021,7 +1021,12 @@ export function QAWorkspace() {
               </div>
 
               <div className="flex-1 space-y-2.5 rounded-[18px] bg-white p-3.5 shadow-sm">
-                <div className="flex items-center gap-2">
+                <div
+                  className={cn(
+                    "flex items-center gap-2 transition-opacity",
+                    summaryFilter === "public" ? "opacity-40" : "opacity-100",
+                  )}
+                >
                   <span className="h-2 w-2 shrink-0 rounded-full bg-[#E85D3F]" />
                   <div>
                     <div className="text-[11px] text-[#71717A]">
@@ -1035,7 +1040,12 @@ export function QAWorkspace() {
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div
+                  className={cn(
+                    "flex items-center gap-2 transition-opacity",
+                    summaryFilter === "private" ? "opacity-40" : "opacity-100",
+                  )}
+                >
                   <span className="h-2 w-2 shrink-0 rounded-full bg-[#18181B]" />
                   <div>
                     <div className="text-[11px] text-[#71717A]">
