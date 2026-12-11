@@ -107,7 +107,7 @@ export function WorkspaceShell({
         <div className="flex items-center gap-3 rounded-full border border-white/70 bg-white/95 px-5 py-3 shadow-[0_16px_40px_-10px_rgba(0,0,0,0.2)]">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#E85D3F] border-t-transparent" />
           <span className="text-sm font-medium text-[#141415]">
-            Loading Team-RAG workspace...
+            Loading TeamVault workspace...
           </span>
         </div>
       </div>
@@ -165,7 +165,7 @@ export function WorkspaceShell({
                 <ShieldCheck className="h-3.5 w-3.5" />
               </span>
               <span className="text-sm font-semibold tracking-tight text-white">
-                Team-RAG
+                TeamVault
               </span>
             </Link>
             <button

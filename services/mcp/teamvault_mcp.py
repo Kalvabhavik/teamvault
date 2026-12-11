@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Standalone stdio MCP (Model Context Protocol) bridge for Team-RAG.
+"""Standalone stdio MCP (Model Context Protocol) bridge for TeamVault.
 
 Zero third-party dependencies (Python 3.10+ stdlib only). Connects Claude Desktop,
-Cursor, Windsurf, or local agents to a Team-RAG backend over JSON-RPC 2.0 stdio
+Cursor, Windsurf, or local agents to a TeamVault backend over JSON-RPC 2.0 stdio
 while enforcing full OpenFGA user permissions via the remote `/mcp` endpoint.
 
 Environment variables:
-  TEAMRAG_API_URL   Base URL of Team-RAG API or Nginx gateway (default: http://localhost:8000)
-  TEAMRAG_TOKEN     Bearer JWT token (optional if TEAMRAG_EMAIL + TEAMRAG_PASSWORD are set)
-  TEAMRAG_EMAIL     Account email used for automatic login when TEAMRAG_TOKEN is absent
-  TEAMRAG_PASSWORD  Account password used with TEAMRAG_EMAIL
+  TEAMVAULT_API_URL   Base URL of TeamVault API or Nginx gateway (default: http://localhost:8000)
+  TEAMVAULT_TOKEN     Bearer JWT token (optional if TEAMVAULT_EMAIL + TEAMVAULT_PASSWORD are set)
+  TEAMVAULT_EMAIL     Account email used for automatic login when TEAMVAULT_TOKEN is absent
+  TEAMVAULT_PASSWORD  Account password used with TEAMVAULT_EMAIL
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ import urllib.request
 from typing import Any
 
 
-class TeamRagMcpClient:
+class TeamVaultMcpClient:
     """Thin JSON-RPC HTTP forwarder managing JWT authentication for stdio MCP."""
 
     def __init__(
@@ -33,11 +33,11 @@ class TeamRagMcpClient:
         email: str | None = None,
         password: str | None = None,
     ) -> None:
-        base = (api_url or os.getenv("TEAMRAG_API_URL") or "http://localhost:8000").strip()
+        base = (api_url or os.getenv("TEAMVAULT_API_URL") or "http://localhost:8000").strip()
         self.api_url = base.rstrip("/")
-        self.token = (token or os.getenv("TEAMRAG_TOKEN") or "").strip()
-        self.email = (email or os.getenv("TEAMRAG_EMAIL") or "").strip()
-        self.password = (password or os.getenv("TEAMRAG_PASSWORD") or "").strip()
+        self.token = (token or os.getenv("TEAMVAULT_TOKEN") or "").strip()
+        self.email = (email or os.getenv("TEAMVAULT_EMAIL") or "").strip()
+        self.password = (password or os.getenv("TEAMVAULT_PASSWORD") or "").strip()
 
     def _http_post_json(
         self, path: str, body: dict[str, Any], bearer: str | None = None
@@ -79,7 +79,7 @@ class TeamRagMcpClient:
         if status == 200 and isinstance(parsed, dict) and parsed.get("access_token"):
             self.token = str(parsed["access_token"])
             return self.token
-        print(f"[teamrag-mcp] Login failed (HTTP {status}): {parsed}", file=sys.stderr)
+        print(f"[teamvault-mcp] Login failed (HTTP {status}): {parsed}", file=sys.stderr)
         return self.token
 
     def forward_rpc(self, request_obj: dict[str, Any]) -> dict[str, Any] | None:
@@ -107,8 +107,8 @@ class TeamRagMcpClient:
         return parsed
 
 
-def run_stdio_loop(client: TeamRagMcpClient | None = None) -> None:
-    mcp_client = client or TeamRagMcpClient()
+def run_stdio_loop(client: TeamVaultMcpClient | None = None) -> None:
+    mcp_client = client or TeamVaultMcpClient()
     for raw_line in sys.stdin:
         line = raw_line.strip()
         if not line:

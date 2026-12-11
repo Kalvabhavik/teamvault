@@ -1,7 +1,7 @@
 [project]
-name = "team-rag-worker"
+name = "teamvault-worker"
 version = "0.1.0"
-description = "Async ingestion worker & outbox relay for Team-RAG (Docling/PyMuPDF, Contextual Chunking, Qdrant Dense+BM25, Neo4j GraphRAG, OpenFGA)"
+description = "Async ingestion worker & outbox relay for TeamVault (Docling/PyMuPDF, Contextual Chunking, Qdrant Dense+BM25, Neo4j GraphRAG, OpenFGA)"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

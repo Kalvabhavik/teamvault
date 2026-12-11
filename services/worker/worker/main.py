@@ -22,7 +22,7 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
 )
-logger = logging.getLogger("teamrag.worker")
+logger = logging.getLogger("teamvault.worker")
 
 
 async def run_worker() -> None:
@@ -66,7 +66,7 @@ async def run_worker() -> None:
     )
 
     logger.info(
-        "Team-RAG worker running (env=%s, stream=%s, dlq=%s)",
+        "TeamVault worker running (env=%s, stream=%s, dlq=%s)",
         settings.environment,
         settings.redis_stream_key,
         settings.redis_dlq_key,

@@ -33,7 +33,7 @@ def test_outbox_sql_schema_has_atomicity_and_idempotency_guarantees() -> None:
 
 
 def _build_worker_stack(*, max_retries: int = 3, fail_xadd: bool = False):
-    worker_fakes = _load_module("teamrag_worker_fakes", WORKER_DIR / "tests" / "fakes.py")
+    worker_fakes = _load_module("teamvault_worker_fakes", WORKER_DIR / "tests" / "fakes.py")
     from worker.config import WorkerSettings  # type: ignore
     from worker.outbox_relay import OutboxRelay  # type: ignore
     from worker.tasks.ingest_document import IngestionWorker  # type: ignore

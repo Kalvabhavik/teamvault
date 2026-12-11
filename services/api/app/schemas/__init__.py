@@ -1,1 +1,1 @@
-"""Shared Pydantic v2 schemas for Team-RAG API."""
+"""Shared Pydantic v2 schemas for TeamVault API."""

@@ -86,7 +86,7 @@ async def mcp_jsonrpc_endpoint(
                 responses.append(res)
         if not responses:
             return Response(status_code=202)
-        headers = {"WWW-Authenticate": 'Bearer realm="team-rag"'} if status == 401 else {}
+        headers = {"WWW-Authenticate": 'Bearer realm="teamvault"'} if status == 401 else {}
         return JSONResponse(status_code=status, content=responses, headers=headers)
 
     status, res = await handle_mcp_jsonrpc(
@@ -94,5 +94,5 @@ async def mcp_jsonrpc_endpoint(
     )
     if res is None:
         return Response(status_code=202)
-    headers = {"WWW-Authenticate": 'Bearer realm="team-rag"'} if status == 401 else {}
+    headers = {"WWW-Authenticate": 'Bearer realm="teamvault"'} if status == 401 else {}
     return JSONResponse(status_code=status, content=res, headers=headers)

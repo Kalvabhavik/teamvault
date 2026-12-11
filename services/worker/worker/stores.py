@@ -1,4 +1,4 @@
-"""Production store adapters and protocols for the Team-RAG ingestion worker."""
+"""Production store adapters and protocols for the TeamVault ingestion worker."""
 
 from __future__ import annotations
 
@@ -501,4 +501,4 @@ class WorkerRedisStore:
                 },
             }
         )
-        await client.publish(f"teamrag:notifications:{owner_id}", envelope)
+        await client.publish(f"teamvault:notifications:{owner_id}", envelope)

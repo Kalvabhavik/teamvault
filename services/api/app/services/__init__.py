@@ -1,1 +1,1 @@
-"""Domain services for Team-RAG API."""
+"""Domain services for TeamVault API."""

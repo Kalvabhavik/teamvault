@@ -1,1 +1,1 @@
-"""Storage & external service adapters for Team-RAG API."""
+"""Storage & external service adapters for TeamVault API."""

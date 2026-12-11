@@ -1,4 +1,4 @@
-"""Tests for Groq LiteLLM provider routing and PEP-enforced Team-RAG MCP server."""
+"""Tests for Groq LiteLLM provider routing and PEP-enforced TeamVault MCP server."""
 
 from __future__ import annotations
 
@@ -45,15 +45,15 @@ async def test_mcp_http_protocol_and_zero_leakage_approval_flow(
     # 1. Discovery + initialize + tools/list
     disc = await client.get("/mcp")
     assert disc.status_code == 200
-    assert disc.json()["server"]["name"] == "team-rag-mcp"
-    assert "teamrag_ask" in disc.json()["tools"]
+    assert disc.json()["server"]["name"] == "teamvault-mcp"
+    assert "teamvault_ask" in disc.json()["tools"]
 
     init_resp = await client.post(
         "/mcp",
         json={"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}},
     )
     assert init_resp.status_code == 200
-    assert init_resp.json()["result"]["serverInfo"]["name"] == "team-rag-mcp"
+    assert init_resp.json()["result"]["serverInfo"]["name"] == "teamvault-mcp"
 
     list_resp = await client.post(
         "/mcp",
@@ -61,7 +61,7 @@ async def test_mcp_http_protocol_and_zero_leakage_approval_flow(
     )
     assert list_resp.status_code == 200
     tool_names = {t["name"] for t in list_resp.json()["result"]["tools"]}
-    assert {"teamrag_ask", "teamrag_list_teams", "teamrag_list_documents", "teamrag_request_access"} <= tool_names
+    assert {"teamvault_ask", "teamvault_list_teams", "teamvault_list_documents", "teamvault_request_access"} <= tool_names
 
     # Unauthenticated tools/call must fail closed with HTTP 401
     unauth = await client.post(
@@ -70,7 +70,7 @@ async def test_mcp_http_protocol_and_zero_leakage_approval_flow(
             "jsonrpc": "2.0",
             "id": 3,
             "method": "tools/call",
-            "params": {"name": "teamrag_list_teams", "arguments": {}},
+            "params": {"name": "teamvault_list_teams", "arguments": {}},
         },
     )
     assert unauth.status_code == 401
@@ -104,7 +104,7 @@ async def test_mcp_http_protocol_and_zero_leakage_approval_flow(
         await client.post(
             "/api/v1/documents/upload",
             data={"team_id": team_id, "title": "Public MCP Architecture", "visibility": "public"},
-            files={"file": ("pub.md", b"Team-RAG connects via /mcp Streamable HTTP.", "text/markdown")},
+            files={"file": ("pub.md", b"TeamVault connects via /mcp Streamable HTTP.", "text/markdown")},
             headers=alice_h,
         )
     ).json()
@@ -124,7 +124,7 @@ async def test_mcp_http_protocol_and_zero_leakage_approval_flow(
 
     team_uuid = UUID(team_id)
     for d, text, vis, disc_flag in [
-        (pub_doc, "Team-RAG connects via /mcp Streamable HTTP endpoint.", "public", False),
+        (pub_doc, "TeamVault connects via /mcp Streamable HTTP endpoint.", "public", False),
         (priv_doc, "Confidential vault code is CANARY-MCP-9941 for access.", "private", True),
     ]:
         did = UUID(d["id"])
@@ -149,7 +149,7 @@ async def test_mcp_http_protocol_and_zero_leakage_approval_flow(
             visibility=vis,
         )
 
-    # 3. Bob calls teamrag_ask BEFORE approval -> ZERO LEAKAGE of CANARY-MCP-9941
+    # 3. Bob calls teamvault_ask BEFORE approval -> ZERO LEAKAGE of CANARY-MCP-9941
     ask_before = await client.post(
         "/mcp",
         headers=bob_h,
@@ -158,7 +158,7 @@ async def test_mcp_http_protocol_and_zero_leakage_approval_flow(
             "id": 4,
             "method": "tools/call",
             "params": {
-                "name": "teamrag_ask",
+                "name": "teamvault_ask",
                 "arguments": {"team_id": team_id, "query": "What is the confidential vault code for access?"},
             },
         },
@@ -174,7 +174,7 @@ async def test_mcp_http_protocol_and_zero_leakage_approval_flow(
     assert "CANARY-MCP-9941" not in json.dumps(locked_docs)
     assert "Locked Private Documents" in raw_before
 
-    # 4. Bob requests access via MCP tool -> Alice approves -> Bob re-runs teamrag_ask
+    # 4. Bob requests access via MCP tool -> Alice approves -> Bob re-runs teamvault_ask
     req_resp = await client.post(
         "/mcp",
         headers=bob_h,
@@ -183,7 +183,7 @@ async def test_mcp_http_protocol_and_zero_leakage_approval_flow(
             "id": 5,
             "method": "tools/call",
             "params": {
-                "name": "teamrag_request_access",
+                "name": "teamvault_request_access",
                 "arguments": {"doc_id": priv_doc["id"], "reason": "Need via Claude Desktop"},
             },
         },
@@ -206,7 +206,7 @@ async def test_mcp_http_protocol_and_zero_leakage_approval_flow(
             "id": 6,
             "method": "tools/call",
             "params": {
-                "name": "teamrag_ask",
+                "name": "teamvault_ask",
                 "arguments": {"team_id": team_id, "query": "What is the confidential vault code?"},
             },
         },
@@ -218,13 +218,13 @@ async def test_mcp_http_protocol_and_zero_leakage_approval_flow(
 
 
 def test_stdio_mcp_bridge_loop() -> None:
-    mcp_path = Path(__file__).resolve().parents[2] / "mcp" / "teamrag_mcp.py"
-    spec = importlib.util.spec_from_file_location("teamrag_mcp", mcp_path)
+    mcp_path = Path(__file__).resolve().parents[2] / "mcp" / "teamvault_mcp.py"
+    spec = importlib.util.spec_from_file_location("teamvault_mcp", mcp_path)
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
 
-    client = mod.TeamRagMcpClient(api_url="http://localhost:8000", token="jwt-demo")
+    client = mod.TeamVaultMcpClient(api_url="http://localhost:8000", token="jwt-demo")
     seen: list[tuple[str, dict, str | None]] = []
 
     def fake_post(path: str, body: dict, bearer: str | None = None):
@@ -238,7 +238,7 @@ def test_stdio_mcp_bridge_loop() -> None:
             [
                 json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}),
                 json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}),
-                json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "teamrag_list_teams", "arguments": {}}}),
+                json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "teamvault_list_teams", "arguments": {}}}),
             ]
         )
         + "\n"

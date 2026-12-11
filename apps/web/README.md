@@ -1,6 +1,6 @@
-# Team-RAG Web Frontend (`apps/web`)
+# TeamVault Web Frontend (`apps/web`)
 
-Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui collaborative UI for the Team-RAG platform.
+Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui collaborative UI for the TeamVault platform.
 
 ## Responsibilities (`frontend-ui` worker)
 - **Authentication & Team Switcher:** Register, login, JWT session handling, and team creation/membership management.

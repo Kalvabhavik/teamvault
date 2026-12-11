@@ -18,7 +18,7 @@ from openfga_sdk.models import RelationshipCondition
 
 from app.core.config import Settings
 
-logger = logging.getLogger("teamrag.openfga")
+logger = logging.getLogger("teamvault.openfga")
 
 
 def _rfc3339_utc(dt: datetime | None = None) -> str:

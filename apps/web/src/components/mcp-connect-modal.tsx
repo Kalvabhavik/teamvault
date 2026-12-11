@@ -23,7 +23,7 @@ export function McpConnectModal({ open, onOpenChange }: McpConnectModalProps) {
 
   React.useEffect(() => {
     if (!open) return;
-    setToken(getStoredToken() ?? "<YOUR_TEAMRAG_JWT>");
+    setToken(getStoredToken() ?? "<YOUR_TEAMVAULT_JWT>");
     const configured = getApiBaseUrl();
     if (configured) {
       setOriginUrl(configured);
@@ -39,12 +39,12 @@ export function McpConnectModal({ open, onOpenChange }: McpConnectModalProps) {
       JSON.stringify(
         {
           mcpServers: {
-            "team-rag": {
+            "teamvault": {
               command: "python3",
-              args: ["/path/to/team-Rag/services/mcp/teamrag_mcp.py"],
+              args: ["/path/to/team-Rag/services/mcp/teamvault_mcp.py"],
               env: {
-                TEAMRAG_API_URL: originUrl.replace(/\/+$/, ""),
-                TEAMRAG_TOKEN: token || "<YOUR_TEAMRAG_JWT>",
+                TEAMVAULT_API_URL: originUrl.replace(/\/+$/, ""),
+                TEAMVAULT_TOKEN: token || "<YOUR_TEAMVAULT_JWT>",
               },
             },
           },
@@ -64,9 +64,9 @@ resp = client.responses.create(
     model="gpt-4.1",
     tools=[{
         "type": "mcp",
-        "server_label": "team_rag",
+        "server_label": "teamvault",
         "server_url": "${mcpHttpUrl}",
-        "headers": {"Authorization": "Bearer ${token || "<YOUR_TEAMRAG_JWT>"}"},
+        "headers": {"Authorization": "Bearer ${token || "<YOUR_TEAMVAULT_JWT>"}"},
         "require_approval": "never",
     }],
     input="Search our team docs and explain the architecture.",
@@ -90,7 +90,7 @@ print(resp.output_text)`,
       open={open}
       onOpenChange={onOpenChange}
       title="Connect MCP Server (Claude & OpenAI)"
-      description="Chat with your Team-RAG workspace inside Claude, ChatGPT / OpenAI, or Cursor with full OpenFGA zero-leakage permissions."
+      description="Chat with your TeamVault workspace inside Claude, ChatGPT / OpenAI, or Cursor with full OpenFGA zero-leakage permissions."
     >
       <div className="space-y-4">
         <div className="flex items-center gap-2 rounded-full bg-black/[0.05] p-1">
@@ -233,9 +233,9 @@ print(resp.output_text)`,
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
           <span>
             <strong>Zero-Leakage Enforced:</strong> External clients expose{" "}
-            <code>teamrag_ask</code>, <code>teamrag_list_documents</code>,{" "}
-            <code>teamrag_request_access</code>, and{" "}
-            <code>teamrag_adopt_feed_post</code> through OpenFGA — locked private
+            <code>teamvault_ask</code>, <code>teamvault_list_documents</code>,{" "}
+            <code>teamvault_request_access</code>, and{" "}
+            <code>teamvault_adopt_feed_post</code> through OpenFGA — locked private
             chunks never leave your server until approved.
           </span>
         </div>

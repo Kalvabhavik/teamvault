@@ -8,7 +8,7 @@ from typing import Any
 from app.core.config import Settings
 from app.services.embeddings import tokenize
 
-logger = logging.getLogger("teamrag.reranker")
+logger = logging.getLogger("teamvault.reranker")
 
 
 def _lexical_cross_score(query: str, chunk: dict[str, Any]) -> float:

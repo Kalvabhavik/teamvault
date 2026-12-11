@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Idempotent Qdrant collection initializer for Team-RAG.
+"""Idempotent Qdrant collection initializer for TeamVault.
 
 Creates the `document_chunks` collection configured for Hybrid Search:
   - Named dense vector: `dense` (COSINE similarity)

@@ -1,5 +1,5 @@
 -- =============================================================================
--- Team-RAG Phase 1 Initial Relational Schema (PostgreSQL 16)
+-- TeamVault Phase 1 Initial Relational Schema (PostgreSQL 16)
 -- =============================================================================
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;

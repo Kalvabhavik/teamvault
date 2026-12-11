@@ -44,15 +44,15 @@
   },
   {
     "id": "ragas-04-outbox-dlq",
-    "query": "How does Team-RAG avoid split-brain uploads and handle poisoned PDF files?",
+    "query": "How does TeamVault avoid split-brain uploads and handle poisoned PDF files?",
     "expected_crag_grade": "CORRECT",
     "allowed_contexts": [
       "FastAPI uploads the raw file to MinIO and commits both the documents row and an outbox_events row in one PostgreSQL transaction.",
       "Ingestion workers retry transient failures with exponential backoff and move poison-pill documents failing 3 attempts to the Dead-Letter Queue with status FAILED."
     ],
     "forbidden_contexts": [],
-    "expected_answer": "Team-RAG prevents split-brain uploads via the Transactional Outbox in PostgreSQL and isolates poisoned files after 3 failed attempts into a Dead-Letter Queue marked FAILED.",
-    "mock_generated_answer": "Team-RAG avoids split-brain corruption by committing documents and outbox_events in a single PostgreSQL transaction, while poisoned files failing 3 retry attempts move to the Dead-Letter Queue with status FAILED.",
+    "expected_answer": "TeamVault prevents split-brain uploads via the Transactional Outbox in PostgreSQL and isolates poisoned files after 3 failed attempts into a Dead-Letter Queue marked FAILED.",
+    "mock_generated_answer": "TeamVault avoids split-brain corruption by committing documents and outbox_events in a single PostgreSQL transaction, while poisoned files failing 3 retry attempts move to the Dead-Letter Queue with status FAILED.",
     "expected_citations": ["Ingestion Pipeline Guide"]
   },
   {

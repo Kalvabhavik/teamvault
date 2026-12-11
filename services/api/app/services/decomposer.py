@@ -11,7 +11,7 @@ from app.core.config import Settings
 from app.core.llm_provider import has_llm_key, resolve_llm_model_and_key
 from app.services.embeddings import tokenize
 
-logger = logging.getLogger("teamrag.decomposer")
+logger = logging.getLogger("teamvault.decomposer")
 
 _SPLIT_RE = re.compile(r"(?:\s+and\s+|\s*;\s*|\?\s+)", re.IGNORECASE)
 

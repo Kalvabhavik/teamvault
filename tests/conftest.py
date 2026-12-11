@@ -1,7 +1,7 @@
 """Shared fixtures, SSE parser, and LLM prompt-spy utilities for Phase 6 tests.
 
 Supports two execution modes:
-1. Live HTTP mode when ``TEAM_RAG_API_URL`` is set (tests run against a live
+1. Live HTTP mode when ``TEAMVAULT_API_URL`` is set (tests run against a live
    FastAPI + Postgres + Redis + MinIO + Qdrant + Neo4j + OpenFGA stack).
 2. In-process ASGI mode against ``services/api/app/main.py`` with clean
    dependency-injected test doubles when running offline without Docker.
@@ -146,7 +146,7 @@ def make_unique_email(prefix: str) -> str:
 
 
 def is_live_api_configured() -> bool:
-    return bool(os.getenv("TEAM_RAG_API_URL"))
+    return bool(os.getenv("TEAMVAULT_API_URL"))
 
 
 @pytest.fixture

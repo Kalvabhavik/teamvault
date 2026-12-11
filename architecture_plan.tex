@@ -23,13 +23,13 @@
     colorlinks=true,
     linkcolor=primary,
     urlcolor=accent,
-    pdftitle={Team-RAG Production Architecture and Implementation Plan},
-    pdfauthor={Team-RAG Engineering Plan}
+    pdftitle={TeamVault Production Architecture and Implementation Plan},
+    pdfauthor={TeamVault Engineering Plan}
 }
 
 \pagestyle{fancy}
 \fancyhf{}
-\lhead{\small Team-RAG: Permission-Aware CRAG + GraphRAG Platform}
+\lhead{\small TeamVault: Permission-Aware CRAG + GraphRAG Platform}
 \rhead{\small Production Architecture Plan}
 \cfoot{\thepage}
 
@@ -47,7 +47,7 @@
 
 \title{
     \vspace{-1cm}
-    {\Huge\bfseries\color{primary} Team-RAG: Production Architecture Plan}\\[0.4em]
+    {\Huge\bfseries\color{primary} TeamVault: Production Architecture Plan}\\[0.4em]
     {\Large Permission-Aware Corrective RAG (CRAG) \& Hybrid GraphRAG Platform for Colleges and Teams}
 }
 \author{Comprehensive Blueprint for Distributed Systems \& AI Engineering}
@@ -60,9 +60,9 @@
 \newpage
 
 \section{Executive Summary \& Product Flow}
-\textbf{Team-RAG} is a collaborative, multi-tenant document Q\&A platform built for colleges, departments, and engineering teams. Users upload documents (PDF, DOCX, Markdown, slides) and ask complex questions answered strictly from grounded sources with verifiable citations.
+\textbf{TeamVault} is a collaborative, multi-tenant document Q\&A platform built for colleges, departments, and engineering teams. Users upload documents (PDF, DOCX, Markdown, slides) and ask complex questions answered strictly from grounded sources with verifiable citations.
 
-What differentiates Team-RAG from standard RAG chatbots is \textbf{zero-leakage, permission-aware retrieval with an interactive owner-approval loop}:
+What differentiates TeamVault from standard RAG chatbots is \textbf{zero-leakage, permission-aware retrieval with an interactive owner-approval loop}:
 \begin{enumerate}[leftmargin=*]
     \item \textbf{Upload with Granular Visibility:} Upon upload, the owner chooses:
     \begin{itemize}
@@ -225,7 +225,7 @@ To sustain 200+ simultaneous chatting, uploading, and browsing members without d
     \item \textbf{Redis PEP Permission Cache (15s TTL + Instant Invalidation):} Caches \texttt{allowed\_doc\_ids} per \texttt{(team\_id, user\_id)} to cut OpenFGA \texttt{ListObjects} load by ~90\%, invalidated immediately on approval decisions, visibility toggles, or membership changes, while still executing a live OpenFGA \texttt{Check} on final candidate chunks before LLM synthesis.
     \item \textbf{Authorized Semantic Query Cache:} Caches single-turn public/authorized Q\&A results in Redis keyed by \texttt{(team\_id, sha256(sorted\_allowed\_doc\_ids), normalized\_query)} so shared public questions resolve in $<$20ms with zero cross-tenant leakage.
     \item \textbf{LLM Concurrency Semaphore \& Circuit Breaker:} Bounds simultaneous upstream LLM streams (\texttt{max\_concurrent\_llm\_streams = 64}) with automatic multi-provider LiteLLM fallbacks so bursts degrade gracefully rather than triggering HTTP 429 cascades.
-    \item \textbf{Horizontally Scaled Redis Streams Workers:} Multiple ingestion worker replicas (\texttt{teamrag-workers} consumer group) process document uploads and cross-team vector adoptions concurrently.
+    \item \textbf{Horizontally Scaled Redis Streams Workers:} Multiple ingestion worker replicas (\texttt{teamvault-workers} consumer group) process document uploads and cross-team vector adoptions concurrently.
 \end{enumerate}
 
 \section{Data \& Authorization Schema Blueprint}
@@ -283,7 +283,7 @@ condition non_expired_grant(current_time: timestamp, grant_expiry: timestamp) {
     \item \textbf{Phase 5 --- Collaborative UI \& Real-Time Approval Loop:} Build Next.js Q\&A Chat (Answer Card + Request Access Card), Owner Approvals Inbox, Redis Pub/Sub live notifications, and auto re-run upon approval.
     \item \textbf{Phase 6 --- Hardening, Security Tests \& RAGAS Evals:} Write adversarial prompt-injection and leakage tests (asserting locked text never reaches the LLM), configure OpenTelemetry/Langfuse dashboards, and run RAGAS benchmarks.
     \item \textbf{Phase 7 --- Innovation Feed, Cross-Team Vector Adoption \& Dedicated Chat Workspace:} Replace the inline dashboard chatbot with a live Innovation Feed (publish, like, comment, Outbox-backed cross-team vector cloning) and build a dedicated ChatGPT-style \texttt{/chat} page with persistent history, voice mic input, and 200+ concurrent user scaling (PgBouncer, Nginx SSE gateway, Redis PEP cache, authorized query cache, and LLM concurrency semaphore).
-    \item \textbf{Phase 8 --- Turnkey Full-Stack Docker, Groq LiteLLM Routing \& MCP Server:} Package \texttt{api}, \texttt{worker}, \texttt{web}, \texttt{infra-init}, and unbuffered \texttt{nginx} into \texttt{docker-compose.yml}; default LiteLLM to Groq (\texttt{groq/llama-3.3-70b-versatile} + \texttt{groq/llama-3.1-8b-instant}) via \texttt{GROQ\_API\_KEY}; and expose a PEP-enforced MCP Server (\texttt{/mcp} Streamable HTTP for ChatGPT/OpenAI and Claude Web, plus \texttt{services/mcp/teamrag\_mcp.py} stdio bridge for Claude Desktop/Cursor) paired with an in-app Connect MCP modal.
+    \item \textbf{Phase 8 --- Turnkey Full-Stack Docker, Groq LiteLLM Routing \& MCP Server:} Package \texttt{api}, \texttt{worker}, \texttt{web}, \texttt{infra-init}, and unbuffered \texttt{nginx} into \texttt{docker-compose.yml}; default LiteLLM to Groq (\texttt{groq/llama-3.3-70b-versatile} + \texttt{groq/llama-3.1-8b-instant}) via \texttt{GROQ\_API\_KEY}; and expose a PEP-enforced MCP Server (\texttt{/mcp} Streamable HTTP for ChatGPT/OpenAI and Claude Web, plus \texttt{services/mcp/teamvault\_mcp.py} stdio bridge for Claude Desktop/Cursor) paired with an in-app Connect MCP modal.
 \end{enumerate}
 
 \section{Distributed Systems \& AI Engineering Learning Outcomes}

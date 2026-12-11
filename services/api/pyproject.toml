@@ -1,7 +1,7 @@
 [project]
-name = "team-rag-api"
+name = "teamvault-api"
 version = "0.1.0"
-description = "FastAPI Gateway, Policy Enforcement Point (PEP), CRAG + GraphRAG Engine, and SSE Streaming API for Team-RAG"
+description = "FastAPI Gateway, Policy Enforcement Point (PEP), CRAG + GraphRAG Engine, and SSE Streaming API for TeamVault"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

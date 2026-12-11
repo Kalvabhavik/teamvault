@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline & live infrastructure validator for Team-RAG Phase 1.
+"""Offline & live infrastructure validator for TeamVault Phase 1.
 
 Validates:
   1. docker-compose.yml YAML structure, required services, volumes, healthchecks
@@ -352,10 +352,10 @@ def check_monorepo_manifests(res: VerificationResult) -> None:
 
     api_cfg = tomllib.loads(api_toml.read_text(encoding="utf-8"))
     worker_cfg = tomllib.loads(worker_toml.read_text(encoding="utf-8"))
-    if api_cfg.get("project", {}).get("name") != "team-rag-api":
+    if api_cfg.get("project", {}).get("name") != "teamvault-api":
         res.fail("services/api/pyproject.toml", "Unexpected project name")
         return
-    if worker_cfg.get("project", {}).get("name") != "team-rag-worker":
+    if worker_cfg.get("project", {}).get("name") != "teamvault-worker":
         res.fail("services/worker/pyproject.toml", "Unexpected project name")
         return
 
@@ -468,7 +468,7 @@ def check_live_services(res: VerificationResult, require_live: bool) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Verify Team-RAG Phase 1 infrastructure.")
+    parser = argparse.ArgumentParser(description="Verify TeamVault Phase 1 infrastructure.")
     parser.add_argument(
         "--require-live",
         action="store_true",

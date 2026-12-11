@@ -80,7 +80,7 @@ export default function LoginPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-semibold tracking-tight text-[#141415]">
-              Team-RAG
+              TeamVault
             </h1>
             <span className="rounded-full bg-[#29292B] px-2.5 py-0.5 text-[10px] font-semibold text-white">
               CRAG + Graph
@@ -193,7 +193,7 @@ export default function LoginPage() {
           </form>
 
           <p className="text-center text-xs text-[#71717A]">
-            New to Team-RAG?{" "}
+            New to TeamVault?{" "}
             <Link
               href="/register"
               className="font-semibold text-[#E85D3F] hover:underline"

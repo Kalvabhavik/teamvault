@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Idempotent PostgreSQL migration runner for Team-RAG.
+"""Idempotent PostgreSQL migration runner for TeamVault.
 
 Tracks applied SQL migration files in `schema_migrations` using SHA-256
 checksums so re-running is safe and schema drift is caught immediately.
@@ -19,11 +19,11 @@ def get_database_url() -> str:
     """Resolve PostgreSQL connection URL from environment variables."""
     if url := os.getenv("DATABASE_URL"):
         return url
-    user = os.getenv("POSTGRES_USER", "teamrag")
-    password = os.getenv("POSTGRES_PASSWORD", "teamrag_dev_pass")
+    user = os.getenv("POSTGRES_USER", "teamvault")
+    password = os.getenv("POSTGRES_PASSWORD", "teamvault_dev_pass")
     host = os.getenv("POSTGRES_HOST", "localhost")
     port = os.getenv("POSTGRES_PORT", "5432")
-    db = os.getenv("POSTGRES_DB", "team_rag")
+    db = os.getenv("POSTGRES_DB", "teamvault")
     return f"postgresql://{user}:{password}@{host}:{port}/{db}"
 
 

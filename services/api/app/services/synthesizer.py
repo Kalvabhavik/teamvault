@@ -13,7 +13,7 @@ from app.core.scale_guards import LLMConcurrencyLimiter
 from app.schemas.conversations import ChatHistoryTurn
 from app.schemas.qa import CRAGGrade
 
-logger = logging.getLogger("teamrag.synthesizer")
+logger = logging.getLogger("teamvault.synthesizer")
 
 
 def _chunk_words_for_stream(text: str, words_per_chunk: int = 5) -> list[str]:
@@ -93,7 +93,7 @@ async def stream_answer_tokens(
                 for idx, c in enumerate(chunks, start=1)
             )
             system_prompt = (
-                "You are Team-RAG, a strict zero-hallucination assistant. Answer the user's question "
+                "You are TeamVault, a strict zero-hallucination assistant. Answer the user's question "
                 "using ONLY the authorized context excerpts below. Cite sources inline as [1], [2], etc. "
                 "If the excerpts do not fully answer the question, state the gap explicitly."
             )

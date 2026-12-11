@@ -1,5 +1,5 @@
 -- =============================================================================
--- Team-RAG Phase 8: Persistent ChatGPT-Style Conversations & 200+ Concurrency
+-- TeamVault Phase 8: Persistent ChatGPT-Style Conversations & 200+ Concurrency
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------

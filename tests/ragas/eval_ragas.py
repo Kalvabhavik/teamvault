@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RAGAS Evaluation Harness for Team-RAG (Offline Deterministic + Live Modes).
+"""RAGAS Evaluation Harness for TeamVault (Offline Deterministic + Live Modes).
 
 Measures:
   1. Faithfulness: fraction of answer claims grounded in `allowed_contexts`
@@ -235,7 +235,7 @@ def run_live_evaluation(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Evaluate Team-RAG CRAG + GraphRAG answers.")
+    parser = argparse.ArgumentParser(description="Evaluate TeamVault CRAG + GraphRAG answers.")
     parser.add_argument("--mode", choices=("offline", "live"), default="offline")
     parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
     parser.add_argument("--output", type=Path, default=None)

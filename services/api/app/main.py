@@ -1,4 +1,4 @@
-"""FastAPI Gateway entrypoint for Team-RAG."""
+"""FastAPI Gateway entrypoint for TeamVault."""
 
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ def create_app(
     settings: Settings | None = None,
     container: ServiceContainer | None = None,
 ) -> FastAPI:
-    """Create and configure the Team-RAG FastAPI application."""
+    """Create and configure the TeamVault FastAPI application."""
     resolved_settings = settings or get_settings()
     init_telemetry(resolved_settings)
 
@@ -86,7 +86,7 @@ def create_app(
             await prod_container.postgres.close()  # type: ignore[attr-defined]
 
     fastapi_app = FastAPI(
-        title="Team-RAG API",
+        title="TeamVault API",
         version="1.0.0",
         description="Permission-Aware CRAG & Hybrid GraphRAG API Gateway",
         lifespan=lifespan,
@@ -114,7 +114,7 @@ def create_app(
             or str(uuid.uuid4())
         )
         token = correlation_id_var.set(corr_id)
-        tracer = trace.get_tracer("teamrag.http")
+        tracer = trace.get_tracer("teamvault.http")
         with tracer.start_as_current_span(f"{request.method} {request.url.path}") as span:
             span.set_attribute("http.correlation_id", corr_id)
             span.set_attribute("http.method", request.method)

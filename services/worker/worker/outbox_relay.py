@@ -7,7 +7,7 @@ import logging
 
 from worker.stores import WorkerPostgresProtocol, WorkerRedisProtocol
 
-logger = logging.getLogger("teamrag.outbox_relay")
+logger = logging.getLogger("teamvault.outbox_relay")
 
 
 class OutboxRelay:

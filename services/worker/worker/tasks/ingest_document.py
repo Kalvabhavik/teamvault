@@ -23,7 +23,7 @@ from worker.stores import (
     WorkerRedisProtocol,
 )
 
-logger = logging.getLogger("teamrag.ingest_document")
+logger = logging.getLogger("teamvault.ingest_document")
 
 
 class IngestionWorker:

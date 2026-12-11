@@ -10,7 +10,7 @@ from collections import Counter
 
 from app.core.config import Settings
 
-logger = logging.getLogger("teamrag.embeddings")
+logger = logging.getLogger("teamvault.embeddings")
 
 _TOKEN_RE = re.compile(r"[a-z0-9]{2,}")
 _STOPWORDS = frozenset(

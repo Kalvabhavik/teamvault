@@ -1,0 +1,52 @@
+\section{[21] Product \& Codebase Rename from \texttt{Team-RAG} to \texttt{TeamVault} --- Agent: \texttt{coordinator}}
+\label{sec:21_rename_teamvault}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Agent Role:} \texttt{coordinator}
+    \item \textbf{Phase / Milestone:} Branding \& Identifier Migration --- \texttt{TeamVault}
+    \item \textbf{Timestamp / Status:} 2026-12-11 14:18 UTC --- \textbf{COMPLETED}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+To replace the technical placeholder \texttt{Team-RAG} with a simple, memorable product name chosen by the user, we renamed the brand, UI copy, package manifests, Docker Compose services/containers, environment templates, MCP server/tools, API documentation, and verification suites to \textbf{TeamVault} (\texttt{teamvault}) while keeping historical swarm log entries \texttt{00}--\texttt{20} and marketing video renders untouched as requested.
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{5.8cm} p{3.5cm} p{5.7cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Symbols / IDs} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+apps/web/package.json, src/app/layout.tsx, login/page.tsx, register/page.tsx, workspace-shell.tsx, mcp-connect-modal.tsx, workspace-context.tsx & \texttt{teamvault-web}, \texttt{TeamVault}, \texttt{teamvault\_appearance\_v1} & Updated page titles, sidebar/auth branding, localStorage key, and Connect MCP copy to \texttt{TeamVault}. \\
+\midrule
+docker-compose.yml, .env.example, infra/postgres/*, infra/openfga/*, infra/qdrant/*, infra/neo4j/* & \texttt{teamvault}, \texttt{teamvault-*}, \texttt{teamvault-docs} & Standardized Compose project, container names, PostgreSQL user/DB, Redis keys, MinIO bucket, and OpenFGA store name. \\
+\midrule
+services/api/*, services/worker/*, scripts/verify\_infra.py & \texttt{teamvault-api}, \texttt{teamvault-worker}, \texttt{teamvault-mcp} & Updated pyproject names, loggers, MCP server/tool names (\texttt{teamvault\_ask}), and infra manifest assertions. \\
+\midrule
+services/mcp/teamvault\_mcp.py, services/mcp/README.md, architecture\_plan.tex, contracts/* & \texttt{TeamVaultMcpClient}, \texttt{TEAMVAULT\_API\_URL}, \texttt{TEAMVAULT\_TOKEN} & Renamed \texttt{stdio} MCP bridge script/env vars and active documentation specs. \\
+\midrule
+tests/*, tests/e2e/test\_teamvault\_e2e.spec.ts, services/api/tests/test\_groq\_and\_mcp.py & \texttt{TEAMVAULT\_API\_URL}, \texttt{TEAMVAULT\_WEB\_URL} & Updated test fixtures, RAGAS golden dataset, Playwright E2E spec, and MCP assertions. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Verification \& Commands Run}
+\begin{lstlisting}
+rg --hidden -n -i "team-rag|team_rag|teamrag" /home/lucky/Downloads/team-Rag \
+  --glob '!{.git,**/node_modules,**/.next,**/.venv,docs/marketing/**,docs/swarm_logs/**,apps/marketing-video/**,**/package-lock.json,**/uv.lock}' \
+  | grep -v "/team-Rag/" || echo "ZERO_REMAINING_OLD_NAMES"
+# Observed: ZERO_REMAINING_OLD_NAMES
+
+python3 /home/lucky/Downloads/team-Rag/scripts/verify_infra.py
+# Observed: Summary: 8 passed, 1 skipped, 0 failed.
+
+cd /home/lucky/Downloads/team-Rag/services/api && .venv/bin/ruff check app tests && .venv/bin/pytest -v
+# Observed: All checks passed! (ruff); 15 passed in 6.54s
+
+cd /home/lucky/Downloads/team-Rag/services/worker && .venv/bin/pytest -v
+# Observed: 5 passed in 1.45s
+
+cd /home/lucky/Downloads/team-Rag && /home/lucky/Downloads/team-Rag/services/api/.venv/bin/pytest -c tests/pytest.ini tests/ -v
+# Observed: 21 passed in 11.99s
+
+cd /home/lucky/Downloads/team-Rag/apps/web && npx tsc --noEmit && npm run lint && node --test tests/sse-and-utils.test.mjs && npm run build
+# Observed: tsc exit 0; ESLint: No warnings or errors; node --test: 3 passed, 0 failed; next build: 9/9 static pages (teamvault-web@0.1.0)
+\end{lstlisting}

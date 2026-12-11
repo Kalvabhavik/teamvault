@@ -1,4 +1,4 @@
-name: team-rag
+name: teamvault
 
 services:
   # ---------------------------------------------------------------------------
@@ -7,19 +7,19 @@ services:
   # ---------------------------------------------------------------------------
   postgres:
     image: postgres:16-alpine
-    container_name: teamrag-postgres
+    container_name: teamvault-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-teamrag}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-teamrag_dev_pass}
-      POSTGRES_DB: ${POSTGRES_DB:-team_rag}
+      POSTGRES_USER: ${POSTGRES_USER:-teamvault}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-teamvault_dev_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-teamvault}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./infra/postgres/docker-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-teamrag} -d ${POSTGRES_DB:-team_rag}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-teamvault} -d ${POSTGRES_DB:-teamvault}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -30,7 +30,7 @@ services:
   # ---------------------------------------------------------------------------
   redis:
     image: redis:7-alpine
-    container_name: teamrag-redis
+    container_name: teamvault-redis
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
     ports:
@@ -50,7 +50,7 @@ services:
   # ---------------------------------------------------------------------------
   minio:
     image: minio/minio:RELEASE.2025-02-18T16-25-55Z
-    container_name: teamrag-minio
+    container_name: teamvault-minio
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
@@ -70,14 +70,14 @@ services:
 
   minio-init:
     image: minio/mc:RELEASE.2025-02-15T10-36-16Z
-    container_name: teamrag-minio-init
+    container_name: teamvault-minio-init
     depends_on:
       minio:
         condition: service_healthy
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin_dev_pass}
-      MINIO_BUCKET: ${MINIO_BUCKET:-team-rag-docs}
+      MINIO_BUCKET: ${MINIO_BUCKET:-teamvault-docs}
     entrypoint:
       - /bin/sh
       - -c
@@ -93,7 +93,7 @@ services:
   # ---------------------------------------------------------------------------
   qdrant:
     image: qdrant/qdrant:v1.12.5
-    container_name: teamrag-qdrant
+    container_name: teamvault-qdrant
     restart: unless-stopped
     ports:
       - "${QDRANT_PORT:-6333}:6333"
@@ -113,7 +113,7 @@ services:
   # ---------------------------------------------------------------------------
   neo4j:
     image: neo4j:5.26.0-community
-    container_name: teamrag-neo4j
+    container_name: teamvault-neo4j
     restart: unless-stopped
     environment:
       NEO4J_AUTH: ${NEO4J_AUTH:-neo4j/neo4j_dev_pass}
@@ -140,19 +140,19 @@ services:
   # ---------------------------------------------------------------------------
   openfga-migrate:
     image: openfga/openfga:v1.8.4
-    container_name: teamrag-openfga-migrate
+    container_name: teamvault-openfga-migrate
     depends_on:
       postgres:
         condition: service_healthy
     command: migrate
     environment:
       OPENFGA_DATASTORE_ENGINE: postgres
-      OPENFGA_DATASTORE_URI: postgres://${POSTGRES_USER:-teamrag}:${POSTGRES_PASSWORD:-teamrag_dev_pass}@postgres:5432/${OPENFGA_POSTGRES_DB:-openfga}?sslmode=disable
+      OPENFGA_DATASTORE_URI: postgres://${POSTGRES_USER:-teamvault}:${POSTGRES_PASSWORD:-teamvault_dev_pass}@postgres:5432/${OPENFGA_POSTGRES_DB:-openfga}?sslmode=disable
     restart: "no"
 
   openfga:
     image: openfga/openfga:v1.8.4
-    container_name: teamrag-openfga
+    container_name: teamvault-openfga
     restart: unless-stopped
     depends_on:
       postgres:
@@ -162,7 +162,7 @@ services:
     command: run
     environment:
       OPENFGA_DATASTORE_ENGINE: postgres
-      OPENFGA_DATASTORE_URI: postgres://${POSTGRES_USER:-teamrag}:${POSTGRES_PASSWORD:-teamrag_dev_pass}@postgres:5432/${OPENFGA_POSTGRES_DB:-openfga}?sslmode=disable
+      OPENFGA_DATASTORE_URI: postgres://${POSTGRES_USER:-teamvault}:${POSTGRES_PASSWORD:-teamvault_dev_pass}@postgres:5432/${OPENFGA_POSTGRES_DB:-openfga}?sslmode=disable
       OPENFGA_PLAYGROUND_ENABLED: "true"
       OPENFGA_LOG_FORMAT: json
     ports:
@@ -182,13 +182,13 @@ services:
   # ---------------------------------------------------------------------------
   langfuse:
     image: langfuse/langfuse:2
-    container_name: teamrag-langfuse
+    container_name: teamvault-langfuse
     restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-teamrag}:${POSTGRES_PASSWORD:-teamrag_dev_pass}@postgres:5432/${LANGFUSE_POSTGRES_DB:-langfuse}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teamvault}:${POSTGRES_PASSWORD:-teamvault_dev_pass}@postgres:5432/${LANGFUSE_POSTGRES_DB:-langfuse}
       NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET:-dev-langfuse-nextauth-secret-change-me}
       NEXTAUTH_URL: http://localhost:3002
       SALT: ${LANGFUSE_SALT:-dev-langfuse-salt-change-me}
@@ -208,7 +208,7 @@ services:
   # ---------------------------------------------------------------------------
   pgbouncer:
     image: edoburu/pgbouncer:v1.23.1-p3
-    container_name: teamrag-pgbouncer
+    container_name: teamvault-pgbouncer
     restart: unless-stopped
     depends_on:
       postgres:
@@ -216,9 +216,9 @@ services:
     environment:
       DB_HOST: postgres
       DB_PORT: 5432
-      DB_USER: ${POSTGRES_USER:-teamrag}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-teamrag_dev_pass}
-      DB_NAME: ${POSTGRES_DB:-team_rag}
+      DB_USER: ${POSTGRES_USER:-teamvault}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-teamvault_dev_pass}
+      DB_NAME: ${POSTGRES_DB:-teamvault}
       POOL_MODE: transaction
       MAX_CLIENT_CONN: 500
       DEFAULT_POOL_SIZE: 40
@@ -232,7 +232,7 @@ services:
     build:
       context: ./services/api
       dockerfile: Dockerfile
-    container_name: teamrag-infra-init
+    container_name: teamvault-infra-init
     depends_on:
       postgres:
         condition: service_healthy
@@ -249,10 +249,10 @@ services:
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
-      POSTGRES_USER: ${POSTGRES_USER:-teamrag}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-teamrag_dev_pass}
-      POSTGRES_DB: ${POSTGRES_DB:-team_rag}
-      DATABASE_URL: postgresql://${POSTGRES_USER:-teamrag}:${POSTGRES_PASSWORD:-teamrag_dev_pass}@postgres:5432/${POSTGRES_DB:-team_rag}
+      POSTGRES_USER: ${POSTGRES_USER:-teamvault}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-teamvault_dev_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-teamvault}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teamvault}:${POSTGRES_PASSWORD:-teamvault_dev_pass}@postgres:5432/${POSTGRES_DB:-teamvault}
       QDRANT_URL: http://qdrant:6333
       QDRANT_API_KEY: ${QDRANT_API_KEY:-}
       QDRANT_COLLECTION: ${QDRANT_COLLECTION:-document_chunks}
@@ -261,7 +261,7 @@ services:
       NEO4J_USER: ${NEO4J_USER:-neo4j}
       NEO4J_PASSWORD: ${NEO4J_PASSWORD:-neo4j_dev_pass}
       OPENFGA_API_URL: http://openfga:8080
-      OPENFGA_STORE_NAME: ${OPENFGA_STORE_NAME:-team-rag}
+      OPENFGA_STORE_NAME: ${OPENFGA_STORE_NAME:-teamvault}
     volumes:
       - ./infra:/app/infra:ro
     entrypoint:
@@ -281,7 +281,7 @@ services:
     build:
       context: ./services/api
       dockerfile: Dockerfile
-    container_name: teamrag-api
+    container_name: teamvault-api
     restart: unless-stopped
     depends_on:
       infra-init:
@@ -303,12 +303,12 @@ services:
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-only-change-me-to-a-32-byte-random-secret}
       JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
       JWT_ACCESS_TOKEN_EXPIRE_MINUTES: ${JWT_ACCESS_TOKEN_EXPIRE_MINUTES:-1440}
-      DATABASE_URL: postgresql://${POSTGRES_USER:-teamrag}:${POSTGRES_PASSWORD:-teamrag_dev_pass}@pgbouncer:5432/${POSTGRES_DB:-team_rag}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teamvault}:${POSTGRES_PASSWORD:-teamvault_dev_pass}@pgbouncer:5432/${POSTGRES_DB:-teamvault}
       REDIS_URL: redis://redis:6379/0
       MINIO_ENDPOINT: http://minio:9000
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin_dev_pass}
-      MINIO_BUCKET: ${MINIO_BUCKET:-team-rag-docs}
+      MINIO_BUCKET: ${MINIO_BUCKET:-teamvault-docs}
       MINIO_REGION: ${MINIO_REGION:-us-east-1}
       MINIO_USE_SSL: "false"
       QDRANT_URL: http://qdrant:6333
@@ -319,7 +319,7 @@ services:
       NEO4J_USER: ${NEO4J_USER:-neo4j}
       NEO4J_PASSWORD: ${NEO4J_PASSWORD:-neo4j_dev_pass}
       OPENFGA_API_URL: http://openfga:8080
-      OPENFGA_STORE_NAME: ${OPENFGA_STORE_NAME:-team-rag}
+      OPENFGA_STORE_NAME: ${OPENFGA_STORE_NAME:-teamvault}
       OPENFGA_STORE_ID: ${OPENFGA_STORE_ID:-}
       OPENFGA_MODEL_ID: ${OPENFGA_MODEL_ID:-}
       LANGFUSE_HOST: http://langfuse:3000
@@ -350,7 +350,7 @@ services:
     build:
       context: ./services/worker
       dockerfile: Dockerfile
-    container_name: teamrag-worker
+    container_name: teamvault-worker
     restart: unless-stopped
     depends_on:
       infra-init:
@@ -368,12 +368,12 @@ services:
     environment:
       ENVIRONMENT: ${ENVIRONMENT:-production}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
-      DATABASE_URL: postgresql://${POSTGRES_USER:-teamrag}:${POSTGRES_PASSWORD:-teamrag_dev_pass}@postgres:5432/${POSTGRES_DB:-team_rag}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teamvault}:${POSTGRES_PASSWORD:-teamvault_dev_pass}@postgres:5432/${POSTGRES_DB:-teamvault}
       REDIS_URL: redis://redis:6379/0
       MINIO_ENDPOINT: http://minio:9000
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin_dev_pass}
-      MINIO_BUCKET: ${MINIO_BUCKET:-team-rag-docs}
+      MINIO_BUCKET: ${MINIO_BUCKET:-teamvault-docs}
       MINIO_REGION: ${MINIO_REGION:-us-east-1}
       MINIO_USE_SSL: "false"
       QDRANT_URL: http://qdrant:6333
@@ -384,7 +384,7 @@ services:
       NEO4J_USER: ${NEO4J_USER:-neo4j}
       NEO4J_PASSWORD: ${NEO4J_PASSWORD:-neo4j_dev_pass}
       OPENFGA_API_URL: http://openfga:8080
-      OPENFGA_STORE_NAME: ${OPENFGA_STORE_NAME:-team-rag}
+      OPENFGA_STORE_NAME: ${OPENFGA_STORE_NAME:-teamvault}
       OPENFGA_STORE_ID: ${OPENFGA_STORE_ID:-}
       OPENFGA_MODEL_ID: ${OPENFGA_MODEL_ID:-}
       LITELLM_MODEL: ${LITELLM_MODEL:-groq/llama-3.3-70b-versatile}
@@ -404,7 +404,7 @@ services:
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-same-origin}
-    container_name: teamrag-web
+    container_name: teamvault-web
     restart: unless-stopped
     depends_on:
       api:
@@ -417,7 +417,7 @@ services:
   # ---------------------------------------------------------------------------
   nginx:
     image: nginx:1.27-alpine
-    container_name: teamrag-nginx
+    container_name: teamvault-nginx
     restart: unless-stopped
     depends_on:
       api:

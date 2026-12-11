@@ -10,7 +10,7 @@ from uuid import NAMESPACE_URL, UUID, uuid5
 from worker.config import WorkerSettings
 from worker.pipeline.chunker import ContextualChunk
 
-logger = logging.getLogger("teamrag.graph_extractor")
+logger = logging.getLogger("teamvault.graph_extractor")
 
 _CAPITALIZED_ENTITY_RE = re.compile(r"\b([A-Z][a-zA-Z0-9_-]{2,}(?:\s+[A-Z][a-zA-Z0-9_-]{2,})*)\b")
 _STOP_ENTITIES = frozenset(

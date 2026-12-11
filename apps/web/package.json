@@ -1,8 +1,8 @@
 {
-  "name": "team-rag-web",
+  "name": "teamvault-web",
   "version": "0.1.0",
   "private": true,
-  "description": "Next.js App Router collaborative frontend for Team-RAG (Permission-Aware CRAG + GraphRAG)",
+  "description": "Next.js App Router collaborative frontend for TeamVault (Permission-Aware CRAG + GraphRAG)",
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build",

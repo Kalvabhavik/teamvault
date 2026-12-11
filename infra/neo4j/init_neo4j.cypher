@@ -1,5 +1,5 @@
 // =============================================================================
-// Team-RAG Phase 1 Neo4j Community Schema Constraints & Indexes (Neo4j 5.x)
+// TeamVault Phase 1 Neo4j Community Schema Constraints & Indexes (Neo4j 5.x)
 // Every statement is idempotent (IF NOT EXISTS) and safe on Community Edition.
 // =============================================================================
 

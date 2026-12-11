@@ -15,7 +15,7 @@ from opentelemetry.sdk.trace import TracerProvider
 
 from app.core.config import Settings
 
-logger = logging.getLogger("teamrag.telemetry")
+logger = logging.getLogger("teamvault.telemetry")
 
 correlation_id_var: ContextVar[str] = ContextVar("correlation_id", default="")
 
@@ -33,7 +33,7 @@ def init_telemetry(settings: Settings) -> None:
     _tracer_initialized = True
 
 
-def get_tracer(name: str = "teamrag.api") -> trace.Tracer:
+def get_tracer(name: str = "teamvault.api") -> trace.Tracer:
     """Return an OpenTelemetry tracer."""
     return trace.get_tracer(name)
 
@@ -77,7 +77,7 @@ class LangfuseTracker:
         query: str,
     ) -> Iterator[dict[str, Any]]:
         """Create an OTel span + optional Langfuse trace record for a Q&A request."""
-        tracer = get_tracer("teamrag.qa")
+        tracer = get_tracer("teamvault.qa")
         meta: dict[str, Any] = {"trace_id": trace_id}
         lf_trace = None
         if self._client is not None:
@@ -93,9 +93,9 @@ class LangfuseTracker:
                 lf_trace = None
 
         with tracer.start_as_current_span("qa.query") as span:
-            span.set_attribute("teamrag.trace_id", trace_id)
-            span.set_attribute("teamrag.user_id", user_id)
-            span.set_attribute("teamrag.team_id", team_id)
+            span.set_attribute("teamvault.trace_id", trace_id)
+            span.set_attribute("teamvault.user_id", user_id)
+            span.set_attribute("teamvault.team_id", team_id)
             try:
                 yield meta
             finally:

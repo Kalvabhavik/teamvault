@@ -49,7 +49,7 @@ type NotificationListener = (event: NotificationStreamEvent) => void;
 export type ThemeOption = "stone" | "midnight" | "paper";
 export type FontSizeOption = "sm" | "md" | "lg";
 
-const APPEARANCE_STORAGE_KEY = "teamrag_appearance_v1";
+const APPEARANCE_STORAGE_KEY = "teamvault_appearance_v1";
 
 interface WorkspaceContextValue {
   user: UserOut | null;

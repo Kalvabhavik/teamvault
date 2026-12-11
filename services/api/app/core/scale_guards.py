@@ -22,7 +22,7 @@ class PermissionAndQueryCache:
         self._mem_qa: dict[str, tuple[float, dict[str, Any]]] = {}
 
     def _perm_key(self, team_id: UUID, user_id: UUID) -> str:
-        return f"teamrag:perm:{team_id}:{user_id}"
+        return f"teamvault:perm:{team_id}:{user_id}"
 
     @staticmethod
     def _allowed_hash(allowed_doc_ids: list[UUID]) -> str:
@@ -33,7 +33,7 @@ class PermissionAndQueryCache:
         norm = " ".join(query.lower().split())
         qhash = hashlib.sha256(norm.encode("utf-8")).hexdigest()[:24]
         ahash = self._allowed_hash(allowed_doc_ids)
-        return f"teamrag:qacache:{team_id}:{ahash}:{qhash}"
+        return f"teamvault:qacache:{team_id}:{ahash}:{qhash}"
 
     async def get_cached_allowed_docs(
         self, *, team_id: UUID, user_id: UUID
@@ -61,14 +61,14 @@ class PermissionAndQueryCache:
         self._mem_perms[key] = (time.monotonic() + ttl_seconds, vals)
 
     async def invalidate_team_user(self, *, team_id: UUID, user_id: UUID | None = None) -> None:
-        prefix = f"teamrag:perm:{team_id}:{user_id}" if user_id else f"teamrag:perm:{team_id}:"
+        prefix = f"teamvault:perm:{team_id}:{user_id}" if user_id else f"teamvault:perm:{team_id}:"
         if self._redis_store is not None and hasattr(self._redis_store, "delete_prefix"):
             await self._redis_store.delete_prefix(prefix)
-            await self._redis_store.delete_prefix(f"teamrag:qacache:{team_id}:")
+            await self._redis_store.delete_prefix(f"teamvault:qacache:{team_id}:")
             return
         for k in [k for k in self._mem_perms if k.startswith(prefix)]:
             self._mem_perms.pop(k, None)
-        qa_prefix = f"teamrag:qacache:{team_id}:"
+        qa_prefix = f"teamvault:qacache:{team_id}:"
         for k in [k for k in self._mem_qa if k.startswith(qa_prefix)]:
             self._mem_qa.pop(k, None)
 

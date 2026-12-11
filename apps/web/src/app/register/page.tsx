@@ -66,7 +66,7 @@ export default function RegisterPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-semibold tracking-tight text-[#141415]">
-              Team-RAG
+              TeamVault
             </h1>
             <span className="rounded-full bg-[#29292B] px-2.5 py-0.5 text-[10px] font-semibold text-white">
               CRAG + Graph

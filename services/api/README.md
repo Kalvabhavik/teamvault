@@ -1,4 +1,4 @@
-# Team-RAG API Service (`services/api`)
+# TeamVault API Service (`services/api`)
 
 FastAPI gateway acting as the deterministic **Policy Enforcement Point (PEP)**, authentication service, Transactional Outbox upload entrypoint, CRAG + GraphRAG query engine, and SSE notification/stream hub.
 

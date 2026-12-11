@@ -24,7 +24,7 @@ from app.schemas.documents import (
 )
 from app.services.pep import PolicyEnforcementPoint
 
-logger = logging.getLogger("teamrag.documents")
+logger = logging.getLogger("teamvault.documents")
 
 router = APIRouter(prefix="/api/v1/documents", tags=["documents"])
 

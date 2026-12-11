@@ -24,7 +24,7 @@ from app.schemas.feed import (
 )
 from app.services.pep import PolicyEnforcementPoint
 
-logger = logging.getLogger("teamrag.feed")
+logger = logging.getLogger("teamvault.feed")
 
 router = APIRouter(prefix="/api/v1/feed", tags=["feed"])
 

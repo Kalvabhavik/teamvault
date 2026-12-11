@@ -1,6 +1,6 @@
-# Team-RAG Phase 6 Verification & Evaluation Suite
+# TeamVault Phase 6 Verification & Evaluation Suite
 
-This directory contains the comprehensive security, integration, resilience, RAGAS evaluation, and end-to-end Playwright verification suite for **Team-RAG**.
+This directory contains the comprehensive security, integration, resilience, RAGAS evaluation, and end-to-end Playwright verification suite for **TeamVault**.
 
 ## Structure
 
@@ -9,7 +9,7 @@ This directory contains the comprehensive security, integration, resilience, RAG
 - `integration/test_outbox_dlq.py` — Transactional Outbox atomicity, relay resilience, idempotent worker retries, and Dead-Letter Queue (DLQ) poison-pill isolation tests.
 - `ragas/golden_dataset.json` — Curated golden evaluation dataset covering `CORRECT`, `AMBIGUOUS`, `INSUFFICIENT`, GraphRAG multi-hop, and locked-private zero-leakage cases.
 - `ragas/eval_ragas.py` & `ragas/test_eval_ragas.py` — RAGAS evaluation harness supporting both deterministic offline scoring and live LiteLLM/RAGAS mode.
-- `e2e/test_team_rag_e2e.spec.ts` & `e2e/playwright.config.ts` — Full browser Playwright E2E spec covering upload visibility controls, streaming Q&A citations, locked request card, owner approval inbox, and live SSE auto re-run.
+- `e2e/test_teamvault_e2e.spec.ts` & `e2e/playwright.config.ts` — Full browser Playwright E2E spec covering upload visibility controls, streaming Q&A citations, locked request card, owner approval inbox, and live SSE auto re-run.
 
 ## Running
 

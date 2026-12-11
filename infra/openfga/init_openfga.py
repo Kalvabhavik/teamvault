@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Idempotent OpenFGA store and authorization model initializer for Team-RAG.
+"""Idempotent OpenFGA store and authorization model initializer for TeamVault.
 
-Creates or reuses the configured OpenFGA store (default: `team-rag`) and
+Creates or reuses the configured OpenFGA store (default: `teamvault`) and
 uploads the Schema 1.1 authorization model corresponding to `model.fga`
 only if the latest stored model differs.
 """
@@ -179,7 +179,7 @@ def init_openfga() -> tuple[str, str]:
         raise FileNotFoundError(f"Missing OpenFGA model file: {MODEL_FGA_PATH}")
 
     api_url = os.getenv("OPENFGA_API_URL", "http://localhost:8080")
-    store_name = os.getenv("OPENFGA_STORE_NAME", "team-rag")
+    store_name = os.getenv("OPENFGA_STORE_NAME", "teamvault")
 
     store_id = ensure_store(api_url, store_name)
     model_id = ensure_model(api_url, store_id)

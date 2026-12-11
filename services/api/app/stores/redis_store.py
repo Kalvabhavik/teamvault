@@ -12,12 +12,12 @@ import redis.asyncio as aioredis
 
 from app.core.rate_limit import redis_sliding_window_check
 
-logger = logging.getLogger("teamrag.redis")
+logger = logging.getLogger("teamvault.redis")
 
 
 def notification_channel(user_id: UUID | str) -> str:
     """Return canonical Redis Pub/Sub channel name for a user's SSE notifications."""
-    return f"teamrag:notifications:{user_id}"
+    return f"teamvault:notifications:{user_id}"
 
 
 class RedisStore:

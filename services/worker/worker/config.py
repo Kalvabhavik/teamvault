@@ -17,16 +17,16 @@ class WorkerSettings(BaseSettings):
     environment: str = "development"
     log_level: str = "INFO"
 
-    database_url: str = "postgresql://teamrag:teamrag_dev_pass@localhost:5432/team_rag"
+    database_url: str = "postgresql://teamvault:teamvault_dev_pass@localhost:5432/teamvault"
     redis_url: str = "redis://localhost:6379/0"
-    redis_stream_key: str = "teamrag:ingestion:stream"
-    redis_consumer_group: str = "teamrag-workers"
-    redis_dlq_key: str = "teamrag:ingestion:dlq"
+    redis_stream_key: str = "teamvault:ingestion:stream"
+    redis_consumer_group: str = "teamvault-workers"
+    redis_dlq_key: str = "teamvault:ingestion:dlq"
 
     minio_endpoint: str = "http://localhost:9000"
     minio_root_user: str = "minioadmin"
     minio_root_password: str = "minioadmin_dev_pass"
-    minio_bucket: str = "team-rag-docs"
+    minio_bucket: str = "teamvault-docs"
     minio_region: str = "us-east-1"
     minio_use_ssl: bool = False
 
@@ -42,7 +42,7 @@ class WorkerSettings(BaseSettings):
     openfga_api_url: str = "http://localhost:8080"
     openfga_store_id: str = ""
     openfga_model_id: str = ""
-    openfga_store_name: str = "team-rag"
+    openfga_store_name: str = "teamvault"
 
     litellm_model: str = "groq/llama-3.3-70b-versatile"
     litellm_fast_model: str = "groq/llama-3.1-8b-instant"

@@ -31,7 +31,7 @@ def _make_sample_docx_bytes() -> bytes:
     <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
       <w:body>
         <w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Architecture Overview</w:t></w:r></w:p>
-        <w:p><w:r><w:t>Team-RAG enforces ReBAC permissions via OpenFGA.</w:t></w:r></w:p>
+        <w:p><w:r><w:t>TeamVault enforces ReBAC permissions via OpenFGA.</w:t></w:r></w:p>
       </w:body>
     </w:document>"""
     buf = io.BytesIO()

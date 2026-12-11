@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Idempotent Neo4j Community schema initializer for Team-RAG.
+"""Idempotent Neo4j Community schema initializer for TeamVault.
 
 Reads `init_neo4j.cypher` and executes every constraint/index statement
 against the configured Neo4j instance.

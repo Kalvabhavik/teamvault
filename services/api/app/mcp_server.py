@@ -1,8 +1,8 @@
-"""Zero-leakage Team-RAG MCP (Model Context Protocol) JSON-RPC 2.0 engine.
+"""Zero-leakage TeamVault MCP (Model Context Protocol) JSON-RPC 2.0 engine.
 
-Exposes PEP-enforced Team-RAG tools so external assistants (Claude Desktop,
+Exposes PEP-enforced TeamVault tools so external assistants (Claude Desktop,
 ChatGPT / OpenAI MCP Connectors, Cursor, etc.) operate under the exact same
-OpenFGA document permissions as the Team-RAG web UI.
+OpenFGA document permissions as the TeamVault web UI.
 """
 
 from __future__ import annotations
@@ -26,15 +26,15 @@ from app.schemas.feed import AdoptFeedPostRequest
 from app.schemas.qa import QAQueryRequest
 from app.services.qa_pipeline import run_qa_sse_pipeline
 
-logger = logging.getLogger("teamrag.mcp")
+logger = logging.getLogger("teamvault.mcp")
 
 MCP_PROTOCOL_VERSION = "2025-03-26"
-MCP_SERVER_INFO = {"name": "team-rag-mcp", "version": "1.0.0"}
+MCP_SERVER_INFO = {"name": "teamvault-mcp", "version": "1.0.0"}
 
 TOOL_DEFINITIONS: list[dict[str, Any]] = [
     {
-        "name": "teamrag_list_teams",
-        "description": "List all Team-RAG workspaces/teams the authenticated user belongs to.",
+        "name": "teamvault_list_teams",
+        "description": "List all TeamVault workspaces/teams the authenticated user belongs to.",
         "inputSchema": {
             "type": "object",
             "properties": {},
@@ -42,7 +42,7 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
         },
     },
     {
-        "name": "teamrag_list_documents",
+        "name": "teamvault_list_documents",
         "description": (
             "List authorized public/owned documents and discoverable locked document "
             "metadata inside a team. Never returns locked private chunk content."
@@ -63,9 +63,9 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
         },
     },
     {
-        "name": "teamrag_ask",
+        "name": "teamvault_ask",
         "description": (
-            "Ask a grounded question across a team's authorized documents using Team-RAG "
+            "Ask a grounded question across a team's authorized documents using TeamVault "
             "(OpenFGA Policy Enforcement Point + Hybrid Qdrant + GraphRAG + CRAG + Groq). "
             "Returns cited answers for unlocked docs and metadata-only locked_documents "
             "records for private docs without ever leaking restricted text."
@@ -99,10 +99,10 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
         },
     },
     {
-        "name": "teamrag_request_access",
+        "name": "teamvault_request_access",
         "description": (
             "Request temporary or permanent read permission from a private document's owner "
-            "when `teamrag_ask` reports a locked private document."
+            "when `teamvault_ask` reports a locked private document."
         ),
         "inputSchema": {
             "type": "object",
@@ -118,7 +118,7 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
         },
     },
     {
-        "name": "teamrag_list_access_requests",
+        "name": "teamvault_list_access_requests",
         "description": "List incoming owner approval requests or outgoing requests for the user.",
         "inputSchema": {
             "type": "object",
@@ -133,7 +133,7 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
         },
     },
     {
-        "name": "teamrag_list_feed",
+        "name": "teamvault_list_feed",
         "description": "Browse cross-team and team-only Innovation Feed research posts.",
         "inputSchema": {
             "type": "object",
@@ -152,7 +152,7 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
         },
     },
     {
-        "name": "teamrag_adopt_feed_post",
+        "name": "teamvault_adopt_feed_post",
         "description": (
             "Adopt an Innovation Feed post's public document into the caller's target team "
             "Vector DB and Knowledge Graph so it becomes searchable in team Q&A."
@@ -204,7 +204,7 @@ def _format_qa_markdown(payload: dict[str, Any]) -> str:
         for item in locked:
             lines.append(
                 f"- **{item['title']}** (`doc_id={item['doc_id']}`, owner: {item['owner_name']}, "
-                f"status: {item['request_status']}) — use `teamrag_request_access` to request access."
+                f"status: {item['request_status']}) — use `teamvault_request_access` to request access."
             )
     return "\n".join(lines)
 
@@ -216,10 +216,10 @@ async def execute_mcp_tool(
     current_user: dict[str, Any],
     container: ServiceContainer,
 ) -> tuple[str, dict[str, Any]]:
-    """Execute one PEP-enforced Team-RAG tool and return `(markdown_text, structured_json)`."""
+    """Execute one PEP-enforced TeamVault tool and return `(markdown_text, structured_json)`."""
     user_id = UUID(str(current_user["id"]))
 
-    if name == "teamrag_list_teams":
+    if name == "teamvault_list_teams":
         resp = await list_teams(current_user=current_user, container=container)
         data = resp.model_dump(mode="json")
         summary = "\n".join(
@@ -228,7 +228,7 @@ async def execute_mcp_tool(
         ) or "No teams found."
         return summary, data
 
-    if name == "teamrag_list_documents":
+    if name == "teamvault_list_documents":
         team_id = await _resolve_default_team_id(
             arguments.get("team_id"), user_id=user_id, container=container
         )
@@ -249,7 +249,7 @@ async def execute_mcp_tool(
         ) or "No documents found in this team."
         return summary, data
 
-    if name == "teamrag_ask":
+    if name == "teamvault_ask":
         query = str(arguments.get("query") or "").strip()
         if not query:
             raise ValueError("`query` is required.")
@@ -303,7 +303,7 @@ async def execute_mcp_tool(
         }
         return _format_qa_markdown(result), result
 
-    if name == "teamrag_request_access":
+    if name == "teamvault_request_access":
         doc_id = UUID(str(arguments["doc_id"]))
         reason = arguments.get("reason")
         body = CreateAccessRequest(
@@ -319,11 +319,11 @@ async def execute_mcp_tool(
         data = resp.model_dump(mode="json")
         summary_msg = (
             f"Access request `{data['id']}` submitted for **{data['doc_title']}** "
-            f"(status: `{data['status']}`). Re-run `teamrag_ask` once approved."
+            f"(status: `{data['status']}`). Re-run `teamvault_ask` once approved."
         )
         return summary_msg, data
 
-    if name == "teamrag_list_access_requests":
+    if name == "teamvault_list_access_requests":
         box = str(arguments.get("box") or "outgoing")
         if box == "inbox":
             resp = await get_inbox(
@@ -340,7 +340,7 @@ async def execute_mcp_tool(
         ) or f"No {box} access requests."
         return summary, data
 
-    if name == "teamrag_list_feed":
+    if name == "teamvault_list_feed":
         team_id = await _resolve_default_team_id(
             arguments.get("team_id"), user_id=user_id, container=container
         )
@@ -362,7 +362,7 @@ async def execute_mcp_tool(
         ) or "No Innovation Feed posts found."
         return summary, data
 
-    if name == "teamrag_adopt_feed_post":
+    if name == "teamvault_adopt_feed_post":
         post_id = UUID(str(arguments["post_id"]))
         target_team_id = await _resolve_default_team_id(
             arguments.get("target_team_id"), user_id=user_id, container=container
@@ -423,9 +423,9 @@ async def handle_mcp_jsonrpc(
                 "capabilities": {"tools": {"listChanged": False}},
                 "serverInfo": MCP_SERVER_INFO,
                 "instructions": (
-                    "Team-RAG MCP Server enforces OpenFGA zero-leakage document permissions. "
+                    "TeamVault MCP Server enforces OpenFGA zero-leakage document permissions. "
                     "Never guess or invent private document text. If a document appears in "
-                    "locked_documents, offer to call teamrag_request_access for the user."
+                    "locked_documents, offer to call teamvault_request_access for the user."
                 ),
             },
         }
@@ -445,7 +445,7 @@ async def handle_mcp_jsonrpc(
             return 401, _jsonrpc_error(
                 req_id,
                 -32001,
-                "Authentication required. Pass `Authorization: Bearer <TEAMRAG_JWT>`.",
+                "Authentication required. Pass `Authorization: Bearer <TEAMVAULT_JWT>`.",
             )
         tool_name = params.get("name")
         arguments = params.get("arguments") or {}

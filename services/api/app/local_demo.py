@@ -1,4 +1,4 @@
-"""Self-contained local live-demo entrypoint (runs full Team-RAG without Docker).
+"""Self-contained local live-demo entrypoint (runs full TeamVault without Docker).
 
 Uses the real FastAPI app, PEP security gate, CRAG pipeline, Hybrid + GraphRAG
 retrieval, SSE streaming, and real document parser/chunker/embedder backed by
@@ -53,7 +53,7 @@ from worker.pipeline.chunker import build_contextual_chunks
 from worker.pipeline.graph_extractor import _heuristic_extract
 from worker.pipeline.parser import parse_document_bytes
 
-logger = logging.getLogger("teamrag.local_demo")
+logger = logging.getLogger("teamvault.local_demo")
 
 
 async def _ingest_document_from_event(
@@ -259,7 +259,7 @@ async def _seed_demo_data(container: ServiceContainer) -> None:
         b"authorization, Qdrant Hybrid Search (Dense + BM25), Neo4j GraphRAG, and Corrective RAG (CRAG).\n\n"
         b"## Office Hours & Grading Overview\n"
         b"Office hours are held every Wednesday at 3:00 PM in Room 402. "
-        b"The final grade consists of 40% Distributed Labs, 30% Midterm Exam, and 30% Team RAG Project.\n"
+        b"The final grade consists of 40% Distributed Labs, 30% Midterm Exam, and 30% TeamVault Project.\n"
     )
 
     private_bytes = (

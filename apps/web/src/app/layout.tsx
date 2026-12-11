@@ -4,7 +4,7 @@ import { ToastViewport } from "@/components/toast-viewport";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Team-RAG | Permission-Aware Collaborative Q&A",
+  title: "TeamVault | Permission-Aware Collaborative Q&A",
   description:
     "Zero-leakage Corrective RAG + Hybrid GraphRAG platform with granular document visibility and live owner approvals.",
 };

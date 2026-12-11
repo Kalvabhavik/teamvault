@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: Team-RAG API Contract
+  title: TeamVault API Contract
   version: 1.0.0
   description: >
     Shared Phase 2-5 REST and Server-Sent Events (SSE) contract between

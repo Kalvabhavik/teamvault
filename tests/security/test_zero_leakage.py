@@ -1,6 +1,6 @@
 """Phase 6 Zero-Leakage & Authorization Security Verification Suite.
 
-Verifies the core Team-RAG security invariant:
+Verifies the core TeamVault security invariant:
   Private document text NEVER enters any LLM prompt, SSE token stream,
   citations payload, or GraphRAG summary unless the caller holds a valid
   OpenFGA `viewer` permission at query time.

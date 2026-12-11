@@ -1,7 +1,7 @@
 """Stage 2 test harness bridging Phase 6 tests to `services/api` and `services/worker`.
 
 Supports two execution modes:
-1. Live HTTP mode when ``TEAM_RAG_API_URL`` is set.
+1. Live HTTP mode when ``TEAMVAULT_API_URL`` is set.
 2. In-process ASGI mode against the real `services/api/app/main.py:create_app`
    using `services/api/tests/fakes.py` stores, `services/worker` ingestion
    pipeline (`parse_document_bytes`, `build_contextual_chunks`, `extract_graph_triples`),
@@ -109,7 +109,7 @@ def require_backend_app(prompt_spy: PromptSpy | None = None):
     """Return an async HTTPX client bound to live URL or in-process FastAPI app."""
     import httpx
 
-    live_url = os.getenv("TEAM_RAG_API_URL")
+    live_url = os.getenv("TEAMVAULT_API_URL")
     if live_url:
         return httpx.AsyncClient(base_url=live_url, timeout=30.0), None
 
@@ -119,7 +119,7 @@ def require_backend_app(prompt_spy: PromptSpy | None = None):
     from app.dependencies import ServiceContainer  # type: ignore
     from app.main import create_app  # type: ignore
 
-    api_fakes = _load_module("teamrag_api_fakes", API_DIR / "tests" / "fakes.py")
+    api_fakes = _load_module("teamvault_api_fakes", API_DIR / "tests" / "fakes.py")
 
     if prompt_spy is not None:
         _install_prompt_spy(prompt_spy)

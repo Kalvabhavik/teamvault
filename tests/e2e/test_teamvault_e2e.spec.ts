@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
-const API_URL = process.env.TEAM_RAG_API_URL ?? "http://localhost:8000";
+const API_URL = process.env.TEAMVAULT_API_URL ?? "http://localhost:8000";
 
 function uniqueEmail(prefix: string): string {
   const rand = Math.random().toString(36).slice(2, 10);
@@ -56,7 +56,7 @@ async function uploadDocFromModal(
   await page.getByRole("button", { name: /^Upload Document$/i }).click();
 }
 
-test.describe("Team-RAG Full Collaborative Approval & Zero-Leakage E2E", () => {
+test.describe("TeamVault Full Collaborative Approval & Zero-Leakage E2E", () => {
   test("upload public/private/hidden docs -> locked Q&A -> request -> approve -> live auto re-run", async ({
     browser,
   }) => {

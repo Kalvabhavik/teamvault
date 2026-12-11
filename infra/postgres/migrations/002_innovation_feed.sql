@@ -1,5 +1,5 @@
 -- =============================================================================
--- Team-RAG Phase 7 Innovation Feed & Cross-Team Vector Adoption (PostgreSQL 16)
+-- TeamVault Phase 7 Innovation Feed & Cross-Team Vector Adoption (PostgreSQL 16)
 -- =============================================================================
 
 ALTER TABLE documents

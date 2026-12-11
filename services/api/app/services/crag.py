@@ -11,7 +11,7 @@ from app.core.llm_provider import has_llm_key, resolve_llm_model_and_key
 from app.schemas.qa import CRAGGrade
 from app.services.embeddings import tokenize
 
-logger = logging.getLogger("teamrag.crag")
+logger = logging.getLogger("teamvault.crag")
 
 
 def _rewrite_query_offline(query: str, chunks: list[dict[str, Any]]) -> str:

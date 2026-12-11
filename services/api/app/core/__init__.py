@@ -1,1 +1,1 @@
-"""Core configuration and shared utilities for Team-RAG API."""
+"""Core configuration and shared utilities for TeamVault API."""
