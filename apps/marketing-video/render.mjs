@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '../..');
 const COMPOSITION_URL = 'file://' + path.join(__dirname, 'src/composition.html');
-const AUDIO_PATH = path.join(REPO_ROOT, 'docs/marketing/audio/master_mix_75s.wav');
+const AUDIO_PATH = path.join(REPO_ROOT, 'docs/marketing/audio/master_mix_60s.wav');
 
 const FORMATS = {
   '16x9': {
@@ -23,9 +23,9 @@ const FORMATS = {
   },
 };
 
-const TOTAL_FRAMES = 4500;
+const TOTAL_FRAMES = 3600;
 const FPS = 60;
-const WORKERS = 5; // 5 workers * 900 frames = 4500 frames (exact 15s GOP-aligned segments)
+const WORKERS = 5; // 5 workers * 720 frames = 3600 frames (exact 12s GOP-aligned segments)
 
 function launchChromiumCdp(workerDir, width, height) {
   fs.mkdirSync('/tmp/fakehome', { recursive: true });
@@ -236,7 +236,7 @@ async function renderFormat(fmtKey) {
 
 async function renderSamples(outDir) {
   fs.mkdirSync(outDir, { recursive: true });
-  const sampleTimes = [3, 18, 36, 52, 68];
+  const sampleTimes = [4, 12, 20, 30, 40, 48, 56];
   for (const fmtKey of ['16x9', '9x16']) {
     const cfg = FORMATS[fmtKey];
     const workerDir = `/tmp/chromium_sample_${fmtKey}`;

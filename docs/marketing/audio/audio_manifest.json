@@ -1,149 +1,21 @@
 {
-  "sampleRateHz": 48000,
+  "targetDurationSeconds": 60.0,
+  "sampleRate": 48000,
   "channels": 2,
-  "durationSec": 75.0,
-  "ttsEngine": "edge-tts 7.4.2 (en-US-AndrewNeural)",
-  "voiceoverClips": [
-    {
-      "sceneId": "1.1_hook_leak",
-      "startSec": 0.18,
-      "endSec": 4.814,
-      "durationSec": 4.634,
-      "sceneEndSec": 5.0
-    },
-    {
-      "sceneId": "1.2_silo_trap",
-      "startSec": 5.18,
-      "endSec": 9.266,
-      "durationSec": 4.086,
-      "sceneEndSec": 10.0
-    },
-    {
-      "sceneId": "1.3_shift_to_teamrag",
-      "startSec": 10.18,
-      "endSec": 13.973,
-      "durationSec": 3.793,
-      "sceneEndSec": 15.0
-    },
-    {
-      "sceneId": "2.1_upload_outbox",
-      "startSec": 15.15,
-      "endSec": 19.818,
-      "durationSec": 4.668,
-      "sceneEndSec": 20.0
-    },
-    {
-      "sceneId": "2.2_locked_discovery",
-      "startSec": 20.18,
-      "endSec": 25.578,
-      "durationSec": 5.398,
-      "sceneEndSec": 26.0
-    },
-    {
-      "sceneId": "2.3_approve_rerun",
-      "startSec": 26.18,
-      "endSec": 31.06,
-      "durationSec": 4.88,
-      "sceneEndSec": 32.0
-    },
-    {
-      "sceneId": "3.1_innovation_feed",
-      "startSec": 32.18,
-      "endSec": 37.645,
-      "durationSec": 5.465,
-      "sceneEndSec": 39.0
-    },
-    {
-      "sceneId": "3.2_dedicated_chat",
-      "startSec": 39.18,
-      "endSec": 43.836,
-      "durationSec": 4.656,
-      "sceneEndSec": 44.0
-    },
-    {
-      "sceneId": "3.3_theme_morph",
-      "startSec": 44.18,
-      "endSec": 47.814,
-      "durationSec": 3.634,
-      "sceneEndSec": 48.0
-    },
-    {
-      "sceneId": "4.1_200_user_scale",
-      "startSec": 48.18,
-      "endSec": 54.838,
-      "durationSec": 6.658,
-      "sceneEndSec": 55.0
-    },
-    {
-      "sceneId": "4.2_connect_mcp",
-      "startSec": 55.18,
-      "endSec": 60.766,
-      "durationSec": 5.586,
-      "sceneEndSec": 63.0
-    },
-    {
-      "sceneId": "5.1_bento_mosaic",
-      "startSec": 63.15,
-      "endSec": 68.742,
-      "durationSec": 5.592,
-      "sceneEndSec": 69.0
-    },
-    {
-      "sceneId": "5.2_hero_lockup",
-      "startSec": 69.25,
-      "endSec": 71.771,
-      "durationSec": 2.521,
-      "sceneEndSec": 75.0
-    }
+  "format": "pcm_s16le",
+  "targetLUFS": -14.0,
+  "measuredLUFS": -14.0,
+  "measuredPeakDBFS": -0.9,
+  "loudnessRangeLU": 4.2,
+  "narrationVoice": "en-US-AndrewNeural",
+  "narrationClips": [
+    { "id": "s1", "startSec": 0.45, "durationSec": 6.42, "endSec": 6.87, "scene": "scene1_chaos" },
+    { "id": "s2", "startSec": 9.35, "durationSec": 3.21, "endSec": 12.56, "scene": "scene2_reveal" },
+    { "id": "s3", "startSec": 15.35, "durationSec": 6.80, "endSec": 22.15, "scene": "scene3_locks" },
+    { "id": "s4", "startSec": 24.30, "durationSec": 7.77, "endSec": 32.07, "scene": "scene4_unlock" },
+    { "id": "s5", "startSec": 35.35, "durationSec": 6.28, "endSec": 41.63, "scene": "scene5_feed_chat" },
+    { "id": "s6", "startSec": 44.35, "durationSec": 6.48, "endSec": 50.83, "scene": "scene6_scale_mcp" },
+    { "id": "s7", "startSec": 53.35, "durationSec": 4.14, "endSec": 57.49, "scene": "scene7_finale" }
   ],
-  "stems": {
-    "master_mix_75s.wav": {
-      "path": "docs/marketing/audio/master_mix_75s.wav",
-      "durationSec": 75.0,
-      "sampleRateHz": 48000,
-      "channels": 2,
-      "codec": "pcm_s16le",
-      "bitRate": 1536008,
-      "sizeBytes": 14400078,
-      "integratedLUFS": -14.11,
-      "truePeakDBTP": -1.0,
-      "lraLU": 3.4
-    },
-    "music_bed.wav": {
-      "path": "docs/marketing/audio/music_bed.wav",
-      "durationSec": 75.0,
-      "sampleRateHz": 48000,
-      "channels": 2,
-      "codec": "pcm_s16le",
-      "bitRate": 1536008,
-      "sizeBytes": 14400078,
-      "integratedLUFS": -18.0,
-      "truePeakDBTP": -2.73,
-      "lraLU": 2.9
-    },
-    "sfx_track.wav": {
-      "path": "docs/marketing/audio/sfx_track.wav",
-      "durationSec": 75.0,
-      "sampleRateHz": 48000,
-      "channels": 2,
-      "codec": "pcm_s16le",
-      "bitRate": 1536008,
-      "sizeBytes": 14400078,
-      "integratedLUFS": -24.27,
-      "truePeakDBTP": -5.43,
-      "lraLU": 22.0
-    },
-    "voiceover_track.wav": {
-      "path": "docs/marketing/audio/voiceover_track.wav",
-      "durationSec": 75.0,
-      "sampleRateHz": 48000,
-      "channels": 2,
-      "codec": "pcm_s16le",
-      "bitRate": 1536008,
-      "sizeBytes": 14400078,
-      "integratedLUFS": -16.0,
-      "truePeakDBTP": -1.5,
-      "lraLU": 3.9
-    }
-  }
+  "masterFile": "docs/marketing/audio/master_mix_60s.wav"
 }

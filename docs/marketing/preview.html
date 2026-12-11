@@ -282,7 +282,7 @@
         <div class="brand-mark">TV</div>
         <div>
           <h1>TeamVault Launch Film — Preview &amp; Chapter Player</h1>
-          <p>75s · 60fps · H.264 + 48kHz Stereo AAC (-14 LUFS Master Mix)</p>
+          <p>60s · 60fps · H.264 + 48kHz Stereo AAC (-14 LUFS Master Mix)</p>
         </div>
       </div>
       <div class="cut-toggle" role="tablist" aria-label="Aspect Ratio Cut">
@@ -302,15 +302,15 @@
         <div class="player-meta">
           <div class="pill-row">
             <span id="cut-badge" class="meta-pill">1920x1080 · 60fps</span>
-            <span class="meta-pill">Audio: master_mix_75s.wav</span>
-            <span id="time-readout" class="meta-pill">00:00.0 / 01:15.0</span>
+            <span class="meta-pill">Audio: master_mix_60s.wav</span>
+            <span id="time-readout" class="meta-pill">00:00.0 / 01:00.0</span>
           </div>
-          <span id="active-act-label" style="color:#FF8B70;font-weight:700">Act I — The Problem</span>
+          <span id="active-act-label" style="color:#FF8B70;font-weight:700">01 · Campus &amp; Team Chaos</span>
         </div>
       </section>
 
       <aside class="chapters-panel">
-        <h2>5-Act Storyboard Chapters</h2>
+        <h2>7-Scene Storyboard Chapters</h2>
         <div id="chapter-list" style="display:flex;flex-direction:column;gap:10px"></div>
         <div class="download-links">
           <a class="dl-link" href="./team_rag_launch_1080p.mp4" download>Download 16:9 MP4</a>
@@ -322,11 +322,13 @@
 
   <script>
     const CHAPTERS = [
-      { act: 'ACT I', start: 0, end: 15, time: '0:00 – 0:15', title: 'The Problem — Trust & Leakage', desc: 'Prompt injection leak risk, fragile silos, and deterministic PEP enforcement before the LLM.' },
-      { act: 'ACT II', start: 15, end: 32, time: '0:15 – 0:32', title: 'Zero-Leakage Architecture', desc: 'Outbox indexing (Qdrant + Neo4j + OpenFGA), Request Access card with 0 bytes leaked, and instant live re-run.' },
-      { act: 'ACT III', start: 32, end: 48, time: '0:32 – 0:48', title: 'Innovation Feed & /chat', desc: '1-click Copy-on-Adopt (920ms -> 185ms), Voice Mic /chat workspace, and live 3-theme switching.' },
-      { act: 'ACT IV', start: 48, end: 63, time: '0:48 – 1:03', title: '200+ Scale & Connect MCP', desc: 'PgBouncer pooling, <20ms Redis cache, Groq Llama 3.3 70B, and Streamable HTTP + stdio MCP.' },
-      { act: 'ACT V', start: 63, end: 75, time: '1:03 – 1:15', title: 'Hero Finale & CTA', desc: 'Docker Compose turnkey stack mosaic and TeamVault brand lockup.' },
+      { act: 'SCENE 1', start: 0, end: 9, time: '0:00 – 0:09', title: 'Campus & Team Chaos', desc: 'Notes, slides, and private drafts get buried across a dozen chats.' },
+      { act: 'SCENE 2', start: 9, end: 15, time: '0:09 – 0:15', title: 'Meet TeamVault', desc: 'One shared team brain where public docs flow and private files stay locked.' },
+      { act: 'SCENE 3', start: 15, end: 24, time: '0:15 – 0:24', title: 'Public & Private Locks', desc: 'Upload with OpenFGA visibility controls indexed for hybrid vector + graph search.' },
+      { act: 'SCENE 4', start: 24, end: 35, time: '0:24 – 0:35', title: 'Ask, Approve, Unlock', desc: 'Zero-leakage Request Access card, 1-click owner approval, and instant cited re-run.' },
+      { act: 'SCENE 5', start: 35, end: 44, time: '0:35 – 0:44', title: 'Innovation Feed & Voice Chat', desc: 'Adopt breakthroughs into your vector DB and chat naturally with microphone input.' },
+      { act: 'SCENE 6', start: 44, end: 53, time: '0:44 – 0:53', title: 'Groq Speed & Claude / ChatGPT MCP', desc: 'Scaled for 200+ concurrent teammates with native MCP integration.' },
+      { act: 'SCENE 7', start: 53, end: 60, time: '0:53 – 1:00', title: 'UNLOCK. TeamVault Finale', desc: 'Share smarter. Lock what matters. Docker-ready open source stack.' },
     ];
 
     const player = document.getElementById('player');
@@ -385,7 +387,7 @@
       const cur = player.currentTime || 0;
       const mins = String(Math.floor(cur / 60)).padStart(2, '0');
       const secs = (cur % 60).toFixed(1).padStart(4, '0');
-      timeReadout.textContent = `${mins}:${secs} / 01:15.0`;
+      timeReadout.textContent = `${mins}:${secs} / 01:00.0`;
 
       const activeIdx = CHAPTERS.findIndex(c => cur >= c.start && cur < c.end);
       const idx = activeIdx === -1 ? CHAPTERS.length - 1 : activeIdx;

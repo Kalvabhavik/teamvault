@@ -1,0 +1,77 @@
+\section{[23] Story-Driven Launch Film, Smooth Audio/Visual Pass \& Final Production Report --- Worker: \texttt{coordinator}}
+\label{sec:23_coordinator_story_video_and_final_report}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Worker Role:} \texttt{coordinator}
+    \item \textbf{Phase / Milestone:} Marketing Story Redesign, Final Report \& Production Roadmap
+    \item \textbf{Timestamp / Status:} 2026-12-11 22:35 IST --- \textbf{COMPLETED}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+Following feedback on the earlier 75-second video and the user's reference launch film, we rebuilt the \textbf{TeamVault} marketing video into a focused 60-second story that connects immediately with human team struggles (scattered notes, buried group chats, and accidental leaks) before walking cleanly through TeamVault's live UI solutions without drowning viewers in jargon. We also fixed both audio and visual smoothness bugs: eliminating single-pass compressor pumping by mixing voice, subtle chimes, and music with one constant linear gain curve (\texttt{-14.0 LUFS}, \texttt{4.2 LU} range), and removing scene transition brightness dips via dual-layer opaque-base crossfades. Finally, we compiled a complete final software report and prioritized production launch roadmap (\texttt{P0}/\texttt{P1}/\texttt{P2}) for real-world deployment.
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{5.5cm} p{3.5cm} p{6.0cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Symbols / Sections} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+docs/marketing/assets/story\_campus\_team.png & \texttt{1920x1080} 35mm asset & Photorealistic library teamwork opening scene (\texttt{0:00--0:04.5}). \\
+\midrule
+docs/marketing/assets/story\_late\_night\_stress.png & \texttt{1920x1080} 35mm asset & Late-night file-hunting stress transitioning at \texttt{0:04.1}. \\
+\midrule
+docs/marketing/assets/ui\_*.png & 11 live \texttt{1440x900} captures & Refreshed live captures showing \textbf{TeamVault} branding across Upload, Request Access, Approvals Inbox, Cited Re-Run, Innovation Feed, \texttt{/chat}, Themes, and Connect MCP. \\
+\midrule
+docs/marketing/audio/master\_mix\_60s.wav & \texttt{48kHz} linear stereo WAV & \texttt{en-US-AndrewNeural} narration merged with trimmed music bed and chime hits using constant linear scaling (\texttt{-14.0 LUFS}, peak \texttt{-0.9 dBFS}). \\
+\midrule
+apps/marketing-video/src/composition.html & \texttt{ASSETS}, dual DOM layers & Preloads story photos + UI screenshots and avoids opacity dips by fading incoming layers over opaque outgoing bases. \\
+\midrule
+apps/marketing-video/src/style.css & \texttt{.caption-pill}, \texttt{.bento-pill} & Fixed-height caption wrapper and monotonic \texttt{easeOutExpo} styling preventing subtitle height jitter. \\
+\midrule
+apps/marketing-video/src/scenes.js & \texttt{TeamVaultScenes}, 7 scenes & 60s 7-scene story composition culminating in the bold \texttt{UNLOCK.} finale across both \texttt{16:9} and \texttt{9:16}. \\
+\midrule
+apps/marketing-video/render.mjs & \texttt{TOTAL\_FRAMES = 3600} & Parallel 5-worker Chromium CDP + FFmpeg H.264 encoder for \texttt{1920x1080} and \texttt{1080x1920} at \texttt{60fps}. \\
+\midrule
+docs/marketing/team\_rag\_launch\_1080p.mp4 & \texttt{39.81 MiB} H.264/AAC & Final 60s desktop launch film (\texttt{3600} frames, \texttt{60fps}). \\
+\midrule
+docs/marketing/team\_rag\_launch\_vertical\_9x16.mp4 & \texttt{36.48 MiB} H.264/AAC & Final 60s vertical social cut (\texttt{1080x1920}, \texttt{3600} frames). \\
+\midrule
+docs/marketing/preview.html, storyboard.json, script.md, captions.srt & 7-scene interactive chapter player & Updated interactive HTML5 player, captions, script, and audio manifest for the 60s cut. \\
+\midrule
+docs/TEAMVAULT\_FINAL\_REPORT\_AND\_ROADMAP.md & Executive report + \texttt{P0}/\texttt{P1}/\texttt{P2} & Complete inventory of shipped software, architecture diagram, test status, and step-by-step path to production. \\
+\midrule
+docs/teamvault\_final\_report.tex & LaTeX engineering report & Formal LaTeX version of the final software report and production launch checklist. \\
+\bottomrule
+\end{longtable}
+
+\subsection{How It Works Step-by-Step}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Human-First Story Arc:} Scene 1 opens on relatable campus collaboration dissolving into late-night search stress with dark frosted callouts; Scene 2 drops into warm obsidian glow to introduce \textbf{TeamVault}; Scenes 3--6 demonstrate Public/Private uploads, 1-click Request Access unlock, Innovation Feed adoption, Voice \texttt{/chat}, Groq speed, and Claude/ChatGPT MCP; Scene 7 resolves with \textbf{UNLOCK.} and key promises.
+    \item \textbf{Zero-Dip Rendering:} Both background and foreground use dual persistent layers where incoming elements crossfade \texttt{0 -> 1} over an opaque \texttt{1} outgoing layer, eliminating brightness drops between scenes.
+    \item \textbf{Zero-Pumping Audio Mastering:} Active narration RMS values are matched linearly across all 7 clips (\texttt{s1..s7}), layered over a gentle ambient bed and harmonic chimes, then scaled by one fixed linear multiplier (\texttt{+5.2 dB}) with a cosine tail fade.
+\end{enumerate}
+
+\subsection{Verification \& Commands Run}
+\begin{lstlisting}
+# Audio verification:
+ffmpeg -hide_banner -i docs/marketing/audio/master_mix_60s.wav -af ebur128=peak=true -f null -
+-> Integrated: -14.0 LUFS | LRA: 4.2 LU | True peak: -0.9 dBFS
+
+# Final MP4 encode + telemetry + black frame check:
+node apps/marketing-video/render.mjs --format all
+ffprobe & ffmpeg blackdetect & ebur128 on both MP4 deliverables:
+-> docs/marketing/team_rag_launch_1080p.mp4: 1920x1080 h264 60fps, nb_frames=3600, 60.000s, 39.81 MiB, 0 black frames, -0.8 dBFS
+-> docs/marketing/team_rag_launch_vertical_9x16.mp4: 1080x1920 h264 60fps, nb_frames=3600, 60.000s, 36.48 MiB, 0 black frames, -0.8 dBFS
+
+# Full platform suite re-check:
+python3 scripts/verify_infra.py -> 8 passed, 1 skipped (Docker daemon absent on dev host), 0 failed
+services/api/.venv/bin/pytest -q services/api/tests -> 15 passed in 7.36s
+services/worker/.venv/bin/pytest -q services/worker/tests -> 5 passed in 2.97s
+services/api/.venv/bin/pytest -q tests -> 21 passed in 16.73s
+apps/web: npx tsc --noEmit (0 errors), node --test tests/sse-and-utils.test.mjs (3 passed), npm run lint (0 warnings/errors)
+\end{lstlisting}
+
+\subsection{Next Dependencies / Notes for Production}
+\begin{itemize}[leftmargin=*]
+    \item Follow Section 5 of \texttt{docs/TEAMVAULT\_FINAL\_REPORT\_AND\_ROADMAP.md} (\texttt{P0} checklist): provision a 4+ vCPU Docker host, rotate secrets and configure \texttt{GROQ\_API\_KEY} in \texttt{.env}, run \texttt{docker compose up --build -d}, place Caddy/Certbot TLS in front of Nginx for HTTPS Voice Mic support, and enable automated backups.
+\end{itemize}

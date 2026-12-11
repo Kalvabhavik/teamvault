@@ -1,63 +1,51 @@
 1
-00:00:00,000 --> 00:00:05,000
-Standard team chatbots force an ugly choice:
-lock docs in silos, or leak private secrets.
+00:00:00,400 --> 00:00:04,100
+Every team starts with good intentions.
 
 2
-00:00:05,000 --> 00:00:10,000
-Relying on LLM prompts to guard files
-leaves one clever query away from a breach.
+00:00:04,100 --> 00:00:08,800
+Until notes, slides, and private drafts get buried across a dozen chats.
 
 3
-00:00:10,000 --> 00:00:15,000
-TeamVault enforces permissions in code
-before a single token reaches the model.
+00:00:09,300 --> 00:00:12,500
+Your teammates waste hours hunting for answers.
 
 4
-00:00:15,000 --> 00:00:20,000
-Upload as Public, Private, or Hidden.
-Outbox indexes Qdrant, Neo4j, and OpenFGA.
+00:00:12,500 --> 00:00:14,800
+Meet TeamVault.
 
 5
-00:00:20,000 --> 00:00:26,000
-CRAG grades public context while the PEP
-strips restricted text into Request Access.
+00:00:15,300 --> 00:00:19,800
+Upload public guides for everyone, and private files only you control —
 
 6
-00:00:26,000 --> 00:00:32,000
-When the owner approves, OpenFGA unlocks
-and auto re-runs your cited answer live.
+00:00:19,800 --> 00:00:23,800
+indexed side by side, with zero data leaks.
 
 7
-00:00:32,000 --> 00:00:39,000
-Share breakthroughs on the Innovation Feed
-and Copy-on-Adopt into your Vector DB.
+00:00:24,300 --> 00:00:29,200
+Ask freely: public answers appear instantly while private files stay locked.
 
 8
-00:00:39,000 --> 00:00:44,000
-Use the dedicated /chat workspace with
-persistent history, Voice Mic, and code copy.
+00:00:29,200 --> 00:00:34,700
+One click approves access — and immediately unlocks the cited answer.
 
 9
-00:00:44,000 --> 00:00:48,000
-Switch live between Soft Stone,
-Midnight Dark, and Warm Paper themes.
+00:00:35,300 --> 00:00:39,800
+Adopt team breakthroughs from the Innovation Feed,
 
 10
-00:00:48,000 --> 00:00:55,000
-Built for 200+ concurrent users: PgBouncer,
-Redis cache, Nginx SSE, and Groq Llama 3.3 70B.
+00:00:39,800 --> 00:00:43,800
+or collaborate with voice-enabled chat across every theme.
 
 11
-00:00:55,000 --> 00:01:03,000
-Click Connect MCP to chat inside Claude or
-OpenAI with the same zero-leakage boundary.
+00:00:44,300 --> 00:00:48,800
+Built for 200+ teammates at Groq speed —
 
 12
-00:01:03,000 --> 00:01:09,000
-One Docker Compose stack: Hybrid CRAG,
-GraphRAG, OpenFGA, Innovation Feed, and MCP.
+00:00:48,800 --> 00:00:52,800
+and ready inside Claude or ChatGPT with one-click MCP.
 
 13
-00:01:09,000 --> 00:01:15,000
-TeamVault — Collaborate Without Compromise.
+00:00:53,400 --> 00:00:59,400
+Share smarter. Lock what matters. Unlock your team's knowledge with TeamVault.

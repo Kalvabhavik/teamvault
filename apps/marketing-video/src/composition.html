@@ -7,16 +7,18 @@
 </head>
 <body>
   <div id="stage">
-    <div id="layer-bg" class="layer-bg"></div>
+    <div id="layer-bg-prev" class="layer-bg"></div>
+    <div id="layer-bg-curr" class="layer-bg"></div>
     <div id="layer-atmosphere" class="layer-atmosphere"></div>
     <div id="layer-scene-prev" class="layer-scene"></div>
     <div id="layer-scene-curr" class="layer-scene"></div>
-    <div id="layer-flash" class="layer-flash"></div>
     <div id="layer-overlay"></div>
   </div>
   <script src="./scenes.js"></script>
   <script>
     const ASSETS = [
+      'story_campus_team.png',
+      'story_late_night_stress.png',
       'bg_act1_obsidian_fracture.png',
       'bg_act2_vault_graph.png',
       'bg_act5_finale_bento.png',
@@ -38,11 +40,11 @@
     const stageEl = document.getElementById('stage');
     if (MODE === '9:16') stageEl.classList.add('portrait');
 
-    const bgEl = document.getElementById('layer-bg');
+    const bgPrevEl = document.getElementById('layer-bg-prev');
+    const bgCurrEl = document.getElementById('layer-bg-curr');
     const atmoEl = document.getElementById('layer-atmosphere');
     const prevEl = document.getElementById('layer-scene-prev');
     const currEl = document.getElementById('layer-scene-curr');
-    const flashEl = document.getElementById('layer-flash');
     const overlayEl = document.getElementById('layer-overlay');
 
     window.__ASSETS_READY__ = Promise.all(
@@ -59,13 +61,15 @@
 
     window.renderFrame = function (frameIndex) {
       const out = globalThis.TeamVaultScenes.renderAtFrame(frameIndex, MODE);
-      bgEl.innerHTML = out.bg;
+      bgPrevEl.innerHTML = out.prevBg || '';
+      bgPrevEl.style.cssText = out.prevBgStyle || 'display:none;';
+      bgCurrEl.innerHTML = out.currBg;
+      bgCurrEl.style.cssText = out.currBgStyle || '';
       atmoEl.innerHTML = out.atmosphere;
       prevEl.innerHTML = out.prevScene;
       prevEl.style.cssText = out.prevStyle || 'display:none;';
       currEl.innerHTML = out.currScene;
       currEl.style.cssText = out.currStyle || '';
-      flashEl.innerHTML = out.flash || '';
       overlayEl.innerHTML = out.overlay;
       return frameIndex;
     };

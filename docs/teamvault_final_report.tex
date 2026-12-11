@@ -1,0 +1,116 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+
+\definecolor{primary}{HTML}{141415}
+\definecolor{coral}{HTML}{E85D3F}
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{bordergray}{HTML}{CBD5E1}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=coral,
+    urlcolor=coral,
+    pdftitle={TeamVault Final Software Report and Production Roadmap}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small TeamVault --- Final Software Report \& Production Roadmap}
+\rhead{\small Architecture, Status \& Next Steps}
+\cfoot{\thepage}
+
+\titleformat{\section}{\Large\bfseries\color{primary}}{}{0em}{\thesection\quad}[\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{coral}}{\thesubsection\quad}{0em}{}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{bordergray},
+    breaklines=true,
+    columns=fullflexible
+}
+
+\title{
+    \vspace{-1cm}
+    {\Huge\bfseries\color{primary} TeamVault: Final Software Report \& Production Roadmap}\\[0.4em]
+    {\Large Current Software Inventory, System Architecture, Verification Status \& Next Steps}
+}
+\author{TeamVault Engineering Summary}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{What TeamVault Solves}
+Colleges, labs, and engineering teams face two opposite failures with document AI: keeping files in disconnected silos (duplicated work) or uploading everything into a shared vector store guarded only by LLM prompts (one prompt-injection away from leaking private files). \textbf{TeamVault} resolves both:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Deterministic Zero-Leakage Access Control:} Every document is uploaded as \texttt{public} or \texttt{private} (\texttt{discoverable} or \texttt{hidden}). OpenFGA Zanzibar ReBAC tuples + a Python Policy Enforcement Point (\texttt{PEP}) filter allowed document IDs in code \emph{before} retrieval or Groq synthesis ever runs.
+    \item \textbf{Safe Discovery \& Approval Loop:} Restricted matching files expose only a metadata-only \textbf{Request Access} card (\texttt{doc\_id}, \texttt{title}, \texttt{owner\_name}). Once the owner grants permanent or timed TTL access in \texttt{/requests}, TeamVault auto-reruns the question and streams inline \texttt{[1]} citations live.
+    \item \textbf{Cross-Team Innovation Feed:} Teams publish breakthroughs with likes, comments, and 1-click \textbf{Save to Vector DB} (\texttt{Copy-on-Adopt}) isolated per team via Transactional Outbox.
+    \item \textbf{Dedicated \texttt{/chat} \& External \texttt{MCP}:} Full-screen workspace (history, Voice Mic, 3 live themes) plus Streamable HTTP \texttt{/mcp} and \texttt{services/mcp/teamvault\_mcp.py} \texttt{stdio} bridge for Claude Desktop, ChatGPT/OpenAI, and Cursor.
+\end{itemize}
+
+\section{Current Software \& Architecture Summary}
+\begin{longtable}{>{\ttfamily\small}p{4.6cm} p{3.6cm} p{6.8cm}}
+\toprule
+\normalfont\textbf{Subsystem / Path} & \textbf{Key Modules} & \textbf{Verified Responsibilities} \\
+\midrule
+\endhead
+apps/web & \texttt{chat-page-workspace}, \texttt{innovation-feed-panel}, \texttt{mcp-connect-modal} & Next.js 15 App Router UI (\texttt{/}, \texttt{/chat}, \texttt{/documents}, \texttt{/requests}, \texttt{/login}, \texttt{/register}), Soft-Glass Bento themes, Voice Mic, Connect MCP modal. \\
+\midrule
+services/api & \texttt{pep.py}, \texttt{qa\_pipeline.py}, \texttt{scale\_guards.py}, \texttt{mcp\_server.py} & FastAPI gateway (`4` workers), Redis sliding-window rate limits, 15s PEP/QA cache, \texttt{Semaphore(64)} LLM guard, Groq LiteLLM router, JSON-RPC \texttt{/mcp} server, and \texttt{local\_demo.py}. \\
+\midrule
+services/worker & \texttt{outbox\_relay.py}, \texttt{ingest\_document.py}, \texttt{parser.py} & Redis Streams outbox consumer with idempotency keys, 3-retry DLQ isolation, PyMuPDF/DOCX/MD chunking, Qdrant dense+BM25 upserts, and Neo4j entity extraction. \\
+\midrule
+infra/ \& docker-compose.yml & 15 Docker services, SQL migrations \texttt{001}--\texttt{003} & PostgreSQL 16, PgBouncer (\texttt{500 -> 40} pool), Redis 7 AOF, MinIO, Qdrant, Neo4j, OpenFGA, Langfuse, \texttt{infra-init}, and unbuffered Nginx SSE/\texttt{/mcp} proxy. \\
+\bottomrule
+\end{longtable}
+
+\section{Verification Status}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Infrastructure Check (\texttt{scripts/verify\_infra.py}):} 8 passed, 1 skipped, 0 failed (live Docker daemon probe skipped because Docker is not installed on the current host).
+    \item \textbf{API Service (\texttt{services/api}):} \texttt{ruff} clean; 15 passed in \texttt{pytest} (including 200-concurrent-user burst, Groq routing, and zero-leakage HTTP/stdio MCP tests).
+    \item \textbf{Ingestion Worker (\texttt{services/worker}):} 5 passed in \texttt{pytest} (idempotency, poison-pill DLQ, outbox relay, PDF/DOCX/MD parsing).
+    \item \textbf{Phase 6 Security \& RAGAS Suite (\texttt{tests/}):} 21 passed (zero leakage, adversarial prompt injection, TTL expiry, DLQ recovery, offline RAGAS thresholds) using in-memory protocol adapters.
+    \item \textbf{Frontend (\texttt{apps/web}):} \texttt{tsc}, \texttt{eslint}, 3 SSE/util unit tests, and production \texttt{next build} (9 static routes) all passed; live browser verified on \texttt{http://localhost:3000}.
+\end{itemize}
+
+\section{Next Steps to Production Roadmap}
+\subsection{P0 --- Mandatory Before Public User Launch}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Provision VPS \& Install Docker:} Use at least 4 vCPU / 8--16 GB RAM Ubuntu host with Docker Engine + Compose v2 plugin.
+    \item \textbf{Harden \texttt{.env}:} Generate a random 64-hex \texttt{JWT\_SECRET\_KEY}, rotate DB/MinIO/Neo4j/Langfuse passwords, set \texttt{GROQ\_API\_KEY}, \texttt{CORS\_ORIGINS}, and \texttt{NEXT\_PUBLIC\_API\_URL=same-origin}.
+    \item \textbf{Validate Live 15-Container Stack:} Run \texttt{docker compose up --build -d}, confirm \texttt{infra-init} succeeds, and run live Playwright E2E + security tests against real PostgreSQL, OpenFGA, Qdrant, Neo4j, MinIO, and Redis.
+    \item \textbf{Terminate HTTPS / TLS:} Place Caddy, Certbot, or Cloudflare SSL ahead of Nginx port \texttt{8088} so Voice Mic (\texttt{Web Speech API}), SSE, and JWT headers work securely over \texttt{https://}.
+    \item \textbf{Automate Backups:} Schedule daily backups for PostgreSQL (\texttt{teamvault} + \texttt{openfga}), Qdrant snapshots, Neo4j dumps, and MinIO bucket versioning.
+\end{enumerate}
+
+\subsection{P1 --- Short-Term Production Hardening}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Real Semantic Embeddings:} Configure \texttt{OPENAI\_API\_KEY} or an internal \texttt{fastembed} 1536-dim service to replace hashed deterministic vectors.
+    \item \textbf{Email Verification \& Invites:} Connect transactional SMTP/Resend for registration verification, password resets, and email team invitations.
+    \item \textbf{Observability \& CI/CD:} Activate Langfuse keys, Sentry error tracking, DLQ alerts, and GitHub Actions CI gates.
+\end{enumerate}
+
+\subsection{P2 --- Future Product Expansion}
+\begin{enumerate}[leftmargin=*]
+    \item College/Enterprise SSO (Google Workspace, Microsoft Entra ID, OIDC), Slack/Discord bots powered by \texttt{teamvault\_ask}, document version diffs, Google Drive/Notion connectors, and compliance audit exports.
+\end{enumerate}
+
+\end{document}
