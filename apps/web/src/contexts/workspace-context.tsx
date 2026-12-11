@@ -46,6 +46,11 @@ export interface ToastNotice {
 
 type NotificationListener = (event: NotificationStreamEvent) => void;
 
+export type ThemeOption = "stone" | "midnight" | "paper";
+export type FontSizeOption = "sm" | "md" | "lg";
+
+const APPEARANCE_STORAGE_KEY = "teamrag_appearance_v1";
+
 interface WorkspaceContextValue {
   user: UserOut | null;
   token: string | null;
@@ -55,6 +60,11 @@ interface WorkspaceContextValue {
   pendingInboxCount: number;
   sseConnected: boolean;
   toasts: ToastNotice[];
+  theme: ThemeOption;
+  fontSize: FontSizeOption;
+  setTheme: (theme: ThemeOption) => void;
+  setFontSize: (fontSize: FontSizeOption) => void;
+  resetAppearance: () => void;
   chatbotOpen: boolean;
   pendingChatbotPrompt: string | null;
   openChatbot: (initialPrompt?: string) => void;
@@ -91,7 +101,64 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const [pendingInboxCount, setPendingInboxCount] = React.useState(0);
   const [sseConnected, setSseConnected] = React.useState(false);
   const [toasts, setToasts] = React.useState<ToastNotice[]>([]);
+  const [theme, setThemeState] = React.useState<ThemeOption>("stone");
+  const [fontSize, setFontSizeState] = React.useState<FontSizeOption>("md");
   const [chatbotOpen, setChatbotOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(APPEARANCE_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          theme?: ThemeOption;
+          fontSize?: FontSizeOption;
+        };
+        if (
+          parsed.theme === "stone" ||
+          parsed.theme === "midnight" ||
+          parsed.theme === "paper"
+        ) {
+          setThemeState(parsed.theme);
+        }
+        if (
+          parsed.fontSize === "sm" ||
+          parsed.fontSize === "md" ||
+          parsed.fontSize === "lg"
+        ) {
+          setFontSizeState(parsed.fontSize);
+        }
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+  }, []);
+
+  React.useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    root.dataset.fontSize = fontSize;
+    try {
+      window.localStorage.setItem(
+        APPEARANCE_STORAGE_KEY,
+        JSON.stringify({ theme, fontSize }),
+      );
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [theme, fontSize]);
+
+  const setTheme = React.useCallback((next: ThemeOption) => {
+    setThemeState(next);
+  }, []);
+
+  const setFontSize = React.useCallback((next: FontSizeOption) => {
+    setFontSizeState(next);
+  }, []);
+
+  const resetAppearance = React.useCallback(() => {
+    setThemeState("stone");
+    setFontSizeState("md");
+  }, []);
   const [pendingChatbotPrompt, setPendingChatbotPrompt] = React.useState<
     string | null
   >(null);
@@ -445,6 +512,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       pendingInboxCount,
       sseConnected,
       toasts,
+      theme,
+      fontSize,
+      setTheme,
+      setFontSize,
+      resetAppearance,
       chatbotOpen,
       pendingChatbotPrompt,
       openChatbot,
@@ -471,6 +543,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       pendingInboxCount,
       sseConnected,
       toasts,
+      theme,
+      fontSize,
+      setTheme,
+      setFontSize,
+      resetAppearance,
       chatbotOpen,
       pendingChatbotPrompt,
       openChatbot,

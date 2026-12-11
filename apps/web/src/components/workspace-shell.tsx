@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Palette,
   Plus,
   ShieldCheck,
   Sparkles,
@@ -24,6 +25,7 @@ import {
 } from "lucide-react";
 import { useWorkspace } from "@/contexts/workspace-context";
 import { Button } from "@/components/ui/button";
+import { AppearanceModal } from "@/components/appearance-modal";
 import { AddMemberModal, CreateTeamModal } from "@/components/team-modals";
 import { ChatbotDrawer } from "@/components/chatbot-drawer";
 import { UploadDocumentModal } from "@/components/upload-document-modal";
@@ -67,6 +69,7 @@ export function WorkspaceShell({
   const [createTeamOpen, setCreateTeamOpen] = React.useState(false);
   const [addMemberOpen, setAddMemberOpen] = React.useState(false);
   const [internalUploadOpen, setInternalUploadOpen] = React.useState(false);
+  const [appearanceOpen, setAppearanceOpen] = React.useState(false);
   const menuRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
@@ -354,6 +357,22 @@ export function WorkspaceShell({
               </span>
             </button>
           ) : null}
+
+          <button
+            type="button"
+            onClick={() => {
+              setSidebarOpen(false);
+              setAppearanceOpen(true);
+            }}
+            className="group flex w-full items-center gap-3 rounded-full py-1 pr-2 text-left text-[#A1A1A6] transition-colors hover:text-white"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors group-hover:bg-white/15 group-hover:text-white">
+              <Palette className="h-4 w-4" />
+            </span>
+            <span className="truncate text-[13px] font-medium">
+              Theme &amp; Font
+            </span>
+          </button>
         </nav>
       </div>
 
@@ -437,7 +456,7 @@ export function WorkspaceShell({
     <div className="bg-stone-canvas flex min-h-screen items-stretch p-2.5 sm:p-4 lg:p-5">
       <div className="flex w-full items-stretch gap-3 lg:gap-5">
         {/* Desktop Floating Dark Charcoal Sidebar */}
-        <aside className="hidden lg:flex lg:w-[244px] xl:w-[260px] lg:shrink-0 lg:flex-col lg:rounded-[28px] lg:border lg:border-white/15 lg:bg-gradient-to-b lg:from-[#4C4C4E] lg:via-[#3A3A3C] lg:to-[#29292B] lg:p-4 lg:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.35)]">
+        <aside className="bg-sidebar-panel hidden lg:flex lg:w-[244px] xl:w-[260px] lg:shrink-0 lg:flex-col lg:rounded-[28px] lg:border lg:border-white/15 lg:p-4 lg:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.35)]">
           {sidebarContent}
         </aside>
 
@@ -448,14 +467,14 @@ export function WorkspaceShell({
               className="fixed inset-0 bg-black/45 backdrop-blur-sm"
               onClick={() => setSidebarOpen(false)}
             />
-            <aside className="relative z-10 flex h-full w-[256px] max-w-[85vw] flex-col rounded-[28px] border border-white/15 bg-gradient-to-b from-[#4C4C4E] via-[#3A3A3C] to-[#29292B] p-4 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.5)]">
+            <aside className="bg-sidebar-panel relative z-10 flex h-full w-[256px] max-w-[85vw] flex-col rounded-[28px] border border-white/15 p-4 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.5)]">
               {sidebarContent}
             </aside>
           </div>
         ) : null}
 
         {/* Right Floating Light Frosted Main Panel */}
-        <div className="flex min-w-0 flex-1 flex-col rounded-[28px] border border-white/80 bg-[#F3F3F4]/95 p-4 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.2)] sm:p-6 lg:p-7">
+        <div className="bg-main-panel flex min-w-0 flex-1 flex-col rounded-[28px] border border-white/80 p-4 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.2)] sm:p-6 lg:p-7">
           {/* Mobile / Tablet Contextual Top Strip */}
           <div className="mb-4 flex items-center justify-between gap-2 lg:hidden">
             <div className="flex min-w-0 items-center gap-2">
@@ -475,6 +494,15 @@ export function WorkspaceShell({
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setAppearanceOpen(true)}
+                aria-label="Theme and font settings"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#141415] shadow-sm transition-shadow hover:shadow-md"
+                title="Theme & Font Size"
+              >
+                <Palette className="h-4 w-4 text-[#E85D3F]" />
+              </button>
               <button
                 type="button"
                 onClick={() => openChatbot()}
@@ -545,6 +573,7 @@ export function WorkspaceShell({
         onOpenChange={setCreateTeamOpen}
       />
       <AddMemberModal open={addMemberOpen} onOpenChange={setAddMemberOpen} />
+      <AppearanceModal open={appearanceOpen} onOpenChange={setAppearanceOpen} />
       {!onUploadClick ? (
         <UploadDocumentModal
           open={internalUploadOpen}

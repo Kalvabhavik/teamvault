@@ -19,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input, Textarea } from "@/components/ui/input";
+import { SoftSelect } from "@/components/ui/select";
 import { useWorkspace } from "@/contexts/workspace-context";
 import { ApiClientError, documentsApi, feedApi } from "@/lib/api";
 import { cn, formatRelativeTime } from "@/lib/utils";
@@ -480,20 +481,22 @@ export function InnovationFeedPanel({
                         </span>
                       ) : (
                         <div className="flex items-center gap-1.5">
-                          <select
-                            aria-label="Adopted document visibility"
+                          <SoftSelect
+                            size="xs"
+                            align="right"
+                            ariaLabel="Adopted document visibility"
                             value={adoptVisibility[post.id] ?? "public"}
-                            onChange={(e) =>
+                            onChange={(val) =>
                               setAdoptVisibility((prev) => ({
                                 ...prev,
-                                [post.id]: e.target.value as DocumentVisibility,
+                                [post.id]: val as DocumentVisibility,
                               }))
                             }
-                            className="h-7 rounded-full bg-white px-2.5 text-[11px] font-medium text-[#3F3F46] shadow-sm focus:outline-none"
-                          >
-                            <option value="public">As Public</option>
-                            <option value="private">As Private</option>
-                          </select>
+                            options={[
+                              { value: "public", label: "As Public" },
+                              { value: "private", label: "As Private" },
+                            ]}
+                          />
                           <button
                             type="button"
                             onClick={() => void handleAdopt(post)}
@@ -754,18 +757,20 @@ export function InnovationFeedPanel({
             <label className="mb-1 block text-xs font-semibold text-[#141415]">
               Attach Indexed Document (Optional)
             </label>
-            <select
+            <SoftSelect
+              size="md"
+              fullWidth
+              ariaLabel="Attach Indexed Document"
               value={pubDocId}
-              onChange={(e) => setPubDocId(e.target.value)}
-              className="h-10 w-full rounded-2xl border border-black/[0.08] bg-[#F7F7F8] px-3 text-xs text-[#141415] focus:outline-none focus:ring-2 focus:ring-[#E85D3F]/30"
-            >
-              <option value="">No document attached</option>
-              {teamReadyDocs.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.title} ({d.visibility})
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setPubDocId(val)}
+              options={[
+                { value: "", label: "No document attached" },
+                ...teamReadyDocs.map((d) => ({
+                  value: d.id,
+                  label: `${d.title} (${d.visibility})`,
+                })),
+              ]}
+            />
             {privateCrossTeamBlocked ? (
               <p className="mt-1.5 text-[11px] font-medium text-rose-700">
                 Private documents cannot be attached to Cross-Team posts. Pick a

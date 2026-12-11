@@ -1,0 +1,35 @@
+\section{[13] Custom SoftSelect Dropdowns, Themes \& Font Size Controls --- Agent: \texttt{coordinator}}
+\label{sec:13_softselect_appearance}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Agent Role:} \texttt{coordinator}
+    \item \textbf{Phase / Milestone:} UI Refinement --- Custom Dropdowns \& Appearance Settings
+    \item \textbf{Timestamp / Status:} 2026-12-11 10:43 UTC --- \textbf{COMPLETED}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+Default browser \texttt{<select>} menus clash visually with rounded Soft-Glass Bento cards. We built a custom, accessible \texttt{SoftSelect} component (\texttt{role="listbox"}, animated chevron, floating backdrop-blur menu, keyboard \texttt{Escape} and click-outside closing) and replaced every native \texttt{<select>} across \texttt{/documents}, \texttt{/requests}, and the Innovation Feed. We also added live \textbf{Theme} (\texttt{Soft Stone}, \texttt{Midnight Dark}, \texttt{Warm Paper}) and \textbf{Font Size} (\texttt{14px Compact}, \texttt{16px Balanced}, \texttt{18px Comfortable}) preferences persisted in \texttt{localStorage} and controlled via a new \texttt{AppearanceModal}.
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{5.8cm} p{3.5cm} p{5.7cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Symbols} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+apps/web/src/components/ui/select.tsx & \texttt{SoftSelect} & Custom Soft-Glass dropdown menu replacing all 5 native browser \texttt{<select>} controls. \\
+\midrule
+apps/web/src/components/appearance-modal.tsx & \texttt{AppearanceModal} & Interactive modal with visual theme cards (\texttt{stone}, \texttt{midnight}, \texttt{paper}), font scale pills (\texttt{14px}/\texttt{16px}/\texttt{18px}), and reset action. \\
+\midrule
+apps/web/src/app/globals.css, apps/web/src/contexts/workspace-context.tsx & \texttt{data-theme}, \texttt{data-font-size}, \texttt{setTheme()}, \texttt{setFontSize()} & CSS custom property themes, root \texttt{rem} font scaling, Midnight Dark contrast overrides, and \texttt{localStorage} persistence. \\
+\midrule
+apps/web/src/app/documents/page.tsx, apps/web/src/app/requests/page.tsx, apps/web/src/components/innovation-feed-panel.tsx, apps/web/src/components/workspace-shell.tsx & \texttt{SoftSelect}, \texttt{Palette} trigger & Wired \texttt{SoftSelect} across status/duration/visibility/attachment dropdowns and added \texttt{Theme \& Font} triggers in sidebar and mobile top strip. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Verification \& Commands Run}
+\begin{lstlisting}
+cd /home/lucky/Downloads/team-Rag/apps/web && rg -n "<select" src/ || echo "NO_NATIVE_SELECTS"
+# Observed: NO_NATIVE_SELECTS
+npx tsc --noEmit && npm run lint && node --test tests/sse-and-utils.test.mjs && npm run build
+# Observed: tsc exit 0; ESLint: No warnings or errors; node --test: 3 passed, 0 failed; next build: 9/9 static pages.
+\end{lstlisting}

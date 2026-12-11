@@ -17,6 +17,7 @@ import { WorkspaceShell } from "@/components/workspace-shell";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { SoftSelect } from "@/components/ui/select";
 import { useWorkspace } from "@/contexts/workspace-context";
 import { accessRequestsApi, ApiClientError } from "@/lib/api";
 import { cn, formatRelativeTime } from "@/lib/utils";
@@ -236,21 +237,21 @@ export default function RequestsInboxPage() {
             </button>
           </div>
 
-          <select
+          <SoftSelect
             value={statusFilter}
-            onChange={(e) =>
-              setStatusFilter(e.target.value as "ALL" | AccessRequestStatus)
+            onChange={(val) =>
+              setStatusFilter(val as "ALL" | AccessRequestStatus)
             }
-            aria-label="Filter requests by status"
-            className="h-9 rounded-full border border-black/10 bg-white px-3.5 text-xs font-medium text-[#141415] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#E85D3F]/40"
-          >
-            <option value="ALL">All Statuses</option>
-            <option value="PENDING">PENDING</option>
-            <option value="APPROVED">APPROVED</option>
-            <option value="DENIED">DENIED</option>
-            <option value="EXPIRED">EXPIRED</option>
-            <option value="REVOKED">REVOKED</option>
-          </select>
+            ariaLabel="Filter requests by status"
+            options={[
+              { value: "ALL", label: "All Statuses" },
+              { value: "PENDING", label: "PENDING" },
+              { value: "APPROVED", label: "APPROVED" },
+              { value: "DENIED", label: "DENIED" },
+              { value: "EXPIRED", label: "EXPIRED" },
+              { value: "REVOKED", label: "REVOKED" },
+            ]}
+          />
         </div>
 
         {error ? (
@@ -341,24 +342,22 @@ export default function RequestsInboxPage() {
 
                     {tab === "inbox" && req.status === "PENDING" ? (
                       <div className="flex flex-wrap items-center gap-2 border-t border-black/[0.06] pt-3 lg:border-t-0 lg:pt-0">
-                        <select
+                        <SoftSelect
                           value={selectedDuration}
-                          onChange={(e) =>
+                          onChange={(val) =>
                             setDurationMap((prev) => ({
                               ...prev,
-                              [req.id]: e.target.value as DurationValue,
+                              [req.id]: val as DurationValue,
                             }))
                           }
                           disabled={isDeciding}
-                          aria-label={`Grant duration for ${req.doc_title}`}
-                          className="h-9 rounded-full border border-black/10 bg-[#F3F3F4] px-3 text-xs font-medium text-[#141415] focus:outline-none focus:ring-2 focus:ring-[#E85D3F]/40"
-                        >
-                          {DURATION_OPTIONS.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                              {opt.label}
-                            </option>
-                          ))}
-                        </select>
+                          ariaLabel={`Grant duration for ${req.doc_title}`}
+                          align="right"
+                          options={DURATION_OPTIONS.map((opt) => ({
+                            value: opt.value,
+                            label: opt.label,
+                          }))}
+                        />
 
                         <Button
                           size="sm"

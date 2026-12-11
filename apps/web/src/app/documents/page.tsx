@@ -22,6 +22,7 @@ import { Badge, type BadgeVariant } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { SoftSelect } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useWorkspace } from "@/contexts/workspace-context";
@@ -293,20 +294,20 @@ export default function DocumentsPage() {
               ))}
             </div>
 
-            <select
+            <SoftSelect
               value={statusFilter}
-              onChange={(e) =>
-                setStatusFilter(e.target.value as "ALL" | DocumentStatus)
+              onChange={(val) =>
+                setStatusFilter(val as "ALL" | DocumentStatus)
               }
-              aria-label="Filter by ingestion status"
-              className="h-8 rounded-full border border-black/10 bg-white px-3.5 text-xs font-medium text-[#141415] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#E85D3F]/40"
-            >
-              <option value="ALL">All Statuses</option>
-              <option value="PENDING">PENDING</option>
-              <option value="INDEXING">INDEXING</option>
-              <option value="READY">READY</option>
-              <option value="FAILED">FAILED</option>
-            </select>
+              ariaLabel="Filter by ingestion status"
+              options={[
+                { value: "ALL", label: "All Statuses" },
+                { value: "READY", label: "READY", description: "Indexed & searchable" },
+                { value: "INDEXING", label: "INDEXING", description: "Worker running" },
+                { value: "PENDING", label: "PENDING", description: "Queued in outbox" },
+                { value: "FAILED", label: "FAILED", description: "Routed to DLQ" },
+              ]}
+            />
           </div>
 
           <div className="relative w-full sm:max-w-xs">

@@ -19,6 +19,43 @@
   --accent: #f3f3f4;
   --accent-foreground: #141415;
   --radius: 1.25rem;
+  --canvas-gradient: linear-gradient(135deg, #c9cbcd 0%, #b4b6b9 52%, #989a9d 100%);
+  --main-panel-bg: rgba(243, 243, 244, 0.95);
+  --sidebar-gradient: linear-gradient(180deg, #4c4c4e 0%, #3a3a3c 50%, #29292b 100%);
+}
+
+html[data-font-size="sm"] {
+  font-size: 14px;
+}
+
+html[data-font-size="md"],
+html:not([data-font-size]) {
+  font-size: 16px;
+}
+
+html[data-font-size="lg"] {
+  font-size: 18px;
+}
+
+html[data-theme="paper"] {
+  --canvas-gradient: linear-gradient(135deg, #ebe5d8 0%, #dcd3c1 52%, #c9beaa 100%);
+  --main-panel-bg: rgba(251, 249, 245, 0.96);
+  --sidebar-gradient: linear-gradient(180deg, #3c3631 0%, #2e2925 50%, #221e1b 100%);
+}
+
+html[data-theme="midnight"] {
+  --background: #0f1115;
+  --foreground: #f4f4f5;
+  --card: #1e2028;
+  --card-foreground: #f4f4f5;
+  --muted: #262933;
+  --muted-foreground: #a1a1aa;
+  --border: rgba(255, 255, 255, 0.1);
+  --accent: #181a20;
+  --accent-foreground: #f4f4f5;
+  --canvas-gradient: linear-gradient(135deg, #171920 0%, #101217 52%, #090a0d 100%);
+  --main-panel-bg: rgba(24, 26, 32, 0.96);
+  --sidebar-gradient: linear-gradient(180deg, #252833 0%, #1b1d25 50%, #13151b 100%);
 }
 
 * {
@@ -29,14 +66,75 @@
 html,
 body {
   min-height: 100%;
-  background: linear-gradient(135deg, #c9cbcd 0%, #b4b6b9 52%, #989a9d 100%);
+  background: var(--canvas-gradient);
   color: var(--foreground);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 .bg-stone-canvas {
-  background: linear-gradient(135deg, #c9cbcd 0%, #b4b6b9 52%, #989a9d 100%);
+  background: var(--canvas-gradient);
+}
+
+.bg-main-panel {
+  background: var(--main-panel-bg);
+}
+
+.bg-sidebar-panel {
+  background: var(--sidebar-gradient);
+}
+
+/* Midnight Dark Theme overrides for Soft-Glass Bento cards */
+html[data-theme="midnight"] .bg-main-panel {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #f4f4f5;
+}
+
+html[data-theme="midnight"] .bg-white,
+html[data-theme="midnight"] .bg-white\/95,
+html[data-theme="midnight"] .bg-white\/90,
+html[data-theme="midnight"] .bg-white\/85,
+html[data-theme="midnight"] .bg-white\/80,
+html[data-theme="midnight"] .bg-\[\#F7F7F8\]\/95 {
+  background-color: #20232b !important;
+  color: #f4f4f5;
+}
+
+html[data-theme="midnight"] .bg-\[\#E7E7E9\],
+html[data-theme="midnight"] .bg-\[\#E8E8EA\],
+html[data-theme="midnight"] .bg-\[\#E8E8EB\],
+html[data-theme="midnight"] .bg-\[\#E9E9EB\],
+html[data-theme="midnight"] .bg-\[\#F3F3F4\],
+html[data-theme="midnight"] .bg-\[\#F4F4F6\],
+html[data-theme="midnight"] .bg-\[\#F6F6F8\],
+html[data-theme="midnight"] .bg-\[\#F7F7F8\],
+html[data-theme="midnight"] .bg-\[\#D8D8DC\] {
+  background-color: #2a2d37 !important;
+}
+
+html[data-theme="midnight"] .from-\[\#DFD7D4\] {
+  --tw-gradient-from: #2d2627 var(--tw-gradient-from-position);
+  --tw-gradient-via: #24262f var(--tw-gradient-via-position);
+  --tw-gradient-to: #1f2129 var(--tw-gradient-to-position);
+}
+
+html[data-theme="midnight"] .text-\[\#141415\],
+html[data-theme="midnight"] .text-\[\#18181B\],
+html[data-theme="midnight"] .text-\[\#27272A\],
+html[data-theme="midnight"] .text-\[\#3F3F46\] {
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="midnight"] .text-\[\#52525B\],
+html[data-theme="midnight"] .text-\[\#71717A\] {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="midnight"] .soft-select-trigger,
+html[data-theme="midnight"] .soft-select-menu {
+  background-color: #232630 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f4f4f5 !important;
 }
 
 /* Soft subtle scrollbars */
@@ -52,6 +150,10 @@ body {
 ::-webkit-scrollbar-thumb {
   background: rgba(20, 20, 21, 0.18);
   border-radius: 9999px;
+}
+
+html[data-theme="midnight"] ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
 }
 
 ::-webkit-scrollbar-thumb:hover {
