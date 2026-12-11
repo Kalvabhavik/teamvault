@@ -2,13 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Team-RAG Launch Video Composition</title>
+  <title>TeamVault Launch Video Composition</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <div id="stage">
     <div id="layer-bg" class="layer-bg"></div>
-    <div id="layer-scene" class="layer-scene"></div>
+    <div id="layer-atmosphere" class="layer-atmosphere"></div>
+    <div id="layer-scene-prev" class="layer-scene"></div>
+    <div id="layer-scene-curr" class="layer-scene"></div>
+    <div id="layer-flash" class="layer-flash"></div>
     <div id="layer-overlay"></div>
   </div>
   <script src="./scenes.js"></script>
@@ -36,7 +39,10 @@
     if (MODE === '9:16') stageEl.classList.add('portrait');
 
     const bgEl = document.getElementById('layer-bg');
-    const sceneEl = document.getElementById('layer-scene');
+    const atmoEl = document.getElementById('layer-atmosphere');
+    const prevEl = document.getElementById('layer-scene-prev');
+    const currEl = document.getElementById('layer-scene-curr');
+    const flashEl = document.getElementById('layer-flash');
     const overlayEl = document.getElementById('layer-overlay');
 
     window.__ASSETS_READY__ = Promise.all(
@@ -52,10 +58,15 @@
     );
 
     window.renderFrame = function (frameIndex) {
-      const { bg, scene, overlay } = globalThis.TeamRagScenes.renderAtFrame(frameIndex, MODE);
-      bgEl.innerHTML = bg;
-      sceneEl.innerHTML = scene;
-      overlayEl.innerHTML = overlay;
+      const out = globalThis.TeamVaultScenes.renderAtFrame(frameIndex, MODE);
+      bgEl.innerHTML = out.bg;
+      atmoEl.innerHTML = out.atmosphere;
+      prevEl.innerHTML = out.prevScene;
+      prevEl.style.cssText = out.prevStyle || 'display:none;';
+      currEl.innerHTML = out.currScene;
+      currEl.style.cssText = out.currStyle || '';
+      flashEl.innerHTML = out.flash || '';
+      overlayEl.innerHTML = out.overlay;
       return frameIndex;
     };
 

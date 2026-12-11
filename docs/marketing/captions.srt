@@ -10,7 +10,7 @@ leaves one clever query away from a breach.
 
 3
 00:00:10,000 --> 00:00:15,000
-Team-RAG enforces permissions in code
+TeamVault enforces permissions in code
 before a single token reaches the model.
 
 4
@@ -60,4 +60,4 @@ GraphRAG, OpenFGA, Innovation Feed, and MCP.
 
 13
 00:01:09,000 --> 00:01:15,000
-Team-RAG — Collaborate Without Compromise.
+TeamVault — Collaborate Without Compromise.

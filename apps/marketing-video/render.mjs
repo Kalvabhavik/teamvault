@@ -174,7 +174,8 @@ async function renderSegment(fmtKey, cfg, workerIdx, startFrame, endFrame, segPa
     await ffDone;
   } finally {
     proc.kill('SIGKILL');
-    fs.rmSync(workerDir, { recursive: true, force: true });
+    await new Promise((r) => setTimeout(r, 150));
+    try { fs.rmSync(workerDir, { recursive: true, force: true }); } catch {}
   }
 }
 
@@ -251,7 +252,8 @@ async function renderSamples(outDir) {
       }
     } finally {
       proc.kill('SIGKILL');
-      fs.rmSync(workerDir, { recursive: true, force: true });
+      await new Promise((r) => setTimeout(r, 150));
+      try { fs.rmSync(workerDir, { recursive: true, force: true }); } catch {}
     }
   }
 }

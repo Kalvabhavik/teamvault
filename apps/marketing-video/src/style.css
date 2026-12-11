@@ -2,6 +2,7 @@
   --obsidian: #0F1115;
   --midnight: #1E2028;
   --coral: #E85D3F;
+  --coral-bright: #FF7A59;
   --coral-soft: rgba(232, 93, 63, 0.22);
   --stone: #B4B6B9;
   --stone-panel: #F3F3F4;
@@ -36,7 +37,7 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  perspective: 1800px;
+  perspective: 2000px;
 }
 
 .layer-bg {
@@ -46,11 +47,19 @@ html, body {
   z-index: 1;
 }
 
+.layer-atmosphere {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+}
+
 .bg-img {
   position: absolute;
-  inset: -4%;
-  width: 108%;
-  height: 108%;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
   object-fit: cover;
   will-change: transform, opacity, filter;
 }
@@ -59,9 +68,10 @@ html, body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 20% 15%, rgba(232, 93, 63, 0.14), transparent 46%),
-    radial-gradient(circle at 82% 85%, rgba(180, 182, 185, 0.45), transparent 52%),
-    linear-gradient(155deg, #F6F6F7 0%, #ECECEE 55%, #E3E4E7 100%);
+    radial-gradient(circle at 18% 12%, rgba(232, 93, 63, 0.16), transparent 44%),
+    radial-gradient(circle at 86% 84%, rgba(16, 185, 129, 0.08), transparent 46%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.72), transparent 72%),
+    linear-gradient(155deg, #F8F8FA 0%, #ECEEF2 52%, #DFE2E8 100%);
   z-index: 2;
 }
 
@@ -69,9 +79,10 @@ html, body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 50% 25%, rgba(232, 93, 63, 0.16), transparent 55%),
-    radial-gradient(circle at 18% 85%, rgba(16, 185, 129, 0.08), transparent 45%),
-    #0F1115;
+    radial-gradient(circle at 50% 20%, rgba(232, 93, 63, 0.2), transparent 55%),
+    radial-gradient(circle at 18% 82%, rgba(16, 185, 129, 0.11), transparent 48%),
+    radial-gradient(circle at 85% 25%, rgba(99, 102, 241, 0.1), transparent 45%),
+    #0B0D12;
   z-index: 2;
 }
 
@@ -79,8 +90,8 @@ html, body {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255,255,255,0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.032) 1px, transparent 1px);
   background-size: 64px 64px;
   pointer-events: none;
   z-index: 3;
@@ -88,14 +99,42 @@ html, body {
 
 .grid-overlay.light {
   background-image:
-    linear-gradient(to right, rgba(20,20,21,0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(20,20,21,0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(20,20,21,0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20,20,21,0.04) 1px, transparent 1px);
+}
+
+/* Cinema Vignette & Grain */
+.cinema-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 48%, transparent 56%, rgba(8, 10, 14, 0.56) 100%);
+  pointer-events: none;
+}
+
+.cinema-vignette.light {
+  background: radial-gradient(ellipse at 50% 48%, transparent 64%, rgba(20, 22, 28, 0.16) 100%);
+}
+
+.bokeh-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(55px);
+  pointer-events: none;
+  will-change: transform, opacity;
 }
 
 .layer-scene {
   position: absolute;
   inset: 0;
-  z-index: 10;
+  z-index: 12;
+  will-change: transform, opacity, filter;
+}
+
+.layer-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 35;
 }
 
 /* Header block */
@@ -103,12 +142,12 @@ html, body {
   position: absolute;
   left: 80px;
   right: 80px;
-  top: 40px;
+  top: 38px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 12px;
+  gap: 11px;
   z-index: 40;
 }
 
@@ -116,37 +155,38 @@ html, body {
   left: 56px;
   right: 56px;
   top: 96px;
-  gap: 16px;
+  gap: 15px;
 }
 
 .badge-pill {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  padding: 7px 18px;
+  padding: 7px 19px;
   border-radius: 999px;
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(15, 17, 21, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(15, 17, 21, 0.8);
   color: var(--ink-light);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.12);
+  backdrop-filter: blur(12px);
 }
 
 .badge-pill.light {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.92);
   color: var(--ink-dark);
   border-color: rgba(20, 20, 21, 0.12);
-  box-shadow: 0 8px 24px rgba(20, 20, 21, 0.08);
+  box-shadow: 0 10px 28px rgba(20, 20, 21, 0.09);
 }
 
 .badge-pill.alert {
-  background: rgba(220, 38, 38, 0.18);
-  border-color: rgba(220, 38, 38, 0.55);
-  color: #FCA5A5;
+  background: rgba(220, 38, 38, 0.2);
+  border-color: rgba(239, 68, 68, 0.65);
+  color: #FECACA;
 }
 
 .badge-dot {
@@ -154,26 +194,26 @@ html, body {
   height: 8px;
   border-radius: 50%;
   background: var(--coral);
-  box-shadow: 0 0 10px var(--coral);
+  box-shadow: 0 0 12px var(--coral);
 }
 
 .badge-pill.alert .badge-dot {
   background: var(--alert-red);
-  box-shadow: 0 0 12px var(--alert-red);
+  box-shadow: 0 0 14px var(--alert-red);
 }
 
 .kinetic-title {
-  font-size: 56px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.08;
+  font-size: 58px;
+  font-weight: 850;
+  letter-spacing: -0.032em;
+  line-height: 1.07;
   color: var(--ink-light);
-  text-shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 12px 38px rgba(0, 0, 0, 0.52);
 }
 
 .kinetic-title.dark {
   color: var(--ink-dark);
-  text-shadow: none;
+  text-shadow: 0 4px 18px rgba(20, 20, 21, 0.06);
 }
 
 .portrait .kinetic-title {
@@ -184,6 +224,7 @@ html, body {
 .kinetic-word {
   display: inline-block;
   margin-right: 0.24em;
+  will-change: transform, opacity, filter;
 }
 
 .kinetic-word:last-child {
@@ -192,33 +233,50 @@ html, body {
 
 .accent-coral {
   color: var(--coral);
+  text-shadow: 0 0 28px rgba(232, 93, 63, 0.28);
 }
 
 .accent-red {
   color: #EF4444;
+  text-shadow: 0 0 28px rgba(239, 68, 68, 0.35);
 }
 
-/* 3D Glassmorphic Frame */
+/* 3D Glassmorphic Frame with Specular Rim + Sheen */
 .glass-frame {
   position: relative;
-  border-radius: 24px;
+  border-radius: 26px;
   padding: 10px;
-  background: linear-gradient(145deg, rgba(255,255,255,0.68), rgba(255,255,255,0.22));
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  background: linear-gradient(145deg, rgba(255,255,255,0.82), rgba(255,255,255,0.34));
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
   box-shadow:
-    0 32px 80px rgba(15, 17, 21, 0.24),
-    0 8px 24px rgba(15, 17, 21, 0.12),
-    inset 0 1px 0 rgba(255,255,255,0.8);
-  transform-style: preserve-3d;
+    0 38px 95px rgba(15, 17, 21, 0.22),
+    0 12px 30px rgba(15, 17, 21, 0.12),
+    inset 0 1px 0 rgba(255,255,255,0.92);
+  overflow: hidden;
 }
 
 .glass-frame.dark {
-  background: linear-gradient(145deg, rgba(38, 41, 52, 0.86), rgba(20, 22, 28, 0.72));
-  border-color: rgba(255, 255, 255, 0.14);
+  background: linear-gradient(145deg, rgba(42, 46, 60, 0.88), rgba(16, 18, 24, 0.8));
+  border-color: rgba(255, 255, 255, 0.17);
   box-shadow:
-    0 36px 90px rgba(0, 0, 0, 0.65),
-    0 0 40px rgba(232, 93, 63, 0.12),
-    inset 0 1px 0 rgba(255,255,255,0.16);
+    0 42px 100px rgba(0, 0, 0, 0.72),
+    0 0 48px rgba(232, 93, 63, 0.16),
+    inset 0 1px 0 rgba(255,255,255,0.2);
+}
+
+.glass-sheen {
+  position: absolute;
+  top: -40%;
+  width: 34%;
+  height: 180%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
+  transform: rotate(22deg);
+  pointer-events: none;
+  z-index: 8;
+}
+
+.glass-frame.dark .glass-sheen {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
 }
 
 .glass-frame img.ui-shot {
@@ -226,7 +284,8 @@ html, body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 16px;
+  border-radius: 17px;
+  will-change: transform, object-position;
 }
 
 /* Floating tech pills / callouts */
@@ -234,25 +293,26 @@ html, body {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 20px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(20, 20, 21, 0.1);
-  box-shadow: 0 16px 38px rgba(15, 17, 21, 0.12);
+  padding: 15px 22px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(20, 20, 21, 0.09);
+  box-shadow: 0 18px 42px rgba(15, 17, 21, 0.14), inset 0 1px 0 rgba(255,255,255,0.9);
   color: var(--ink-dark);
+  backdrop-filter: blur(14px);
 }
 
 .bento-pill.dark {
-  background: rgba(30, 32, 40, 0.9);
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+  background: rgba(24, 27, 36, 0.92);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.1);
   color: var(--ink-light);
 }
 
 .bento-pill-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -275,14 +335,15 @@ html, body {
   z-index: 60;
   pointer-events: none;
   transform-origin: top left;
+  filter: drop-shadow(0 8px 16px rgba(0,0,0,0.35));
 }
 
 .cursor-ring {
   position: absolute;
-  left: -18px;
-  top: -18px;
-  width: 36px;
-  height: 36px;
+  left: -20px;
+  top: -20px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   border: 2.5px solid var(--coral);
   opacity: 0;
@@ -290,12 +351,12 @@ html, body {
 
 .cursor-halo {
   position: absolute;
-  left: -26px;
-  top: -26px;
-  width: 52px;
-  height: 52px;
+  left: -34px;
+  top: -34px;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(232,93,63,0.34), transparent 70%);
+  background: radial-gradient(circle, rgba(232,93,63,0.4), transparent 70%);
 }
 
 /* Kinetic Captions */
@@ -303,7 +364,7 @@ html, body {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 34px;
+  bottom: 30px;
   display: flex;
   justify-content: center;
   padding: 0 80px;
@@ -312,23 +373,24 @@ html, body {
 }
 
 .portrait .caption-bar {
-  bottom: 130px;
+  bottom: 126px;
   padding: 0 56px;
 }
 
 .caption-pill {
-  max-width: 1320px;
-  padding: 13px 28px;
-  border-radius: 18px;
-  background: rgba(15, 17, 21, 0.88);
+  max-width: 1340px;
+  padding: 14px 30px;
+  border-radius: 20px;
+  background: rgba(12, 14, 19, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+  backdrop-filter: blur(20px);
   color: var(--ink-light);
   font-size: 25px;
   font-weight: 600;
   line-height: 1.32;
   text-align: center;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.012em;
 }
 
 .portrait .caption-pill {
@@ -339,18 +401,46 @@ html, body {
 }
 
 .caption-pill strong {
-  color: var(--coral);
+  color: #FF8566;
   font-weight: 800;
 }
 
-/* Act progress micro-bar */
+/* Act progress micro-bar + live telemetry waveform */
 .act-progress {
   position: absolute;
   top: 0;
   left: 0;
   height: 4px;
-  background: linear-gradient(90deg, var(--coral), #F59E0B);
+  background: linear-gradient(90deg, var(--coral), #FF9E88, #10B981);
+  box-shadow: 0 0 14px rgba(232, 93, 63, 0.7);
   z-index: 90;
+}
+
+.wave-hud {
+  position: absolute;
+  right: 40px;
+  bottom: 36px;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 28px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(12, 14, 19, 0.65);
+  border: 1px solid rgba(255,255,255,0.12);
+  backdrop-filter: blur(10px);
+  z-index: 82;
+}
+
+.portrait .wave-hud {
+  right: 56px;
+  bottom: 58px;
+}
+
+.wave-hud span {
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(to top, var(--coral), #FF9E88);
 }
 
 /* Glitch scanlines for Act I */
@@ -359,8 +449,8 @@ html, body {
   inset: 0;
   background: repeating-linear-gradient(
     to bottom,
-    rgba(220, 38, 38, 0.06) 0px,
-    rgba(220, 38, 38, 0.06) 2px,
+    rgba(220, 38, 38, 0.05) 0px,
+    rgba(220, 38, 38, 0.05) 2px,
     transparent 2px,
     transparent 6px
   );
@@ -372,8 +462,8 @@ html, body {
   position: absolute;
   left: 0;
   right: 0;
-  height: 8px;
-  background: linear-gradient(90deg, transparent, rgba(220, 38, 38, 0.85), transparent);
-  box-shadow: 0 0 28px rgba(220, 38, 38, 0.9);
+  height: 6px;
+  background: linear-gradient(90deg, transparent, rgba(239, 68, 68, 0.85), transparent);
+  box-shadow: 0 0 32px rgba(220, 38, 38, 0.9);
   z-index: 46;
 }

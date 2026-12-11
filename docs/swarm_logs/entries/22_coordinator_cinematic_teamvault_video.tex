@@ -1,0 +1,39 @@
+\section{[22] Cinema-Grade Smooth Transitions, Optical Typography \& \texttt{TeamVault} Launch Video Re-Render --- Agent: \texttt{coordinator}}
+\label{sec:22_cinematic_teamvault_video}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Agent Role:} \texttt{coordinator}
+    \item \textbf{Phase / Milestone:} Marketing Polish --- Optical Cross-Dissolves, Ambient Bokeh, Macro Focal Zooms \& \texttt{TeamVault} Sync
+    \item \textbf{Timestamp / Status:} 2026-12-11 15:03 UTC --- \textbf{COMPLETED}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+To upgrade the launch film from discrete slides into a smooth, Apple Keynote / Linear style product video aligned with the new \textbf{TeamVault} brand, we added a dual-layer 60fps transition engine (\texttt{0.56s} eased cross-dissolves + directional whip-glides + Coral light flare), quintic blur-to-sharp optical kinetic typography, continuously drifting ambient bokeh orbs, diagonal glass sheen reflections, macro-focal zooms toward key UI actions, an animated bottom-right audio waveform HUD, freshly captured \textbf{TeamVault} screenshots, and updated \texttt{edge-tts} voiceover clips saying ``TeamVault''.
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{5.8cm} p{3.5cm} p{5.7cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Symbols} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+apps/marketing-video/src/composition.html, style.css, scenes.js & \texttt{TeamVaultScenes}, \texttt{ambientAtmosphere()}, \texttt{glassSheenHtml()}, \texttt{macroShotHtml()} & Added dual-layer transitions, optical word de-blurring, specular glass sheen, bokeh orbs, macro UI zooms, and \texttt{TeamVault} branding. \\
+\midrule
+apps/marketing-video/capture\_assets.mjs, render.mjs & \texttt{renderSegment()}, \texttt{renderSamples()} & Automated Chromium CDP capture of live \texttt{TeamVault} screens (including post-approval \texttt{DIST-2026-WAIVER} reveal) and hardened cleanup. \\
+\midrule
+docs/marketing/audio/voiceover\_track.wav, master\_mix\_75s.wav, script.md, captions.srt, storyboard.json, preview.html & \texttt{en-US-AndrewNeural}, \texttt{TeamVault} & Synthesized \texttt{TeamVault} voiceover segments (`1.3`, `4.2`, `5.2`), re-mixed to \texttt{-14.2 LUFS}, and updated interactive player/docs. \\
+\midrule
+docs/marketing/team\_rag\_launch\_1080p.mp4, team\_rag\_launch\_vertical\_9x16.mp4 & H.264 High, AAC 48kHz & Re-rendered both 75.0s (`4500` frames @ `60fps`) cuts cleanly with zero black frames. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Verification \& Commands Run}
+\begin{lstlisting}
+node /home/lucky/Downloads/team-Rag/apps/marketing-video/render.mjs --format all
+# Observed:
+# Completed .../docs/marketing/team_rag_launch_1080p.mp4 (62.38 MB) in 316.1s
+# Completed .../docs/marketing/team_rag_launch_vertical_9x16.mp4 (65.66 MB) in 296.2s
+
+ffprobe + ffmpeg blackdetect & ebur128:
+# team_rag_launch_1080p.mp4: 1920x1080, 60/1 fps, 4500 frames, 75.000000s, 65,412,461 bytes, -14.2 LUFS (LRA 2.4 LU), 0 black frames.
+# team_rag_launch_vertical_9x16.mp4: 1080x1920, 60/1 fps, 4500 frames, 75.000000s, 68,853,986 bytes, -14.2 LUFS (LRA 2.4 LU), 0 black frames.
+\end{lstlisting}
