@@ -5,17 +5,25 @@
   "format": "pcm_s16le",
   "targetLUFS": -14.0,
   "measuredLUFS": -14.0,
-  "measuredPeakDBFS": -0.9,
-  "loudnessRangeLU": 4.2,
-  "narrationVoice": "en-US-AndrewNeural",
-  "narrationClips": [
-    { "id": "s1", "startSec": 0.45, "durationSec": 6.42, "endSec": 6.87, "scene": "scene1_chaos" },
-    { "id": "s2", "startSec": 9.35, "durationSec": 3.21, "endSec": 12.56, "scene": "scene2_reveal" },
-    { "id": "s3", "startSec": 15.35, "durationSec": 6.80, "endSec": 22.15, "scene": "scene3_locks" },
-    { "id": "s4", "startSec": 24.30, "durationSec": 7.77, "endSec": 32.07, "scene": "scene4_unlock" },
-    { "id": "s5", "startSec": 35.35, "durationSec": 6.28, "endSec": 41.63, "scene": "scene5_feed_chat" },
-    { "id": "s6", "startSec": 44.35, "durationSec": 6.48, "endSec": 50.83, "scene": "scene6_scale_mcp" },
-    { "id": "s7", "startSec": 53.35, "durationSec": 4.14, "endSec": 57.49, "scene": "scene7_finale" }
+  "measuredPeakDBFS": -0.8,
+  "loudnessRangeLU": 3.5,
+  "narrationVoice": "en-US-AndrewNeural (+5%, WordBoundary synced)",
+  "narrationCues": [
+    { "id": "s1a", "startSec": 0.45, "endSec": 2.15, "text": "Every team starts with good intentions." },
+    { "id": "s1b", "startSec": 3.25, "endSec": 7.50, "text": "Until the notes, slides, and private drafts get buried across a dozen chats." },
+    { "id": "s2a", "startSec": 9.15, "endSec": 11.21, "text": "Your teammates waste hours hunting for answers." },
+    { "id": "s2b", "startSec": 12.15, "endSec": 12.85, "text": "Meet TeamVault." },
+    { "id": "s3a", "startSec": 15.20, "endSec": 18.85, "text": "Upload public guides for everyone, and private files only you control." },
+    { "id": "s3b", "startSec": 20.55, "endSec": 23.14, "text": "Indexed side by side, with zero data leaks." },
+    { "id": "s4a", "startSec": 24.20, "endSec": 26.87, "text": "Ask any question, and public answers stream right away." },
+    { "id": "s4b", "startSec": 27.60, "endSec": 30.77, "text": "Private knowledge stays locked, until one click approves access." },
+    { "id": "s4c", "startSec": 31.35, "endSec": 33.18, "text": "And instantly unlocks the cited answer." },
+    { "id": "s5a", "startSec": 35.20, "endSec": 37.34, "text": "Adopt team breakthroughs from the Innovation Feed," },
+    { "id": "s5b", "startSec": 39.10, "endSec": 42.09, "text": "or talk naturally in the full-screen voice chat across any theme." },
+    { "id": "s6a", "startSec": 44.20, "endSec": 46.60, "text": "Built for two hundred plus teammates at Groq speed," },
+    { "id": "s6b", "startSec": 47.95, "endSec": 51.49, "text": "and ready inside Claude or ChatGPT with one-click MCP." },
+    { "id": "s7a", "startSec": 53.25, "endSec": 55.21, "text": "Share smarter. Lock what matters." },
+    { "id": "s7b", "startSec": 55.85, "endSec": 57.57, "text": "Unlock your team's knowledge with TeamVault." }
   ],
   "masterFile": "docs/marketing/audio/master_mix_60s.wav"
 }

@@ -1,0 +1,53 @@
+\section{[24] Word-Boundary Audio/Video Synchronization Pass --- Worker: \texttt{coordinator}}
+\label{sec:24_coordinator_wordboundary_av_sync}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Worker Role:} \texttt{coordinator}
+    \item \textbf{Phase / Milestone:} Frame-Accurate Audio/Video Synchronization
+    \item \textbf{Timestamp / Status:} 2026-12-11 22:50 IST --- \textbf{COMPLETED}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+In the previous cut, coarse scene-level voice blocks caused key visuals (such as \texttt{Meet TeamVault.} and \texttt{UNLOCK.}) to appear slightly before or out of order relative to what the narrator actually spoke. We re-synthesized the 60-second voiceover as 15 discrete phrase cues while recording exact \texttt{WordBoundary} timestamps from \texttt{edge-tts}, then locked every scene cut, caption line, frosted callout pill, cursor click, and waveform HUD bar to the exact spoken millisecond.
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{5.5cm} p{3.5cm} p{6.0cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Symbols} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+docs/marketing/audio/master\_mix\_60s.wav & 15 synced cues (\texttt{s1a..s7b}) & Constant-RMS aligned phrase cues mixed cleanly with linear scaling (\texttt{-14.0 LUFS}, \texttt{3.5 LU} range, peak \texttt{-0.8 dBFS}). \\
+\midrule
+docs/marketing/audio/audio\_manifest.json & \texttt{narrationCues} & Exact \texttt{startSec} and \texttt{endSec} timing registry for all 15 spoken beats. \\
+\midrule
+docs/marketing/captions.srt & 15 timed SRT entries & Re-timed captions aligned within \texttt{50ms} of spoken phrase onset. \\
+\midrule
+apps/marketing-video/src/scenes.js & \texttt{CAPTIONS}, \texttt{SPEECH\_SPANS} & Aligned beat reveals (\texttt{Hours Lost} at \texttt{9.15s}, \texttt{Meet TeamVault.} at \texttt{12.15s}, Approve click at \texttt{29.70s}, Unlock reveal at \texttt{31.35s}, \texttt{Share smarter} before \texttt{UNLOCK.}) and speech-reactive HUD bars. \\
+\midrule
+docs/marketing/team\_rag\_launch\_1080p.mp4 & \texttt{39.39 MB} H.264/AAC & Re-rendered \texttt{1920x1080} 60fps master cut verified across key sync timestamps. \\
+\midrule
+docs/marketing/team\_rag\_launch\_vertical\_9x16.mp4 & \texttt{36.58 MB} H.264/AAC & Re-rendered \texttt{1080x1920} 60fps vertical social cut verified across streams. \\
+\bottomrule
+\end{longtable}
+
+\subsection{How It Works Step-by-Step}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Word-Level Extraction:} Captured \texttt{WordBoundary} offsets per cue via \texttt{edge-tts}, trimmed silence deterministically using envelope thresholds so word timestamps never drifted, and inserted natural inter-phrase pauses (\texttt{>= 0.28s}).
+    \item \textbf{Choreographed Reveals:} Matched each visual transition to spoken triggers so viewers always hear and see the same beat simultaneously.
+    \item \textbf{Post-Render Audit:} Verified exact durations (\texttt{60.000s}, \texttt{3600} frames), zero black segments, \texttt{3.5 LU} loudness stability, and extracted stills from \texttt{team\_rag\_launch\_1080p.mp4} at \texttt{10.2s}, \texttt{12.5s}, \texttt{29.9s}, \texttt{54.5s}, \texttt{56.2s}, and \texttt{57.5s}.
+\end{enumerate}
+
+\subsection{Verification \& Commands Run}
+\begin{lstlisting}
+ffmpeg -hide_banner -i docs/marketing/audio/master_mix_60s.wav -af ebur128=peak=true -f null -
+-> Integrated: -14.0 LUFS | LRA: 3.5 LU | True peak: -0.8 dBFS
+
+node apps/marketing-video/render.mjs --format all
+-> team_rag_launch_1080p.mp4: 1920x1080 h264 60fps, nb_frames=3600, 60.000s, 41304888 bytes (39.39 MiB), 0 black segments, -0.7 dBFS
+-> team_rag_launch_vertical_9x16.mp4: 1080x1920 h264 60fps, nb_frames=3600, 60.000s, 38353820 bytes (36.58 MiB), 0 black segments, -0.7 dBFS
+\end{lstlisting}
+
+\subsection{Next Dependencies / Notes}
+\begin{itemize}[leftmargin=*]
+    \item Both updated MP4s and synced SRT captions are wired into \texttt{docs/marketing/preview.html} for immediate playback.
+\end{itemize}

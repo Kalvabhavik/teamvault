@@ -1,51 +1,59 @@
 1
-00:00:00,400 --> 00:00:04,100
+00:00:00,400 --> 00:00:02,850
 Every team starts with good intentions.
 
 2
-00:00:04,100 --> 00:00:08,800
+00:00:03,150 --> 00:00:08,350
 Until notes, slides, and private drafts get buried across a dozen chats.
 
 3
-00:00:09,300 --> 00:00:12,500
+00:00:09,050 --> 00:00:11,850
 Your teammates waste hours hunting for answers.
 
 4
-00:00:12,500 --> 00:00:14,800
+00:00:12,050 --> 00:00:14,650
 Meet TeamVault.
 
 5
-00:00:15,300 --> 00:00:19,800
-Upload public guides for everyone, and private files only you control —
+00:00:15,100 --> 00:00:20,150
+Upload public guides for everyone, and private files only you control.
 
 6
-00:00:19,800 --> 00:00:23,800
-indexed side by side, with zero data leaks.
+00:00:20,400 --> 00:00:23,750
+Indexed side by side, with zero data leaks.
 
 7
-00:00:24,300 --> 00:00:29,200
-Ask freely: public answers appear instantly while private files stay locked.
+00:00:24,100 --> 00:00:27,300
+Ask any question, and public answers stream right away.
 
 8
-00:00:29,200 --> 00:00:34,700
-One click approves access — and immediately unlocks the cited answer.
+00:00:27,450 --> 00:00:31,050
+Private knowledge stays locked, until one click approves access.
 
 9
-00:00:35,300 --> 00:00:39,800
-Adopt team breakthroughs from the Innovation Feed,
+00:00:31,200 --> 00:00:34,450
+And instantly unlocks the cited answer.
 
 10
-00:00:39,800 --> 00:00:43,800
-or collaborate with voice-enabled chat across every theme.
+00:00:35,100 --> 00:00:38,650
+Adopt team breakthroughs from the Innovation Feed,
 
 11
-00:00:44,300 --> 00:00:48,800
-Built for 200+ teammates at Groq speed —
+00:00:38,950 --> 00:00:43,550
+or talk naturally in the full-screen voice chat across any theme.
 
 12
-00:00:48,800 --> 00:00:52,800
-and ready inside Claude or ChatGPT with one-click MCP.
+00:00:44,100 --> 00:00:47,550
+Built for 200+ teammates at Groq speed,
 
 13
-00:00:53,400 --> 00:00:59,400
-Share smarter. Lock what matters. Unlock your team's knowledge with TeamVault.
+00:00:47,800 --> 00:00:52,500
+and ready inside Claude or ChatGPT with one-click MCP.
+
+14
+00:00:53,150 --> 00:00:55,600
+Share smarter. Lock what matters.
+
+15
+00:00:55,700 --> 00:00:59,600
+Unlock your team's knowledge with TeamVault.
