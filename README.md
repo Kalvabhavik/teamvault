@@ -14,8 +14,7 @@
 [![MCP](https://img.shields.io/badge/MCP-Streamable_HTTP_%26_stdio-E85D3F)](https://modelcontextprotocol.io/)
 [![Docker Compose](https://img.shields.io/badge/Docker_Compose-15_Services-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
 
-[Watch 60s Launch Video (1080p)](docs/marketing/team_rag_launch_1080p.mp4) · [Interactive Chapter Player](docs/marketing/preview.html) · [Architecture Plan](architecture_plan.tex) · [Final Report & Roadmap](docs/TEAMVAULT_FINAL_REPORT_AND_ROADMAP.md) · [Swarm Engineering Logbook](docs/swarm_logs/master_logbook.tex)
-
+[Watch 60s Launch Video (1080p)](docs/marketing/team_rag_launch_1080p.mp4) · [Architecture Plan](architecture_plan.tex) ·
 </div>
 
 ---
