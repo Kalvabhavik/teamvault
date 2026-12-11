@@ -5,19 +5,15 @@ from __future__ import annotations
 import json
 import logging
 import re
+from typing import Any
 
 from app.core.config import Settings
+from app.core.llm_provider import has_llm_key, resolve_llm_model_and_key
 from app.services.embeddings import tokenize
 
 logger = logging.getLogger("teamrag.decomposer")
 
 _SPLIT_RE = re.compile(r"(?:\s+and\s+|\s*;\s*|\?\s+)", re.IGNORECASE)
-
-
-def _has_llm_key(settings: Settings) -> bool:
-    if settings.environment == "test":
-        return False
-    return bool(settings.openai_api_key or settings.gemini_api_key or settings.anthropic_api_key)
 
 
 def _heuristic_decompose(query: str) -> tuple[list[str], list[str]]:
@@ -34,15 +30,16 @@ def _heuristic_decompose(query: str) -> tuple[list[str], list[str]]:
 
 async def decompose_query(query: str, settings: Settings) -> tuple[list[str], list[str]]:
     """Decompose a user query into 1-3 focused sub-queries and entity search terms."""
-    if not _has_llm_key(settings) or len(query.split()) < 8:
+    if not has_llm_key(settings) or len(query.split()) < 8:
         return _heuristic_decompose(query)
 
     try:
         import litellm
 
-        resp = await litellm.acompletion(
-            model=settings.litellm_fast_model,
-            messages=[
+        model_name, api_key = resolve_llm_model_and_key(settings, fast=True)
+        kwargs: dict[str, Any] = {
+            "model": model_name,
+            "messages": [
                 {
                     "role": "system",
                     "content": (
@@ -53,9 +50,12 @@ async def decompose_query(query: str, settings: Settings) -> tuple[list[str], li
                 },
                 {"role": "user", "content": query},
             ],
-            temperature=0.0,
-            max_tokens=200,
-        )
+            "temperature": 0.0,
+            "max_tokens": 200,
+        }
+        if api_key:
+            kwargs["api_key"] = api_key
+        resp = await litellm.acompletion(**kwargs)
         content = resp.choices[0].message.content or ""
         parsed = json.loads(content)
         sub_queries = [str(s).strip() for s in parsed.get("sub_queries", []) if str(s).strip()]

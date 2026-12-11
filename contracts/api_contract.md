@@ -289,3 +289,14 @@ Response (`201 Created`):
 
 ### `POST /api/v1/conversations/{id}/messages` (201)
 - Persists a user or assistant turn (`role`, `content`, `citations`, `locked_documents`, `crag_meta`).
+
+---
+
+## 8. External MCP Server (Claude, OpenAI / ChatGPT, Cursor)
+
+### `GET /mcp` (200) & `POST /mcp` (200 / 202 / 401)
+- Implements **MCP Streamable HTTP (`2025-03-26`)** over JSON-RPC 2.0 (`initialize`, `ping`, `tools/list`, `tools/call`).
+- Discovery (`GET /mcp`, `initialize`, `tools/list`) describes the server and 7 PEP-enforced tools:
+  `teamrag_list_teams`, `teamrag_list_documents`, `teamrag_ask`, `teamrag_request_access`, `teamrag_list_access_requests`, `teamrag_list_feed`, `teamrag_adopt_feed_post`.
+- All `tools/call` requests require `Authorization: Bearer <TEAMRAG_JWT>` and enforce the exact same OpenFGA zero-leakage PEP rules (locked private docs return metadata-only `locked_documents`, never private chunk text).
+- Local `stdio` bridge at `services/mcp/teamrag_mcp.py` connects Claude Desktop / Cursor to `/mcp`.

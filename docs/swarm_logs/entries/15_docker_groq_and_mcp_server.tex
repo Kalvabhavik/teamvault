@@ -1,0 +1,70 @@
+\section{[15] Full-Stack Dockerization, Groq LiteLLM Routing \& Zero-Leakage MCP Server --- Agent: \texttt{coordinator}}
+\label{sec:15_docker_groq_mcp}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Agent Role:} \texttt{coordinator}
+    \item \textbf{Phase / Milestone:} Phase 8 --- Turnkey Docker Deployment, Groq Inference \& External MCP Server (\texttt{/mcp} + \texttt{stdio})
+    \item \textbf{Timestamp / Status:} 2026-12-11 12:07 UTC --- \textbf{COMPLETED}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+To make Team-RAG easy to share with friends using Docker and fast cloud inference while letting them chat with the exact same team knowledge inside Claude or ChatGPT/OpenAI, we added three coordinated upgrades:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Groq Default LLM Routing:} Added \texttt{GROQ\_API\_KEY} support and a shared provider resolver (\texttt{has\_llm\_key()}, \texttt{resolve\_llm\_model\_and\_key()}) defaulting to \texttt{groq/llama-3.3-70b-versatile} for grounded synthesis and \texttt{groq/llama-3.1-8b-instant} for fast CRAG grading, query decomposition, and graph extraction.
+    \item \textbf{One-Command Full-Stack Docker Compose:} Added production Dockerfiles for \texttt{services/api}, \texttt{services/worker}, and \texttt{apps/web} (supporting \texttt{NEXT\_PUBLIC\_API\_URL=same-origin}), plus an automated \texttt{infra-init} migration/collection initializer and default \texttt{nginx} reverse proxy in \texttt{docker-compose.yml}.
+    \item \textbf{PEP-Enforced MCP Server (HTTP + \texttt{stdio}):} Exposed Streamable HTTP JSON-RPC 2.0 at \texttt{/mcp} and a zero-dependency local \texttt{stdio} bridge at \texttt{services/mcp/teamrag\_mcp.py}, plus an in-app \textbf{Connect MCP} dialog so friends can copy their Bearer JWT, remote URL, OpenAI snippet, or \texttt{claude\_desktop\_config.json}.
+\end{enumerate}
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{5.8cm} p{3.5cm} p{5.7cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Symbols} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+services/api/app/core/llm\_provider.py, config.py, synthesizer.py, crag.py, decomposer.py & \texttt{has\_llm\_key()}, \texttt{resolve\_llm\_model\_and\_key()}, \texttt{groq\_api\_key} & Shared LiteLLM resolver supporting Groq, OpenAI, Gemini, and Anthropic with automatic Groq routing. \\
+\midrule
+services/worker/worker/config.py, pipeline/graph\_extractor.py & \texttt{groq\_api\_key}, \texttt{litellm\_fast\_model} & Enables Groq inference during background Neo4j knowledge graph extraction in the worker. \\
+\midrule
+services/api/Dockerfile, services/worker/Dockerfile, apps/web/Dockerfile, apps/web/src/lib/api.ts & \texttt{getApiBaseUrl()}, \texttt{same-origin} & Container builds for API, Worker, and Next.js Web with relative \texttt{/api} routing behind Nginx. \\
+\midrule
+docker-compose.yml, infra/nginx/nginx.conf, .env.example & \texttt{infra-init}, \texttt{api}, \texttt{worker}, \texttt{web}, \texttt{nginx}, \texttt{GROQ\_API\_KEY} & 15-service Docker Compose stack with PgBouncer pooling and unbuffered SSE + \texttt{/mcp} Nginx proxying. \\
+\midrule
+services/api/app/mcp\_server.py, app/routers/mcp.py, app/main.py & \texttt{handle\_mcp\_jsonrpc()}, \texttt{execute\_mcp\_tool()}, \texttt{mcp\_jsonrpc\_endpoint()} & Implements Streamable HTTP MCP (\texttt{2025-03-26}) with 7 OpenFGA zero-leakage tools over JSON-RPC 2.0. \\
+\midrule
+services/mcp/teamrag\_mcp.py, services/mcp/README.md & \texttt{TeamRagMcpClient}, \texttt{run\_stdio\_loop()} & Zero-dependency Python stdlib \texttt{stdio} MCP bridge for Claude Desktop, Cursor, and Windsurf. \\
+\midrule
+apps/web/src/components/mcp-connect-modal.tsx, workspace-shell.tsx & \texttt{McpConnectModal} & Soft-Glass modal displaying Bearer JWT, Streamable HTTP URL, OpenAI code, and Claude Desktop JSON. \\
+\midrule
+services/api/tests/test\_groq\_and\_mcp.py, contracts/api\_contract.md, architecture\_plan.tex & \texttt{test\_mcp\_http\_protocol\_and\_zero\_leakage\_approval\_flow()} & Automated tests proving Groq routing, \texttt{401} fail-closed auth, zero-leakage MCP Q\&A, approval unlock, and \texttt{stdio} loop. \\
+\bottomrule
+\end{longtable}
+
+\subsection{How It Works Step-by-Step}
+\begin{enumerate}[leftmargin=*]
+    \item Setting \texttt{GROQ\_API\_KEY} in \texttt{.env} and running \texttt{docker compose up --build -d} starts PostgreSQL, PgBouncer, Redis, MinIO, Qdrant, Neo4j, OpenFGA, Langfuse, runs \texttt{infra-init}, and launches \texttt{api}, \texttt{worker}, \texttt{web}, and \texttt{nginx} cleanly.
+    \item A user clicks \textbf{Connect MCP} in Team-RAG to copy either their remote \texttt{/mcp} endpoint + Bearer token (for OpenAI / ChatGPT or Claude Connectors) or \texttt{claude\_desktop\_config.json} (for local \texttt{stdio}).
+    \item External chatbot calls arrive at \texttt{POST /mcp}, authenticate via JWT, and invoke \texttt{run\_qa\_sse\_pipeline()} or metadata/access-request endpoints under strict OpenFGA PEP filtering so locked private chunks never leave the server.
+\end{enumerate}
+
+\subsection{Verification \& Commands Run}
+\begin{lstlisting}
+python3 /home/lucky/Downloads/team-Rag/scripts/verify_infra.py
+# Observed: Summary: 8 passed, 1 skipped, 0 failed. (15 Docker Compose services validated; live Docker daemon skipped offline)
+
+cd /home/lucky/Downloads/team-Rag/services/api && .venv/bin/ruff check app tests && .venv/bin/pytest -v
+# Observed: All checks passed! (ruff); 15 passed in 6.58s (including Groq routing, /mcp HTTP zero-leakage approval flow, stdio bridge)
+
+cd /home/lucky/Downloads/team-Rag/services/worker && .venv/bin/pytest -v
+# Observed: 5 passed in 1.51s
+
+cd /home/lucky/Downloads/team-Rag && /home/lucky/Downloads/team-Rag/services/api/.venv/bin/pytest -c tests/pytest.ini tests/ -v
+# Observed: 21 passed in 12.11s (Phase 6 security, approval TTL, outbox DLQ, offline RAGAS)
+
+cd /home/lucky/Downloads/team-Rag/apps/web && npx tsc --noEmit && npm run lint && node --test tests/sse-and-utils.test.mjs && npm run build
+# Observed: tsc exit 0; ESLint: No warnings or errors; node --test: 3 passed, 0 failed; next build: 9/9 static pages
+
+# Live Browser Verification (http://localhost:3000/chat):
+# Verified Connect MCP dialog opened cleanly, Bearer JWT Reveal/Hide worked, Remote HTTP tab rendered
+# http://localhost:8000/mcp + OpenAI Responses API snippet, Claude Desktop / Cursor tab rendered valid JSON,
+# Done closed modal cleanly, 0 console errors and 0 HTTP>=400 responses.
+\end{lstlisting}

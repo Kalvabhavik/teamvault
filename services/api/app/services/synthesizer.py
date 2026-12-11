@@ -8,17 +8,12 @@ from collections.abc import AsyncIterator
 from typing import Any
 
 from app.core.config import Settings
+from app.core.llm_provider import has_llm_key, resolve_llm_model_and_key
 from app.core.scale_guards import LLMConcurrencyLimiter
 from app.schemas.conversations import ChatHistoryTurn
 from app.schemas.qa import CRAGGrade
 
 logger = logging.getLogger("teamrag.synthesizer")
-
-
-def _has_llm_key(settings: Settings) -> bool:
-    if settings.environment == "test":
-        return False
-    return bool(settings.openai_api_key or settings.gemini_api_key or settings.anthropic_api_key)
 
 
 def _chunk_words_for_stream(text: str, words_per_chunk: int = 5) -> list[str]:
@@ -86,9 +81,11 @@ async def stream_answer_tokens(
             yield part
         return
 
-    if _has_llm_key(settings) and not (llm_limiter and llm_limiter.is_circuit_open()):
+    if has_llm_key(settings) and not (llm_limiter and llm_limiter.is_circuit_open()):
         try:
             import litellm
+
+            model_name, api_key = resolve_llm_model_and_key(settings, fast=False)
 
             context_blocks = "\n\n".join(
                 f"[{idx}] Title: {c.get('title', 'Document')} | Section: {c.get('section_title', 'General')} | Page: {c.get('page_number', 1)}\n"
@@ -108,12 +105,15 @@ async def stream_answer_tokens(
             messages.append({"role": "user", "content": user_prompt})
 
             async def _run_completion() -> AsyncIterator[str]:
-                stream = await litellm.acompletion(
-                    model=settings.litellm_model,
-                    messages=messages,
-                    temperature=0.1,
-                    stream=True,
-                )
+                kwargs: dict[str, Any] = {
+                    "model": model_name,
+                    "messages": messages,
+                    "temperature": 0.1,
+                    "stream": True,
+                }
+                if api_key:
+                    kwargs["api_key"] = api_key
+                stream = await litellm.acompletion(**kwargs)
                 async for part in stream:
                     delta = part.choices[0].delta.content if part.choices else None
                     if delta:

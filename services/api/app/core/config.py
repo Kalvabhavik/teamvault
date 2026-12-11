@@ -56,11 +56,12 @@ class Settings(BaseSettings):
     otel_service_name: str = "team-rag-api"
     otel_exporter_otlp_endpoint: str = ""
 
-    litellm_model: str = "gpt-4o-mini"
-    litellm_fast_model: str = "gpt-4o-mini"
+    litellm_model: str = "groq/llama-3.3-70b-versatile"
+    litellm_fast_model: str = "groq/llama-3.1-8b-instant"
     embedding_model: str = "text-embedding-3-small"
     reranker_model: str = "BAAI/bge-reranker-v2-m3"
 
+    groq_api_key: str = ""
     openai_api_key: str = ""
     gemini_api_key: str = ""
     anthropic_api_key: str = ""

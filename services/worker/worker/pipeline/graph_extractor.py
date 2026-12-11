@@ -101,7 +101,10 @@ async def extract_graph_triples(
         return [], []
 
     has_llm = settings.environment != "test" and bool(
-        settings.openai_api_key or settings.gemini_api_key or settings.anthropic_api_key
+        settings.groq_api_key
+        or settings.openai_api_key
+        or settings.gemini_api_key
+        or settings.anthropic_api_key
     )
     if has_llm:
         try:
@@ -110,9 +113,24 @@ async def extract_graph_triples(
             sample_text = "\n\n".join(
                 f"(p.{c.page_number}, {c.section_title}): {c.text[:450]}" for c in chunks[:5]
             )
-            resp = await litellm.acompletion(
-                model=settings.litellm_fast_model,
-                messages=[
+            model_name = settings.litellm_fast_model
+            api_key: str | None = None
+            lower_model = model_name.lower()
+            if lower_model.startswith("groq/"):
+                api_key = settings.groq_api_key or None
+            elif lower_model.startswith("gemini/") and settings.gemini_api_key:
+                api_key = settings.gemini_api_key
+            elif (lower_model.startswith("anthropic/") or "claude" in lower_model) and settings.anthropic_api_key:
+                api_key = settings.anthropic_api_key
+            elif settings.openai_api_key:
+                api_key = settings.openai_api_key
+            elif settings.groq_api_key:
+                model_name = "groq/llama-3.1-8b-instant"
+                api_key = settings.groq_api_key
+
+            kwargs: dict = {
+                "model": model_name,
+                "messages": [
                     {
                         "role": "system",
                         "content": (
@@ -125,9 +143,12 @@ async def extract_graph_triples(
                     },
                     {"role": "user", "content": sample_text},
                 ],
-                temperature=0.0,
-                max_tokens=600,
-            )
+                "temperature": 0.0,
+                "max_tokens": 600,
+            }
+            if api_key:
+                kwargs["api_key"] = api_key
+            resp = await litellm.acompletion(**kwargs)
             parsed = json.loads(resp.choices[0].message.content or "")
             triples = parsed.get("triples", [])
             if isinstance(triples, list) and triples:

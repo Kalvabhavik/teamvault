@@ -14,6 +14,7 @@ import {
   LogOut,
   Menu,
   Palette,
+  Plug,
   Plus,
   ShieldCheck,
   Sparkles,
@@ -26,6 +27,7 @@ import {
 import { useWorkspace } from "@/contexts/workspace-context";
 import { Button } from "@/components/ui/button";
 import { AppearanceModal } from "@/components/appearance-modal";
+import { McpConnectModal } from "@/components/mcp-connect-modal";
 import { AddMemberModal, CreateTeamModal } from "@/components/team-modals";
 import { UploadDocumentModal } from "@/components/upload-document-modal";
 import { cn } from "@/lib/utils";
@@ -67,6 +69,7 @@ export function WorkspaceShell({
   const [addMemberOpen, setAddMemberOpen] = React.useState(false);
   const [internalUploadOpen, setInternalUploadOpen] = React.useState(false);
   const [appearanceOpen, setAppearanceOpen] = React.useState(false);
+  const [mcpOpen, setMcpOpen] = React.useState(false);
   const menuRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
@@ -352,6 +355,21 @@ export function WorkspaceShell({
               Theme &amp; Font
             </span>
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSidebarOpen(false);
+              setMcpOpen(true);
+            }}
+            className="group flex w-full items-center gap-3 rounded-full py-1 pr-2 text-left text-[#A1A1A6] transition-colors hover:text-white"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors group-hover:bg-white/15 group-hover:text-white">
+              <Plug className="h-4 w-4" />
+            </span>
+            <span className="truncate text-[13px] font-medium">
+              Connect MCP
+            </span>
+          </button>
         </nav>
       </div>
 
@@ -475,6 +493,15 @@ export function WorkspaceShell({
             <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
+                onClick={() => setMcpOpen(true)}
+                aria-label="Connect MCP Server"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#141415] shadow-sm transition-shadow hover:shadow-md"
+                title="Connect MCP (Claude / OpenAI)"
+              >
+                <Plug className="h-4 w-4 text-[#E85D3F]" />
+              </button>
+              <button
+                type="button"
                 onClick={() => setAppearanceOpen(true)}
                 aria-label="Theme and font settings"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#141415] shadow-sm transition-shadow hover:shadow-md"
@@ -551,6 +578,7 @@ export function WorkspaceShell({
       />
       <AddMemberModal open={addMemberOpen} onOpenChange={setAddMemberOpen} />
       <AppearanceModal open={appearanceOpen} onOpenChange={setAppearanceOpen} />
+      <McpConnectModal open={mcpOpen} onOpenChange={setMcpOpen} />
       {!onUploadClick ? (
         <UploadDocumentModal
           open={internalUploadOpen}

@@ -226,13 +226,204 @@ services:
       - "${PGBOUNCER_PORT:-6432}:5432"
 
   # ---------------------------------------------------------------------------
-  # Nginx SSE Gateway: Unbuffered proxy for 200+ concurrent Q&A & SSE streams
+  # One-shot Schema Initializer (PostgreSQL SQL, Qdrant, Neo4j, OpenFGA)
+  # ---------------------------------------------------------------------------
+  infra-init:
+    build:
+      context: ./services/api
+      dockerfile: Dockerfile
+    container_name: teamrag-infra-init
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+      qdrant:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+      openfga:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER:-teamrag}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-teamrag_dev_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-team_rag}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teamrag}:${POSTGRES_PASSWORD:-teamrag_dev_pass}@postgres:5432/${POSTGRES_DB:-team_rag}
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-document_chunks}
+      QDRANT_DENSE_DIM: ${QDRANT_DENSE_DIM:-1536}
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: ${NEO4J_USER:-neo4j}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-neo4j_dev_pass}
+      OPENFGA_API_URL: http://openfga:8080
+      OPENFGA_STORE_NAME: ${OPENFGA_STORE_NAME:-team-rag}
+    volumes:
+      - ./infra:/app/infra:ro
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        python /app/infra/postgres/apply_migrations.py && \
+        python /app/infra/qdrant/init_qdrant.py && \
+        python /app/infra/neo4j/init_neo4j.py && \
+        python /app/infra/openfga/init_openfga.py
+    restart: "no"
+
+  # ---------------------------------------------------------------------------
+  # FastAPI Gateway & MCP Server (4 Uvicorn workers, PgBouncer, Groq LiteLLM)
+  # ---------------------------------------------------------------------------
+  api:
+    build:
+      context: ./services/api
+      dockerfile: Dockerfile
+    container_name: teamrag-api
+    restart: unless-stopped
+    depends_on:
+      infra-init:
+        condition: service_completed_successfully
+      pgbouncer:
+        condition: service_started
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+      openfga:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:8088}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-only-change-me-to-a-32-byte-random-secret}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      JWT_ACCESS_TOKEN_EXPIRE_MINUTES: ${JWT_ACCESS_TOKEN_EXPIRE_MINUTES:-1440}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teamrag}:${POSTGRES_PASSWORD:-teamrag_dev_pass}@pgbouncer:5432/${POSTGRES_DB:-team_rag}
+      REDIS_URL: redis://redis:6379/0
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin_dev_pass}
+      MINIO_BUCKET: ${MINIO_BUCKET:-team-rag-docs}
+      MINIO_REGION: ${MINIO_REGION:-us-east-1}
+      MINIO_USE_SSL: "false"
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-document_chunks}
+      QDRANT_DENSE_DIM: ${QDRANT_DENSE_DIM:-1536}
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: ${NEO4J_USER:-neo4j}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-neo4j_dev_pass}
+      OPENFGA_API_URL: http://openfga:8080
+      OPENFGA_STORE_NAME: ${OPENFGA_STORE_NAME:-team-rag}
+      OPENFGA_STORE_ID: ${OPENFGA_STORE_ID:-}
+      OPENFGA_MODEL_ID: ${OPENFGA_MODEL_ID:-}
+      LANGFUSE_HOST: http://langfuse:3000
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LITELLM_MODEL: ${LITELLM_MODEL:-groq/llama-3.3-70b-versatile}
+      LITELLM_FAST_MODEL: ${LITELLM_FAST_MODEL:-groq/llama-3.1-8b-instant}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+      RERANKER_MODEL: ${RERANKER_MODEL:-BAAI/bge-reranker-v2-m3}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      COHERE_API_KEY: ${COHERE_API_KEY:-}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  # ---------------------------------------------------------------------------
+  # Async Document Ingestion Worker & Outbox Relay
+  # ---------------------------------------------------------------------------
+  worker:
+    build:
+      context: ./services/worker
+      dockerfile: Dockerfile
+    container_name: teamrag-worker
+    restart: unless-stopped
+    depends_on:
+      infra-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+      openfga:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teamrag}:${POSTGRES_PASSWORD:-teamrag_dev_pass}@postgres:5432/${POSTGRES_DB:-team_rag}
+      REDIS_URL: redis://redis:6379/0
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin_dev_pass}
+      MINIO_BUCKET: ${MINIO_BUCKET:-team-rag-docs}
+      MINIO_REGION: ${MINIO_REGION:-us-east-1}
+      MINIO_USE_SSL: "false"
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-document_chunks}
+      QDRANT_DENSE_DIM: ${QDRANT_DENSE_DIM:-1536}
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: ${NEO4J_USER:-neo4j}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-neo4j_dev_pass}
+      OPENFGA_API_URL: http://openfga:8080
+      OPENFGA_STORE_NAME: ${OPENFGA_STORE_NAME:-team-rag}
+      OPENFGA_STORE_ID: ${OPENFGA_STORE_ID:-}
+      OPENFGA_MODEL_ID: ${OPENFGA_MODEL_ID:-}
+      LITELLM_MODEL: ${LITELLM_MODEL:-groq/llama-3.3-70b-versatile}
+      LITELLM_FAST_MODEL: ${LITELLM_FAST_MODEL:-groq/llama-3.1-8b-instant}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+
+  # ---------------------------------------------------------------------------
+  # Next.js Frontend Application
+  # ---------------------------------------------------------------------------
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-same-origin}
+    container_name: teamrag-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+
+  # ---------------------------------------------------------------------------
+  # Nginx SSE & MCP Gateway: Single-origin reverse proxy (UI + /api + /mcp)
   # ---------------------------------------------------------------------------
   nginx:
     image: nginx:1.27-alpine
     container_name: teamrag-nginx
-    profiles: ["gateway"]
     restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_started
     ports:
       - "${GATEWAY_PORT:-8088}:80"
     volumes:

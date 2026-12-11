@@ -44,9 +44,10 @@ class WorkerSettings(BaseSettings):
     openfga_model_id: str = ""
     openfga_store_name: str = "team-rag"
 
-    litellm_model: str = "gpt-4o-mini"
-    litellm_fast_model: str = "gpt-4o-mini"
+    litellm_model: str = "groq/llama-3.3-70b-versatile"
+    litellm_fast_model: str = "groq/llama-3.1-8b-instant"
     embedding_model: str = "text-embedding-3-small"
+    groq_api_key: str = ""
     openai_api_key: str = ""
     gemini_api_key: str = ""
     anthropic_api_key: str = ""

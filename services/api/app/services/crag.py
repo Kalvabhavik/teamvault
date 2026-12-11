@@ -7,16 +7,11 @@ import logging
 from typing import Any
 
 from app.core.config import Settings
+from app.core.llm_provider import has_llm_key, resolve_llm_model_and_key
 from app.schemas.qa import CRAGGrade
 from app.services.embeddings import tokenize
 
 logger = logging.getLogger("teamrag.crag")
-
-
-def _has_llm_key(settings: Settings) -> bool:
-    if settings.environment == "test":
-        return False
-    return bool(settings.openai_api_key or settings.gemini_api_key or settings.anthropic_api_key)
 
 
 def _rewrite_query_offline(query: str, chunks: list[dict[str, Any]]) -> str:
@@ -45,18 +40,19 @@ async def grade_retrieval(
     if not chunks:
         return "INSUFFICIENT", None
 
-    if _has_llm_key(settings):
+    if has_llm_key(settings):
         try:
             import litellm
 
+            model_name, api_key = resolve_llm_model_and_key(settings, fast=True)
             preview = "\n---\n".join(
                 f"[{i + 1}] {c.get('title', 'Doc')} (p.{c.get('page_number', 1)}): "
                 f"{str(c.get('text', ''))[:400]}"
                 for i, c in enumerate(chunks[:4])
             )
-            resp = await litellm.acompletion(
-                model=settings.litellm_fast_model,
-                messages=[
+            kwargs: dict[str, Any] = {
+                "model": model_name,
+                "messages": [
                     {
                         "role": "system",
                         "content": (
@@ -68,9 +64,12 @@ async def grade_retrieval(
                     },
                     {"role": "user", "content": f"Question: {query}\n\nExcerpts:\n{preview}"},
                 ],
-                temperature=0.0,
-                max_tokens=120,
-            )
+                "temperature": 0.0,
+                "max_tokens": 120,
+            }
+            if api_key:
+                kwargs["api_key"] = api_key
+            resp = await litellm.acompletion(**kwargs)
             parsed = json.loads(resp.choices[0].message.content or "")
             grade_raw = str(parsed.get("grade", "")).upper()
             if grade_raw in {"CORRECT", "AMBIGUOUS", "INSUFFICIENT"}:

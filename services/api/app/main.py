@@ -22,6 +22,7 @@ from app.routers import (
     conversations,
     documents,
     feed,
+    mcp,
     notifications,
     qa,
     teams,
@@ -136,6 +137,7 @@ def create_app(
     fastapi_app.include_router(notifications.router)
     fastapi_app.include_router(feed.router)
     fastapi_app.include_router(conversations.router)
+    fastapi_app.include_router(mcp.router)
 
     @fastapi_app.get("/health", tags=["system"])
     async def health() -> dict[str, str]:
