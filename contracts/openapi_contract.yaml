@@ -415,9 +415,148 @@ paths:
                 type: string
                 description: >
                   SSE events: connected, access_request_created, access_request_decided,
-                  document_status_changed, heartbeat.
+                  document_status_changed, feed_post_created, feed_comment_created,
+                  feed_post_adopted, heartbeat.
         "401":
           $ref: "#/components/responses/UnauthorizedError"
+
+  /api/v1/feed/posts:
+    get:
+      tags: [feed]
+      summary: List cross-team and active-team innovation posts
+      parameters:
+        - name: team_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: scope
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [all, cross_team, team_only]
+            default: all
+        - name: tag
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of innovation feed posts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedPostListResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+    post:
+      tags: [feed]
+      summary: Publish an innovation post (rejects private docs on cross_team scope)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFeedPostRequest"
+      responses:
+        "201":
+          description: Innovation post published
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedPostOut"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /api/v1/feed/posts/{id}/adopt:
+    post:
+      tags: [feed]
+      summary: Adopt an innovation post's public document into caller's team vector DB
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdoptFeedPostRequest"
+      responses:
+        "202":
+          description: Adoption queued/cloned via Transactional Outbox
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdoptFeedPostResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/v1/feed/posts/{id}/like:
+    post:
+      tags: [feed]
+      summary: Toggle like on an innovation post
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "200":
+          description: Updated like state and count
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedLikeResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/v1/feed/posts/{id}/comments:
+    get:
+      tags: [feed]
+      summary: List comments for an innovation post
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "200":
+          description: Comments ordered chronologically
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedCommentListResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    post:
+      tags: [feed]
+      summary: Add a comment or reply on an innovation post
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFeedCommentRequest"
+      responses:
+        "201":
+          description: Comment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedCommentOut"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
 
 components:
   securitySchemes:
@@ -830,3 +969,189 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AccessRequestOut"
+
+    CreateFeedPostRequest:
+      type: object
+      required: [team_id, title, summary]
+      properties:
+        team_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        summary:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        tags:
+          type: array
+          items:
+            type: string
+          default: []
+        scope:
+          type: string
+          enum: [cross_team, team_only]
+          default: cross_team
+        source_doc_id:
+          type: [string, "null"]
+          format: uuid
+
+    FeedPostOut:
+      type: object
+      required:
+        - id
+        - team_id
+        - team_name
+        - author_id
+        - author_name
+        - title
+        - summary
+        - tags
+        - scope
+        - like_count
+        - comment_count
+        - adoption_count
+        - liked_by_me
+        - adopted_by_active_team
+        - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        team_id:
+          type: string
+          format: uuid
+        team_name:
+          type: string
+        author_id:
+          type: string
+          format: uuid
+        author_name:
+          type: string
+        source_doc_id:
+          type: [string, "null"]
+          format: uuid
+        source_doc_title:
+          type: [string, "null"]
+        source_doc_visibility:
+          type: [string, "null"]
+        title:
+          type: string
+        summary:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        scope:
+          type: string
+          enum: [cross_team, team_only]
+        like_count:
+          type: integer
+        comment_count:
+          type: integer
+        adoption_count:
+          type: integer
+        liked_by_me:
+          type: boolean
+        adopted_by_active_team:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+
+    FeedPostListResponse:
+      type: object
+      required: [posts, total]
+      properties:
+        posts:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeedPostOut"
+        total:
+          type: integer
+
+    AdoptFeedPostRequest:
+      type: object
+      required: [target_team_id]
+      properties:
+        target_team_id:
+          type: string
+          format: uuid
+        visibility:
+          type: string
+          enum: [public, private]
+          default: public
+
+    AdoptFeedPostResponse:
+      type: object
+      required: [post_id, adoption_count, document, deduplicated]
+      properties:
+        post_id:
+          type: string
+          format: uuid
+        adoption_count:
+          type: integer
+        document:
+          $ref: "#/components/schemas/DocumentOut"
+        deduplicated:
+          type: boolean
+
+    FeedLikeResponse:
+      type: object
+      required: [post_id, liked, like_count]
+      properties:
+        post_id:
+          type: string
+          format: uuid
+        liked:
+          type: boolean
+        like_count:
+          type: integer
+
+    CreateFeedCommentRequest:
+      type: object
+      required: [body]
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        parent_comment_id:
+          type: [string, "null"]
+          format: uuid
+
+    FeedCommentOut:
+      type: object
+      required: [id, post_id, author_id, author_name, body, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        post_id:
+          type: string
+          format: uuid
+        author_id:
+          type: string
+          format: uuid
+        author_name:
+          type: string
+        parent_comment_id:
+          type: [string, "null"]
+          format: uuid
+        body:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    FeedCommentListResponse:
+      type: object
+      required: [comments]
+      properties:
+        comments:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeedCommentOut"

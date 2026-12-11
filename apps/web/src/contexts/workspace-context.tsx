@@ -19,6 +19,9 @@ import type {
   AddTeamMemberRequest,
   CreateTeamRequest,
   DocumentStatusChangedEvent,
+  FeedCommentCreatedEvent,
+  FeedPostAdoptedEvent,
+  FeedPostCreatedEvent,
   LoginRequest,
   RegisterRequest,
   TeamMemberOut,
@@ -29,7 +32,10 @@ import type {
 export type NotificationStreamEvent =
   | { type: "access_request_created"; data: AccessRequestCreatedEvent }
   | { type: "access_request_decided"; data: AccessRequestDecidedEvent }
-  | { type: "document_status_changed"; data: DocumentStatusChangedEvent };
+  | { type: "document_status_changed"; data: DocumentStatusChangedEvent }
+  | { type: "feed_post_created"; data: FeedPostCreatedEvent }
+  | { type: "feed_comment_created"; data: FeedCommentCreatedEvent }
+  | { type: "feed_post_adopted"; data: FeedPostAdoptedEvent };
 
 export interface ToastNotice {
   id: string;
@@ -49,6 +55,11 @@ interface WorkspaceContextValue {
   pendingInboxCount: number;
   sseConnected: boolean;
   toasts: ToastNotice[];
+  chatbotOpen: boolean;
+  pendingChatbotPrompt: string | null;
+  openChatbot: (initialPrompt?: string) => void;
+  closeChatbot: () => void;
+  clearPendingChatbotPrompt: () => void;
   dismissToast: (id: string) => void;
   pushToast: (toast: Omit<ToastNotice, "id">) => void;
   setActiveTeamId: (teamId: string) => void;
@@ -80,6 +91,25 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const [pendingInboxCount, setPendingInboxCount] = React.useState(0);
   const [sseConnected, setSseConnected] = React.useState(false);
   const [toasts, setToasts] = React.useState<ToastNotice[]>([]);
+  const [chatbotOpen, setChatbotOpen] = React.useState(false);
+  const [pendingChatbotPrompt, setPendingChatbotPrompt] = React.useState<
+    string | null
+  >(null);
+
+  const openChatbot = React.useCallback((initialPrompt?: string) => {
+    if (initialPrompt && initialPrompt.trim()) {
+      setPendingChatbotPrompt(initialPrompt.trim());
+    }
+    setChatbotOpen(true);
+  }, []);
+
+  const closeChatbot = React.useCallback(() => {
+    setChatbotOpen(false);
+  }, []);
+
+  const clearPendingChatbotPrompt = React.useCallback(() => {
+    setPendingChatbotPrompt(null);
+  }, []);
 
   const listenersRef = React.useRef<Set<NotificationListener>>(new Set());
 
@@ -280,6 +310,25 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
                   });
                 }
                 emitToListeners({ type: "document_status_changed", data });
+              } else if (frame.event === "feed_post_created") {
+                const data = payload as FeedPostCreatedEvent;
+                emitToListeners({ type: "feed_post_created", data });
+              } else if (frame.event === "feed_comment_created") {
+                const data = payload as FeedCommentCreatedEvent;
+                pushToast({
+                  title: "New comment on your innovation",
+                  description: `${data.author_name}: ${data.body}`,
+                  tone: "info",
+                });
+                emitToListeners({ type: "feed_comment_created", data });
+              } else if (frame.event === "feed_post_adopted") {
+                const data = payload as FeedPostAdoptedEvent;
+                pushToast({
+                  title: "Team adopted your document",
+                  description: `${data.adopter_name} saved it to their Vector DB.`,
+                  tone: "success",
+                });
+                emitToListeners({ type: "feed_post_adopted", data });
               }
             } catch {
               // Ignore non-JSON heartbeat/comment frames
@@ -396,6 +445,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       pendingInboxCount,
       sseConnected,
       toasts,
+      chatbotOpen,
+      pendingChatbotPrompt,
+      openChatbot,
+      closeChatbot,
+      clearPendingChatbotPrompt,
       dismissToast,
       pushToast,
       setActiveTeamId,
@@ -417,6 +471,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       pendingInboxCount,
       sseConnected,
       toasts,
+      chatbotOpen,
+      pendingChatbotPrompt,
+      openChatbot,
+      closeChatbot,
+      clearPendingChatbotPrompt,
       dismissToast,
       pushToast,
       setActiveTeamId,

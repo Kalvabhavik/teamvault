@@ -262,3 +262,100 @@ export interface DocumentStatusChangedEvent {
 export interface HeartbeatEvent {
   ts: string;
 }
+
+export type FeedScope = "cross_team" | "team_only";
+
+export interface CreateFeedPostRequest {
+  team_id: string;
+  title: string;
+  summary: string;
+  tags?: string[];
+  scope?: FeedScope;
+  source_doc_id?: string | null;
+}
+
+export interface FeedPostOut {
+  id: string;
+  team_id: string;
+  team_name: string;
+  author_id: string;
+  author_name: string;
+  source_doc_id: string | null;
+  source_doc_title: string | null;
+  source_doc_visibility: DocumentVisibility | null;
+  title: string;
+  summary: string;
+  tags: string[];
+  scope: FeedScope;
+  like_count: number;
+  comment_count: number;
+  adoption_count: number;
+  liked_by_me: boolean;
+  adopted_by_active_team: boolean;
+  created_at: string;
+}
+
+export interface FeedPostListResponse {
+  posts: FeedPostOut[];
+  total: number;
+}
+
+export interface AdoptFeedPostRequest {
+  target_team_id: string;
+  visibility?: DocumentVisibility;
+}
+
+export interface AdoptFeedPostResponse {
+  post_id: string;
+  adoption_count: number;
+  document: DocumentOut;
+  deduplicated: boolean;
+}
+
+export interface FeedLikeResponse {
+  post_id: string;
+  liked: boolean;
+  like_count: number;
+}
+
+export interface CreateFeedCommentRequest {
+  body: string;
+  parent_comment_id?: string | null;
+}
+
+export interface FeedCommentOut {
+  id: string;
+  post_id: string;
+  author_id: string;
+  author_name: string;
+  parent_comment_id: string | null;
+  body: string;
+  created_at: string;
+}
+
+export interface FeedCommentListResponse {
+  comments: FeedCommentOut[];
+}
+
+export interface FeedPostCreatedEvent {
+  post_id: string;
+  team_id: string;
+  team_name: string;
+  author_name: string;
+  title: string;
+  scope: FeedScope;
+}
+
+export interface FeedCommentCreatedEvent {
+  post_id: string;
+  comment_id: string;
+  author_name: string;
+  body: string;
+}
+
+export interface FeedPostAdoptedEvent {
+  post_id: string;
+  adopted_doc_id: string;
+  target_team_id: string;
+  adopter_name: string;
+}

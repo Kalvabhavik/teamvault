@@ -15,7 +15,7 @@ from app.core.errors import register_exception_handlers
 from app.core.rate_limit import SlidingWindowRateLimiter
 from app.core.telemetry import LangfuseTracker, correlation_id_var, init_telemetry
 from app.dependencies import ServiceContainer
-from app.routers import access_requests, auth, documents, notifications, qa, teams
+from app.routers import access_requests, auth, documents, feed, notifications, qa, teams
 from app.stores.minio_store import MinIOStore
 from app.stores.neo4j_store import Neo4jStore
 from app.stores.openfga import OpenFGAStore
@@ -122,6 +122,7 @@ def create_app(
     fastapi_app.include_router(qa.router)
     fastapi_app.include_router(access_requests.router)
     fastapi_app.include_router(notifications.router)
+    fastapi_app.include_router(feed.router)
 
     @fastapi_app.get("/health", tags=["system"])
     async def health() -> dict[str, str]:

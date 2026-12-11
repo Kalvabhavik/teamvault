@@ -208,6 +208,15 @@ Question -> Query Decomposer -> OpenFGA ListObjects (allowed_doc_ids)
     \item The requester's UI receives a live approval event and re-runs the original query. OpenFGA now includes the document in \texttt{allowed\_doc\_ids}, and the grounded answer streams cleanly.
 \end{enumerate}
 
+\subsection{Team Innovation Feed, Cross-Team Vector Adoption \& Global Chatbot Drawer}
+In addition to single-team Q\&A, the Dashboard features a collaborative \textbf{Innovation Feed} while moving the \textbf{AI Chatbot} into a global slide-over drawer accessible from every route:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Publishing Innovations:} Any team member can publish an innovation post (\texttt{title}, \texttt{summary}, \texttt{tags}, \texttt{scope} $\in \{\texttt{cross\_team}, \texttt{team\_only}\}$) optionally linked to an indexed document. \textbf{Security Guard:} attaching a \texttt{private} document to a \texttt{cross\_team} post is strictly rejected (\texttt{403 FORBIDDEN}).
+    \item \textbf{Cross-Team Vector Adoption (Copy-on-Adopt via Outbox):} When another team clicks \emph{Save to My Vector DB}, the backend never shares the original team's mutable \texttt{doc\_id}. Instead, it atomically inserts a forked \texttt{documents} row under \texttt{target\_team\_id} (\texttt{forked\_from\_doc\_id}, deduplicated per \texttt{(target\_team\_id, owner\_id, sha256)}) plus a \texttt{document.adopted} event in \texttt{outbox\_events}. Workers clone the existing contextual chunks/vectors into Qdrant and provenance edges into Neo4j under \texttt{target\_team\_id}, and write OpenFGA tuples—achieving sub-second adoption without re-running PDF parsing or LLM extraction while guaranteeing strict tenant isolation.
+    \item \textbf{Idempotent Likes \& Threaded Comments:} \texttt{feed\_likes} enforces a composite primary key \texttt{(post\_id, user\_id)} so concurrent clicks never double-count; \texttt{feed\_comments} supports threaded replies with Redis rate limiting and live SSE broadcasts.
+    \item \textbf{Global AI Chatbot Drawer:} A slide-over drawer (\texttt{ChatbotDrawer}) available across Dashboard, Documents, and Approvals Inbox preserves the full Zero-Leakage PEP + CRAG + GraphRAG streaming pipeline, citation inspector, and Locked Private Document approval flow.
+\end{enumerate}
+
 \section{Data \& Authorization Schema Blueprint}
 
 \subsection{Core PostgreSQL Tables}
@@ -217,6 +226,8 @@ Question -> Query Decomposer -> OpenFGA ListObjects (allowed_doc_ids)
     \item \texttt{documents(id, team\_id, owner\_id, title, file\_key, sha256, visibility, discoverable, status, page\_count, created\_at)}
     \item \texttt{access\_requests(id, doc\_id, requester\_id, owner\_id, reason, status, expires\_at, decided\_at, created\_at)}
     \item \texttt{outbox\_events(id, aggregate\_id, event\_type, payload\_json, idempotency\_key, processed\_at, retry\_count)}
+    \item \texttt{feed\_posts(id, team\_id, author\_id, source\_doc\_id, title, summary, tags, scope, like\_count, comment\_count, adoption\_count, created\_at)}
+    \item \texttt{feed\_likes(post\_id, user\_id, created\_at)} and \texttt{feed\_comments(id, post\_id, author\_id, parent\_comment\_id, body, created\_at)}
 \end{itemize}
 
 \subsection{Qdrant Payload \& Neo4j Tagging}
@@ -259,6 +270,7 @@ condition non_expired_grant(current_time: timestamp, grant_expiry: timestamp) {
     \item \textbf{Phase 4 --- Zero-Leakage CRAG + GraphRAG Engine:} Implement Query Decomposer, OpenFGA PEP filtering, parallel Qdrant + Neo4j retrieval, Cross-Encoder Reranker, CRAG Grader, locked-document discovery probe, and SSE citation streaming.
     \item \textbf{Phase 5 --- Collaborative UI \& Real-Time Approval Loop:} Build Next.js Q\&A Chat (Answer Card + Request Access Card), Owner Approvals Inbox, Redis Pub/Sub live notifications, and auto re-run upon approval.
     \item \textbf{Phase 6 --- Hardening, Security Tests \& RAGAS Evals:} Write adversarial prompt-injection and leakage tests (asserting locked text never reaches the LLM), configure OpenTelemetry/Langfuse dashboards, and run RAGAS benchmarks.
+    \item \textbf{Phase 7 --- Innovation Feed, Cross-Team Vector Adoption \& Global Chatbot Drawer:} Replace the inline dashboard chatbot with a live Innovation Feed (publish, like, comment, and Outbox-backed cross-team vector cloning) and move the streaming AI Chatbot into a global slide-over drawer.
 \end{enumerate}
 
 \section{Distributed Systems \& AI Engineering Learning Outcomes}

@@ -32,6 +32,9 @@ class FakePostgresStore:
         self.documents: dict[UUID, dict[str, Any]] = {}
         self.outbox_events: list[dict[str, Any]] = []
         self.access_requests: dict[UUID, dict[str, Any]] = {}
+        self.feed_posts: dict[UUID, dict[str, Any]] = {}
+        self.feed_likes: set[tuple[UUID, UUID]] = set()
+        self.feed_comments: list[dict[str, Any]] = []
 
     async def get_user_by_email(self, email: str) -> dict[str, Any] | None:
         lower = email.lower()
@@ -416,6 +419,247 @@ class FakePostgresStore:
         r["expires_at"] = expires_at
         r["decided_at"] = decided_at
         return self._enrich_req(r)
+
+    async def list_team_member_ids(self, team_id: UUID) -> list[UUID]:
+        return [
+            uid for (tid, uid) in self.memberships if tid == team_id
+        ]
+
+    def _enrich_post(
+        self,
+        post: dict[str, Any],
+        *,
+        viewer_user_id: UUID,
+        active_team_id: UUID | None = None,
+    ) -> dict[str, Any]:
+        team = self.teams.get(post["team_id"], {})
+        author = self.users.get(post["author_id"], {})
+        src_doc = (
+            self.documents.get(post["source_doc_id"])
+            if post.get("source_doc_id")
+            else None
+        )
+        adopted = False
+        if active_team_id is not None and post.get("source_doc_id") is not None:
+            src_id = post["source_doc_id"]
+            adopted = any(
+                d["team_id"] == active_team_id
+                and (d["id"] == src_id or d.get("forked_from_doc_id") == src_id)
+                for d in self.documents.values()
+            )
+        return {
+            **post,
+            "team_name": team.get("name", ""),
+            "author_name": author.get("display_name", ""),
+            "source_doc_title": src_doc.get("title") if src_doc else None,
+            "source_doc_visibility": src_doc.get("visibility") if src_doc else None,
+            "liked_by_me": (post["id"], viewer_user_id) in self.feed_likes,
+            "adopted_by_active_team": adopted,
+        }
+
+    async def create_feed_post(
+        self,
+        *,
+        team_id: UUID,
+        author_id: UUID,
+        source_doc_id: UUID | None,
+        title: str,
+        summary: str,
+        tags: list[str],
+        scope: str,
+    ) -> dict[str, Any]:
+        now = datetime.now(UTC)
+        pid = uuid4()
+        row = {
+            "id": pid,
+            "team_id": team_id,
+            "author_id": author_id,
+            "source_doc_id": source_doc_id,
+            "title": title,
+            "summary": summary,
+            "tags": list(tags),
+            "scope": scope,
+            "like_count": 0,
+            "comment_count": 0,
+            "adoption_count": 0,
+            "created_at": now,
+            "updated_at": now,
+        }
+        self.feed_posts[pid] = row
+        return self._enrich_post(
+            row, viewer_user_id=author_id, active_team_id=team_id
+        )
+
+    async def get_feed_post_by_id(
+        self, *, post_id: UUID, viewer_user_id: UUID, active_team_id: UUID | None = None
+    ) -> dict[str, Any] | None:
+        p = self.feed_posts.get(post_id)
+        if p is None:
+            return None
+        return self._enrich_post(
+            p, viewer_user_id=viewer_user_id, active_team_id=active_team_id
+        )
+
+    async def list_feed_posts(
+        self,
+        *,
+        active_team_id: UUID,
+        viewer_user_id: UUID,
+        scope: str = "all",
+        tag: str | None = None,
+        search: str | None = None,
+        limit: int = 20,
+        offset: int = 0,
+    ) -> tuple[list[dict[str, Any]], int]:
+        matched: list[dict[str, Any]] = []
+        search_lower = search.lower() if search else None
+        for p in self.feed_posts.values():
+            if scope == "cross_team" and p["scope"] != "cross_team":
+                continue
+            if scope == "team_only" and p["team_id"] != active_team_id:
+                continue
+            if scope == "all" and p["scope"] != "cross_team" and p["team_id"] != active_team_id:
+                continue
+            if tag is not None and tag not in (p.get("tags") or []):
+                continue
+            if search_lower and (
+                search_lower not in p["title"].lower()
+                and search_lower not in p["summary"].lower()
+            ):
+                continue
+            matched.append(
+                self._enrich_post(
+                    p, viewer_user_id=viewer_user_id, active_team_id=active_team_id
+                )
+            )
+        matched.sort(key=lambda x: x["created_at"], reverse=True)
+        return matched[offset : offset + limit], len(matched)
+
+    async def adopt_feed_post_with_outbox(
+        self,
+        *,
+        post_id: UUID,
+        source_doc: dict[str, Any],
+        target_team_id: UUID,
+        adopter_id: UUID,
+        visibility: str,
+        new_doc_id: UUID,
+        idempotency_key: str,
+    ) -> tuple[dict[str, Any], int, bool]:
+        existing = await self.get_document_by_team_owner_sha256(
+            team_id=target_team_id,
+            owner_id=adopter_id,
+            sha256=str(source_doc["sha256"]),
+        )
+        post = self.feed_posts[post_id]
+        if existing is not None:
+            return existing, int(post.get("adoption_count") or 0), True
+
+        now = datetime.now(UTC)
+        doc = {
+            "id": new_doc_id,
+            "team_id": target_team_id,
+            "owner_id": adopter_id,
+            "title": source_doc["title"],
+            "filename": source_doc["filename"],
+            "content_type": source_doc.get("content_type") or "application/pdf",
+            "file_size_bytes": int(source_doc.get("file_size_bytes") or 0),
+            "file_key": source_doc["file_key"],
+            "sha256": source_doc["sha256"],
+            "visibility": visibility,
+            "discoverable": visibility == "private",
+            "status": "PENDING",
+            "error_message": None,
+            "page_count": None,
+            "chunk_count": 0,
+            "forked_from_doc_id": source_doc["id"],
+            "forked_from_team_id": source_doc["team_id"],
+            "created_at": now,
+            "updated_at": now,
+        }
+        self.documents[new_doc_id] = doc
+        self.outbox_events.append(
+            {
+                "id": uuid4(),
+                "aggregate_type": "document",
+                "aggregate_id": new_doc_id,
+                "event_type": "document.adopted",
+                "payload_json": {
+                    "doc_id": str(new_doc_id),
+                    "team_id": str(target_team_id),
+                    "owner_id": str(adopter_id),
+                    "title": source_doc["title"],
+                    "filename": source_doc["filename"],
+                    "content_type": doc["content_type"],
+                    "file_key": source_doc["file_key"],
+                    "sha256": source_doc["sha256"],
+                    "visibility": visibility,
+                    "discoverable": visibility == "private",
+                    "forked_from_doc_id": str(source_doc["id"]),
+                    "forked_from_team_id": str(source_doc["team_id"]),
+                },
+                "idempotency_key": idempotency_key,
+                "status": "PENDING",
+                "processed_at": None,
+                "retry_count": 0,
+                "created_at": now,
+            }
+        )
+        post["adoption_count"] = int(post.get("adoption_count") or 0) + 1
+        return self._enrich_doc(doc), post["adoption_count"], False
+
+    async def toggle_feed_like(
+        self, *, post_id: UUID, user_id: UUID
+    ) -> tuple[bool, int] | None:
+        p = self.feed_posts.get(post_id)
+        if p is None:
+            return None
+        key = (post_id, user_id)
+        if key in self.feed_likes:
+            self.feed_likes.remove(key)
+            p["like_count"] = max(0, int(p.get("like_count") or 0) - 1)
+            return False, p["like_count"]
+        self.feed_likes.add(key)
+        p["like_count"] = int(p.get("like_count") or 0) + 1
+        return True, p["like_count"]
+
+    async def list_feed_comments(self, *, post_id: UUID) -> list[dict[str, Any]]:
+        out = []
+        for c in self.feed_comments:
+            if c["post_id"] == post_id:
+                author = self.users.get(c["author_id"], {})
+                out.append({**c, "author_name": author.get("display_name", "")})
+        out.sort(key=lambda x: x["created_at"])
+        return out
+
+    async def create_feed_comment(
+        self,
+        *,
+        post_id: UUID,
+        author_id: UUID,
+        body: str,
+        parent_comment_id: UUID | None = None,
+    ) -> dict[str, Any] | None:
+        p = self.feed_posts.get(post_id)
+        if p is None:
+            return None
+        if parent_comment_id is not None and not any(
+            c["id"] == parent_comment_id and c["post_id"] == post_id
+            for c in self.feed_comments
+        ):
+            return None
+        row = {
+            "id": uuid4(),
+            "post_id": post_id,
+            "author_id": author_id,
+            "parent_comment_id": parent_comment_id,
+            "body": body,
+            "created_at": datetime.now(UTC),
+        }
+        self.feed_comments.append(row)
+        p["comment_count"] = int(p.get("comment_count") or 0) + 1
+        author = self.users.get(author_id, {})
+        return {**row, "author_name": author.get("display_name", "")}
 
 
 class FakeOpenFGAStore:

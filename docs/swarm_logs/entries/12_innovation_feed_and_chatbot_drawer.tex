@@ -1,0 +1,63 @@
+\section{[12] Phase 7: Team Innovation Feed, Vector Adoption \& Global Chatbot Drawer --- Agent: \texttt{coordinator}}
+\label{sec:12_innovation_feed_chatbot_drawer}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Agent Role:} \texttt{coordinator}
+    \item \textbf{Phase / Milestone:} Phase 7 --- Innovation Feed, Cross-Team Vector Adoption \& Global Chatbot Drawer
+    \item \textbf{Timestamp / Status:} 2026-12-11 10:38 UTC --- \textbf{COMPLETED}
+\end{itemize}
+
+\subsection{Plain-English Summary (For Beginners)}
+Instead of keeping an inline chatbot fixed on the main Dashboard, we transformed the Dashboard right-hand Bento card into a live \textbf{Team Innovation Feed} and moved the \textbf{AI Chatbot} into a global slide-over drawer accessible from every screen. Teammates can now publish breakthroughs (\texttt{cross\_team} or \texttt{team\_only}), toggle idempotent Likes, post threaded Comments, and click \textbf{Save to Vector DB} to clone another team's public document into their own team's Qdrant, Neo4j, and OpenFGA stores via the Transactional Outbox without risking cross-tenant leakage or re-running expensive PDF parsing.
+
+\subsection{Detailed Implementation \& Code File References}
+\begin{longtable}{>{\ttfamily\small}p{5.8cm} p{3.5cm} p{5.7cm}}
+\toprule
+\normalfont\textbf{File Path} & \textbf{Key Symbols / Tables} & \textbf{What It Does \& Why} \\
+\midrule
+\endhead
+architecture\_plan.tex & Sections 3.4, 4.1, 5 & Updated architecture blueprint with Innovation Feed, Copy-on-Adopt Outbox cloning, and Global Chatbot Drawer design. \\
+\midrule
+infra/postgres/migrations/002\_innovation\_feed.sql & \texttt{feed\_posts}, \texttt{feed\_likes}, \texttt{feed\_comments}, \texttt{forked\_from\_doc\_id} & Adds relational tables for cross-team posts, composite-PK idempotent likes, threaded comments, and forked document lineage. \\
+\midrule
+contracts/openapi\_contract.yaml, contracts/api\_contract.md & \texttt{/api/v1/feed/posts/*} & Added 6 REST endpoints and 3 SSE events (\texttt{feed\_post\_created}, \texttt{feed\_comment\_created}, \texttt{feed\_post\_adopted}). \\
+\midrule
+services/api/app/schemas/feed.py, services/api/app/routers/feed.py & \texttt{create\_feed\_post()}, \texttt{adopt\_feed\_post\_document()}, \texttt{toggle\_feed\_like()}, \texttt{create\_feed\_comment()} & Implements feed listing, 403 block on private docs in \texttt{cross\_team} posts, atomic Outbox adoption, rate-limited likes/comments, and Redis Pub/Sub alerts. \\
+\midrule
+services/api/app/stores/postgres.py, services/api/app/stores/protocols.py, services/api/tests/fakes.py & \texttt{adopt\_feed\_post\_with\_outbox()}, \texttt{toggle\_feed\_like()} & Production SQL and matching in-memory store implementations for feed persistence and deduplicated adoption. \\
+\midrule
+services/api/app/local\_demo.py & \texttt{\_ingest\_document\_from\_event()}, \texttt{\_seed\_demo\_data()} & Clones Qdrant vectors and Neo4j edges on \texttt{forked\_from\_doc\_id} adoption and seeds \texttt{AI-402 Systems Lab} cross-team innovation posts. \\
+\midrule
+services/api/tests/test\_feed\_adoption.py & \texttt{test\_feed\_publish\_security\_adopt\_like\_and\_comments()} & Verifies 403 private-doc guard, Outbox \texttt{document.adopted} cloning, dedup, likes, and comments. \\
+\midrule
+apps/web/src/components/innovation-feed-panel.tsx & \texttt{InnovationFeedPanel} & Dashboard Bento Feed with scope tabs, search, Publish modal, Like/Comment controls, and \emph{Save to Vector DB} selector. \\
+\midrule
+apps/web/src/components/chatbot-drawer.tsx & \texttt{ChatbotDrawer} & Global \texttt{z-[60]} slide-over drawer housing streaming SSE Q\&A, citations, locked access requests, and auto re-run. \\
+\midrule
+apps/web/src/components/workspace-shell.tsx, apps/web/src/components/qa-workspace.tsx, apps/web/src/contexts/workspace-context.tsx & \texttt{openChatbot()}, \texttt{WorkspaceShell}, \texttt{QAWorkspace} & Wires global Chatbot Drawer triggers across sidebar/header/quick-tiles and mounts \texttt{InnovationFeedPanel} on \texttt{/}. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Verification \& Commands Run}
+\begin{lstlisting}
+# 1. API lint + unit tests (including feed adoption & security):
+cd /home/lucky/Downloads/team-Rag/services/api && .venv/bin/ruff check app tests && .venv/bin/pytest -v
+# Observed: All checks passed! 9 passed in 4.73s
+
+# 2. Phase 6 security & integration suite:
+cd /home/lucky/Downloads/team-Rag && services/api/.venv/bin/pytest -c tests/pytest.ini tests/ -v
+# Observed: 21 passed in 11.91s
+
+# 3. Frontend typecheck, lint, unit tests, and production build:
+cd /home/lucky/Downloads/team-Rag/apps/web && npx tsc --noEmit && npm run lint && node --test tests/sse-and-utils.test.mjs && npm run build
+# Observed: tsc exit 0; ESLint: No warnings or errors; node --test: 3 passed, 0 failed; next build: 9/9 static pages
+
+# 4. Live E2E Browser Check (http://localhost:3000 -> http://127.0.0.1:8000):
+# - Bob signed in -> Innovation Feed displayed AI-402 Systems Lab & CS-301 posts
+# - Liked AI-402 post (1 -> 2), posted comment "Testing live adoption!" (1 -> 2)
+# - Clicked "Save to Vector DB" (As Public) -> badge "In Your Vector DB", Corpus 2/2 -> 3/3, Chunks 4 -> 6
+# - Published "Distributed Outbox Demo" -> appeared at top of feed
+# - Opened AI Chatbot Drawer -> asked about p95 latency -> CRAG: CORRECT (15ms) citing newly adopted
+#   "Hybrid CRAG Caching Benchmarks" -> opened Source Citation Inspector [3] (76% score) cleanly above drawer
+# - Zero console errors, zero HTTP >= 400 responses across 21 requests, zero horizontal overflow.
+\end{lstlisting}

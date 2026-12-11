@@ -595,3 +595,349 @@ class PostgresStore:
                 return None
             await conn.commit()
         return await self.get_access_request_by_id(request_id)
+
+    async def list_team_member_ids(self, team_id: UUID) -> list[UUID]:
+        async with self._get_pool().connection() as conn:
+            cur = await conn.execute(
+                "SELECT user_id FROM team_memberships WHERE team_id = %s",
+                (team_id,),
+            )
+            return [row["user_id"] for row in await cur.fetchall()]
+
+    async def create_feed_post(
+        self,
+        *,
+        team_id: UUID,
+        author_id: UUID,
+        source_doc_id: UUID | None,
+        title: str,
+        summary: str,
+        tags: list[str],
+        scope: str,
+    ) -> dict[str, Any]:
+        async with self._get_pool().connection() as conn:
+            cur = await conn.execute(
+                """
+                INSERT INTO feed_posts (
+                    team_id, author_id, source_doc_id, title, summary, tags, scope
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                RETURNING id
+                """,
+                (team_id, author_id, source_doc_id, title, summary, tags, scope),
+            )
+            row = await cur.fetchone()
+            assert row is not None
+            await conn.commit()
+            created_id = row["id"]
+        fetched = await self.get_feed_post_by_id(
+            post_id=created_id, viewer_user_id=author_id, active_team_id=team_id
+        )
+        assert fetched is not None
+        return fetched
+
+    async def get_feed_post_by_id(
+        self, *, post_id: UUID, viewer_user_id: UUID, active_team_id: UUID | None = None
+    ) -> dict[str, Any] | None:
+        async with self._get_pool().connection() as conn:
+            cur = await conn.execute(
+                """
+                SELECT
+                    fp.*,
+                    t.name AS team_name,
+                    u.display_name AS author_name,
+                    d.title AS source_doc_title,
+                    d.visibility AS source_doc_visibility,
+                    EXISTS (
+                        SELECT 1 FROM feed_likes fl
+                        WHERE fl.post_id = fp.id AND fl.user_id = %s
+                    ) AS liked_by_me,
+                    CASE
+                        WHEN %s::uuid IS NULL OR fp.source_doc_id IS NULL THEN FALSE
+                        ELSE EXISTS (
+                            SELECT 1 FROM documents d2
+                            WHERE d2.team_id = %s::uuid
+                              AND (d2.id = fp.source_doc_id OR d2.forked_from_doc_id = fp.source_doc_id)
+                        )
+                    END AS adopted_by_active_team
+                FROM feed_posts fp
+                JOIN teams t ON t.id = fp.team_id
+                JOIN users u ON u.id = fp.author_id
+                LEFT JOIN documents d ON d.id = fp.source_doc_id
+                WHERE fp.id = %s
+                """,
+                (viewer_user_id, active_team_id, active_team_id, post_id),
+            )
+            return await cur.fetchone()
+
+    async def list_feed_posts(
+        self,
+        *,
+        active_team_id: UUID,
+        viewer_user_id: UUID,
+        scope: str = "all",
+        tag: str | None = None,
+        search: str | None = None,
+        limit: int = 20,
+        offset: int = 0,
+    ) -> tuple[list[dict[str, Any]], int]:
+        filters: list[str] = []
+        params: list[Any] = []
+        if scope == "cross_team":
+            filters.append("fp.scope = 'cross_team'")
+        elif scope == "team_only":
+            filters.append("fp.team_id = %s")
+            params.append(active_team_id)
+        else:
+            filters.append("(fp.scope = 'cross_team' OR fp.team_id = %s)")
+            params.append(active_team_id)
+
+        if tag is not None:
+            filters.append("%s = ANY(fp.tags)")
+            params.append(tag)
+        if search is not None:
+            filters.append("(fp.title ILIKE %s OR fp.summary ILIKE %s)")
+            like_q = f"%{search}%"
+            params.extend([like_q, like_q])
+
+        where_sql = " AND ".join(filters)
+        async with self._get_pool().connection() as conn:
+            count_cur = await conn.execute(
+                f"SELECT COUNT(*) AS total FROM feed_posts fp WHERE {where_sql}",
+                tuple(params),
+            )
+            count_row = await count_cur.fetchone()
+            total = int(count_row["total"]) if count_row else 0
+
+            cur = await conn.execute(
+                f"""
+                SELECT
+                    fp.*,
+                    t.name AS team_name,
+                    u.display_name AS author_name,
+                    d.title AS source_doc_title,
+                    d.visibility AS source_doc_visibility,
+                    EXISTS (
+                        SELECT 1 FROM feed_likes fl
+                        WHERE fl.post_id = fp.id AND fl.user_id = %s
+                    ) AS liked_by_me,
+                    CASE
+                        WHEN fp.source_doc_id IS NULL THEN FALSE
+                        ELSE EXISTS (
+                            SELECT 1 FROM documents d2
+                            WHERE d2.team_id = %s
+                              AND (d2.id = fp.source_doc_id OR d2.forked_from_doc_id = fp.source_doc_id)
+                        )
+                    END AS adopted_by_active_team
+                FROM feed_posts fp
+                JOIN teams t ON t.id = fp.team_id
+                JOIN users u ON u.id = fp.author_id
+                LEFT JOIN documents d ON d.id = fp.source_doc_id
+                WHERE {where_sql}
+                ORDER BY fp.created_at DESC
+                LIMIT %s OFFSET %s
+                """,
+                (viewer_user_id, active_team_id, *params, limit, offset),
+            )
+            rows = list(await cur.fetchall())
+            return rows, total
+
+    async def adopt_feed_post_with_outbox(
+        self,
+        *,
+        post_id: UUID,
+        source_doc: dict[str, Any],
+        target_team_id: UUID,
+        adopter_id: UUID,
+        visibility: str,
+        new_doc_id: UUID,
+        idempotency_key: str,
+    ) -> tuple[dict[str, Any], int, bool]:
+        existing = await self.get_document_by_team_owner_sha256(
+            team_id=target_team_id,
+            owner_id=adopter_id,
+            sha256=str(source_doc["sha256"]),
+        )
+        async with self._get_pool().connection() as conn:
+            if existing is not None:
+                cnt_cur = await conn.execute(
+                    "SELECT adoption_count FROM feed_posts WHERE id = %s",
+                    (post_id,),
+                )
+                cnt_row = await cnt_cur.fetchone()
+                count = int(cnt_row["adoption_count"]) if cnt_row else 0
+                return existing, count, True
+
+            payload = {
+                "doc_id": str(new_doc_id),
+                "team_id": str(target_team_id),
+                "owner_id": str(adopter_id),
+                "title": source_doc["title"],
+                "filename": source_doc["filename"],
+                "content_type": source_doc.get("content_type") or "application/pdf",
+                "file_key": source_doc["file_key"],
+                "sha256": source_doc["sha256"],
+                "visibility": visibility,
+                "discoverable": visibility == "private",
+                "forked_from_doc_id": str(source_doc["id"]),
+                "forked_from_team_id": str(source_doc["team_id"]),
+            }
+            cur = await conn.execute(
+                """
+                INSERT INTO documents (
+                    id, team_id, owner_id, title, filename, content_type,
+                    file_size_bytes, file_key, sha256, visibility, discoverable,
+                    status, forked_from_doc_id, forked_from_team_id
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'PENDING', %s, %s)
+                RETURNING *
+                """,
+                (
+                    new_doc_id,
+                    target_team_id,
+                    adopter_id,
+                    source_doc["title"],
+                    source_doc["filename"],
+                    source_doc.get("content_type") or "application/pdf",
+                    int(source_doc.get("file_size_bytes") or 0),
+                    source_doc["file_key"],
+                    source_doc["sha256"],
+                    visibility,
+                    visibility == "private",
+                    source_doc["id"],
+                    source_doc["team_id"],
+                ),
+            )
+            doc = await cur.fetchone()
+            assert doc is not None
+            await conn.execute(
+                """
+                INSERT INTO outbox_events (
+                    aggregate_type, aggregate_id, event_type, payload_json, idempotency_key
+                )
+                VALUES ('document', %s, 'document.adopted', %s::jsonb, %s)
+                """,
+                (new_doc_id, json.dumps(payload), idempotency_key),
+            )
+            await conn.execute(
+                "UPDATE documents SET adoption_count = adoption_count + 1 WHERE id = %s",
+                (source_doc["id"],),
+            )
+            post_cur = await conn.execute(
+                """
+                UPDATE feed_posts
+                SET adoption_count = adoption_count + 1
+                WHERE id = %s
+                RETURNING adoption_count
+                """,
+                (post_id,),
+            )
+            post_row = await post_cur.fetchone()
+            owner_cur = await conn.execute(
+                "SELECT display_name FROM users WHERE id = %s", (adopter_id,)
+            )
+            owner_row = await owner_cur.fetchone()
+            await conn.commit()
+            doc["owner_name"] = owner_row["display_name"] if owner_row else ""
+            return doc, int(post_row["adoption_count"]) if post_row else 1, False
+
+    async def toggle_feed_like(
+        self, *, post_id: UUID, user_id: UUID
+    ) -> tuple[bool, int] | None:
+        async with self._get_pool().connection() as conn:
+            exists_cur = await conn.execute(
+                "SELECT 1 FROM feed_posts WHERE id = %s", (post_id,)
+            )
+            if await exists_cur.fetchone() is None:
+                return None
+            del_cur = await conn.execute(
+                "DELETE FROM feed_likes WHERE post_id = %s AND user_id = %s RETURNING post_id",
+                (post_id, user_id),
+            )
+            removed = await del_cur.fetchone()
+            if removed is not None:
+                upd = await conn.execute(
+                    """
+                    UPDATE feed_posts
+                    SET like_count = GREATEST(0, like_count - 1)
+                    WHERE id = %s
+                    RETURNING like_count
+                    """,
+                    (post_id,),
+                )
+                row = await upd.fetchone()
+                await conn.commit()
+                return False, int(row["like_count"]) if row else 0
+            await conn.execute(
+                "INSERT INTO feed_likes (post_id, user_id) VALUES (%s, %s) ON CONFLICT DO NOTHING",
+                (post_id, user_id),
+            )
+            upd = await conn.execute(
+                """
+                UPDATE feed_posts
+                SET like_count = like_count + 1
+                WHERE id = %s
+                RETURNING like_count
+                """,
+                (post_id,),
+            )
+            row = await upd.fetchone()
+            await conn.commit()
+            return True, int(row["like_count"]) if row else 1
+
+    async def list_feed_comments(self, *, post_id: UUID) -> list[dict[str, Any]]:
+        async with self._get_pool().connection() as conn:
+            cur = await conn.execute(
+                """
+                SELECT fc.*, u.display_name AS author_name
+                FROM feed_comments fc
+                JOIN users u ON u.id = fc.author_id
+                WHERE fc.post_id = %s
+                ORDER BY fc.created_at ASC
+                """,
+                (post_id,),
+            )
+            return list(await cur.fetchall())
+
+    async def create_feed_comment(
+        self,
+        *,
+        post_id: UUID,
+        author_id: UUID,
+        body: str,
+        parent_comment_id: UUID | None = None,
+    ) -> dict[str, Any] | None:
+        async with self._get_pool().connection() as conn:
+            post_cur = await conn.execute(
+                "SELECT 1 FROM feed_posts WHERE id = %s", (post_id,)
+            )
+            if await post_cur.fetchone() is None:
+                return None
+            if parent_comment_id is not None:
+                par_cur = await conn.execute(
+                    "SELECT 1 FROM feed_comments WHERE id = %s AND post_id = %s",
+                    (parent_comment_id, post_id),
+                )
+                if await par_cur.fetchone() is None:
+                    return None
+            cur = await conn.execute(
+                """
+                INSERT INTO feed_comments (post_id, author_id, parent_comment_id, body)
+                VALUES (%s, %s, %s, %s)
+                RETURNING *
+                """,
+                (post_id, author_id, parent_comment_id, body),
+            )
+            row = await cur.fetchone()
+            assert row is not None
+            await conn.execute(
+                "UPDATE feed_posts SET comment_count = comment_count + 1 WHERE id = %s",
+                (post_id,),
+            )
+            author_cur = await conn.execute(
+                "SELECT display_name FROM users WHERE id = %s", (author_id,)
+            )
+            author_row = await author_cur.fetchone()
+            await conn.commit()
+            row["author_name"] = author_row["display_name"] if author_row else ""
+            return row

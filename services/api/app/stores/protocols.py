@@ -87,6 +87,55 @@ class PostgresStoreProtocol(Protocol):
         expires_at: datetime | None,
         decided_at: datetime,
     ) -> dict[str, Any] | None: ...
+    async def list_team_member_ids(self, team_id: UUID) -> list[UUID]: ...
+    async def create_feed_post(
+        self,
+        *,
+        team_id: UUID,
+        author_id: UUID,
+        source_doc_id: UUID | None,
+        title: str,
+        summary: str,
+        tags: list[str],
+        scope: str,
+    ) -> dict[str, Any]: ...
+    async def get_feed_post_by_id(
+        self, *, post_id: UUID, viewer_user_id: UUID, active_team_id: UUID | None = None
+    ) -> dict[str, Any] | None: ...
+    async def list_feed_posts(
+        self,
+        *,
+        active_team_id: UUID,
+        viewer_user_id: UUID,
+        scope: str = "all",
+        tag: str | None = None,
+        search: str | None = None,
+        limit: int = 20,
+        offset: int = 0,
+    ) -> tuple[list[dict[str, Any]], int]: ...
+    async def adopt_feed_post_with_outbox(
+        self,
+        *,
+        post_id: UUID,
+        source_doc: dict[str, Any],
+        target_team_id: UUID,
+        adopter_id: UUID,
+        visibility: str,
+        new_doc_id: UUID,
+        idempotency_key: str,
+    ) -> tuple[dict[str, Any], int, bool]: ...
+    async def toggle_feed_like(
+        self, *, post_id: UUID, user_id: UUID
+    ) -> tuple[bool, int] | None: ...
+    async def list_feed_comments(self, *, post_id: UUID) -> list[dict[str, Any]]: ...
+    async def create_feed_comment(
+        self,
+        *,
+        post_id: UUID,
+        author_id: UUID,
+        body: str,
+        parent_comment_id: UUID | None = None,
+    ) -> dict[str, Any] | None: ...
 
 
 class OpenFGAStoreProtocol(Protocol):

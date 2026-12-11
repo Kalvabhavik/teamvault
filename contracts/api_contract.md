@@ -228,4 +228,37 @@ Response (`201 Created`):
   - `event: access_request_created` -> `{"request_id": "uuid", "doc_id": "uuid", "doc_title": "...", "requester_id": "uuid", "requester_name": "...", "reason": "...", "created_at": "..."}`
   - `event: access_request_decided` -> `{"request_id": "uuid", "doc_id": "uuid", "doc_title": "...", "status": "APPROVED" | "DENIED", "expires_at": "...|null", "decided_at": "..."}`
   - `event: document_status_changed` -> `{"doc_id": "uuid", "status": "INDEXING" | "READY" | "FAILED", "page_count": 12, "error_message": null}`
+  - `event: feed_post_created` -> `{"post_id": "uuid", "team_id": "uuid", "team_name": "...", "author_name": "...", "title": "...", "scope": "cross_team" | "team_only"}`
+  - `event: feed_comment_created` -> `{"post_id": "uuid", "comment_id": "uuid", "author_name": "...", "body": "..."}`
+  - `event: feed_post_adopted` -> `{"post_id": "uuid", "adopted_doc_id": "uuid", "target_team_id": "uuid", "adopter_name": "..."}`
   - `event: heartbeat` -> `{"ts": "2026-12-11T00:02:30Z"}`
+
+---
+
+## 6. Innovation Feed, Vector Adoption, Likes & Comments
+
+### `GET /api/v1/feed/posts` (200)
+- Query params: `team_id` (active team UUID, required to evaluate `team_only` visibility and `adopted_by_active_team`), `scope` (`"all"` | `"cross_team"` | `"team_only"`, default `"all"`), `tag` (optional), `search` (optional), `limit` (default 20), `offset` (default 0).
+- Returns `cross_team` posts from any team plus `team_only` posts belonging to `team_id`.
+- Response (`200 OK`): `{"posts": [FeedPostOut], "total": 4}`.
+
+### `POST /api/v1/feed/posts` (201)
+- Request: `{"team_id": "uuid", "title": "...", "summary": "...", "tags": ["CRAG"], "scope": "cross_team" | "team_only", "source_doc_id": "uuid | null"}`
+- **Security Invariant:** If `source_doc_id` is provided, caller must be able to view it in `team_id` and it must be `READY`; if `scope == "cross_team"`, `source_doc.visibility` MUST be `"public"` (returns `403 FORBIDDEN` if `"private"`).
+- Response (`201 Created`): `FeedPostOut`.
+
+### `POST /api/v1/feed/posts/{id}/adopt` (202)
+- Request: `{"target_team_id": "uuid", "visibility": "public" | "private"}` (defaults to `"public"`).
+- Clones the attached public document (`source_doc_id`) into `target_team_id` (`forked_from_doc_id`) via `outbox_events` (`document.adopted`) so workers copy Qdrant vectors + Neo4j edges + OpenFGA tuples under `target_team_id`. Deduplicates if already present in `(target_team_id, caller, sha256)`.
+- Response (`202 Accepted`): `{"post_id": "uuid", "adoption_count": 3, "document": DocumentOut, "deduplicated": false}`.
+
+### `POST /api/v1/feed/posts/{id}/like` (200)
+- Atomic idempotent toggle using `feed_likes (post_id, user_id)`.
+- Response (`200 OK`): `{"post_id": "uuid", "liked": true, "like_count": 5}`.
+
+### `GET /api/v1/feed/posts/{id}/comments` (200)
+- Response (`200 OK`): `{"comments": [FeedCommentOut]}`.
+
+### `POST /api/v1/feed/posts/{id}/comments` (201)
+- Request: `{"body": "Great architecture!", "parent_comment_id": null}`
+- Response (`201 Created`): `FeedCommentOut`.

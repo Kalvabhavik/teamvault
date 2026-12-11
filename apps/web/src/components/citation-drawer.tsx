@@ -35,7 +35,7 @@ export function CitationDrawer({
   const activeCitation = citations[selectedIndex] ?? citations[0];
 
   return (
-    <div className="fixed inset-0 z-[60] flex justify-end bg-black/40 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[70] flex justify-end bg-black/40 backdrop-blur-sm">
       <div className="fixed inset-0" onClick={onClose} />
       <aside
         role="dialog"
